@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="referrer" content="no-referrer">
 <title>Display Studio - TikTok Live</title>
 
 <style>
@@ -136,9 +135,9 @@ body{display:flex;justify-content:center;align-items:center}
 .gift-overlay.visible{opacity:1}
 .gift-overlay.fading-out{opacity:0;transition:opacity .28s ease-out}
 .gift-bottom-backdrop{display:none!important}
-#giftVideo{display:none}
+#giftVideo{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;z-index:-1}
 #giftCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center bottom;pointer-events:none;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;z-index:2}
-.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%)}
+.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:1;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%)}
 .gift-overlay.video-fallback #giftCanvas{display:none}
 
 /* ==========================================
@@ -481,7 +480,7 @@ body{display:flex;justify-content:center;align-items:center}
 
 <div class="gift-overlay" id="giftOverlayContainer">
 <div class="gift-bottom-backdrop"></div>
-<video id="giftVideo" playsinline webkit-playsinline preload="auto" referrerpolicy="no-referrer"></video>
+<video id="giftVideo" playsinline webkit-playsinline preload="auto"></video>
 <canvas id="giftCanvas"></canvas>
 </div>
 
@@ -492,7 +491,8 @@ body{display:flex;justify-content:center;align-items:center}
 
 const URL_PARAMS=new URLSearchParams(location.search);
 function sanitizeRoomId(raw){
-return String(raw||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,48);
+const r=String(raw||'').trim();
+return /^[a-zA-Z0-9_-]{1,64}$/.test(r)?r:'';
 }
 function generateDeviceRoomId(){
 try{
@@ -521,7 +521,7 @@ nextUrl.searchParams.set('room',ROOM_ID);
 history.replaceState(null,'',nextUrl.toString());
 }catch(e){}
 }
-const scopedKey=k=>`${k}__${ROOM_ID}`;
+const scopedKey=k=>`${k}_${ROOM_ID}`;
 function getScopedItem(k){
 try{return localStorage.getItem(scopedKey(k));}catch(e){return null;}
 }
@@ -530,6 +530,10 @@ try{localStorage.setItem(scopedKey(k),v);}catch(e){}
 }
 function removeScopedItem(k){
 try{localStorage.removeItem(scopedKey(k));}catch(e){}
+}
+function mediaPath(key,ver){
+const q=`room=${encodeURIComponent(ROOM_ID)}${ver!==undefined&&ver!==null&&ver!==''?'&v='+encodeURIComponent(ver):''}`;
+return `/media/${encodeURIComponent(key)}?${q}`;
 }
 function isMessageForThisRoom(msg){
 if(!msg||typeof msg!=='object')return true;
@@ -552,21 +556,21 @@ const MEDIA_HTTP_BASE=(SERVER_PARAM||IS_REMOTE_STATIC)?`${IS_LOCAL_HOST?'http:':
 const KOMAL_MODE_KEY=scopedKey('jirun_komal_mode_v1');
 
 const BUILTIN_GIFTS=[
-{id:'gift_1',title:'Api Naga',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',videoEnabled:true},
-{id:'gift_2',title:'Fire Phoenix',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',videoEnabled:true},
-{id:'gift_3',title:'Singa',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'https://c.top4top.io/m_3992yzmhz1.mp4',videoEnabled:true},
-{id:'gift_4',title:'Pegasus',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'https://f.top4top.io/m_3992v1c0f1.mp4',videoEnabled:true},
-{id:'gift_5',title:'Petir Merah',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'https://g.top4top.io/m_3992uu1v41.mp4',videoEnabled:true},
-{id:'gift_6',title:'Rust vs World',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'https://i.top4top.io/m_39926ckgp1.mp4',videoEnabled:true},
-{id:'gift_7',title:'Sam di Kota Baru',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'https://j.top4top.io/m_3992p5f111.mp4',videoEnabled:true},
-{id:'gift_8',title:'Thunder Falcon',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'https://k.top4top.io/m_3992b19u31.mp4',videoEnabled:true},
-{id:'gift_9',title:'Trisula Pemanggil Pasang',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992mp44z1.mp4',videoEnabled:true},
-{id:'gift_10',title:'TikTok Universe',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'https://d.top4top.io/m_3992l16n21.mp4',videoEnabled:true},
-{id:'gift_11',title:'Rin the Snowborn',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'https://f.top4top.io/m_39929oeav1.mp4',videoEnabled:true},
-{id:'gift_12',title:"Yuki's Vigilance",coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'https://g.top4top.io/m_3992lki2v1.mp4',videoEnabled:true},
-{id:'gift_13',title:'Scion of the Sea',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'https://i.top4top.io/m_3992avibe1.mp4',videoEnabled:true},
-{id:'gift_14',title:'Snowmoon Parasol',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'https://j.top4top.io/m_39926qe011.mp4',videoEnabled:true},
-{id:'gift_15',title:'Villainy Slain',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'https://d.top4top.io/m_3992l6s0v1.mp4',videoEnabled:true},
+{id:'gift_1',title:'Naga Api',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_2',title:'Fire Phoenix',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_3',title:'Singa',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',videoEnabled:true},
+{id:'gift_4',title:'Pegasus',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_5',title:'Falcon',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',videoEnabled:true},
+{id:'gift_6',title:'Elang Petir',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_7',title:'Paus Antariksa',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_8',title:'Robot Mecha',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_9',title:'Gift #9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_10',title:'TikTok Universe',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',videoEnabled:true},
+{id:'gift_11',title:'Gift #11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_12',title:'Gift #12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_13',title:'Gift #13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_14',title:'Gift #14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',videoEnabled:true},
+{id:'gift_15',title:'Villainy Slain',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',videoEnabled:true},
 {id:'catalog_109',title:'Jari Hati',coins:5,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',videoEnabled:false},
 {id:'catalog_110',title:'Rosa',coins:10,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',videoEnabled:false},
 {id:'catalog_111',title:'Bagus sekali!',coins:15,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/075e206d6da035f10ff5f8fecd82abcc.png~tplv-obj.webp',videoEnabled:false},
@@ -580,9 +584,12 @@ const BUILTIN_GIFTS=[
 
 function resolveMediaUrl(u){
 if(!u)return'';
-const s=String(u).trim();
-if(s.startsWith('media/'))return MEDIA_HTTP_BASE?`${MEDIA_HTTP_BASE}/${s}`:'/'+s;
-if(s.startsWith('/media/')&&MEDIA_HTTP_BASE)return MEDIA_HTTP_BASE+s;
+let s=String(u).trim();
+if(s.startsWith('media/'))s='/'+s;
+if(s.startsWith('/media/')){
+if(!/[?&]room=/.test(s))s+=(s.includes('?')?'&':'?')+'room='+encodeURIComponent(ROOM_ID);
+return MEDIA_HTTP_BASE?MEDIA_HTTP_BASE+s:s;
+}
 return s
 }
 
@@ -591,19 +598,7 @@ const slotPoints={},slotUsernames={},badgeTimers={},slotMuteStates={},slotOwnerG
 const profileColorCache=new Map();
 let slotJoinOrder=[],hostMediaObjectURL=null,currentHostVideoSrc='',hostLoopActive=false,hostGuardTimer=null,serverMediaMap={};
 let hostImageObjectURL=null,currentHostImageSrc='',hostImageFromServer=false;
-let currentKomalMode='mode1',urlModeExplicit='',giftErrorToastTimer=null;
-
-function showGiftDiagnostic(msg){
-const hint=$('unmuteHint');
-if(!hint)return;
-clearTimeout(giftErrorToastTimer);
-hint.textContent=msg;
-hint.style.display='block';
-giftErrorToastTimer=setTimeout(()=>{
-hint.style.display='none';
-hint.textContent='';
-},4500);
-}
+let currentKomalMode='mode1',urlModeExplicit='';
 
 /* ==========================================
    ICON BINTANG FULL PUTIH DI LINGKARAN BIRU (HD 256px)
@@ -1308,7 +1303,8 @@ hostMediaObjectURL=null
 }
 }
 
-const DB_NAME=`TikTokStudioStorageDB_${ROOM_ID}`,DB_VERSION=2,STORE_NAME='permanent_assets';
+const DB_NAME='TikTokStudioStorageDB',DB_VERSION=2,STORE_NAME='permanent_assets';
+function scopedAssetKey(key){return `room_${ROOM_ID}::${key}`;}
 let dbPromise=null;
 
 function openDB(){
@@ -1340,7 +1336,7 @@ const db=await openDB();
 if(!db||!db.objectStoreNames.contains(STORE_NAME))return null;
 return await new Promise(r=>{
 try{
-const tx=db.transaction(STORE_NAME,'readonly'),q=tx.objectStore(STORE_NAME).get(key);
+const tx=db.transaction(STORE_NAME,'readonly'),q=tx.objectStore(STORE_NAME).get(scopedAssetKey(key));
 q.onsuccess=()=>r(q.result||null);
 q.onerror=()=>r(null)
 }catch(e){r(null)}
@@ -1355,7 +1351,7 @@ if(!db||!db.objectStoreNames.contains(STORE_NAME))return false;
 return await new Promise(r=>{
 try{
 const tx=db.transaction(STORE_NAME,'readwrite');
-tx.objectStore(STORE_NAME).put(val,key);
+tx.objectStore(STORE_NAME).put(val,scopedAssetKey(key));
 tx.oncomplete=()=>r(true);
 tx.onerror=()=>r(false)
 }catch(e){r(false)}
@@ -1370,7 +1366,7 @@ if(!db||!db.objectStoreNames.contains(STORE_NAME))return false;
 return await new Promise(r=>{
 try{
 const tx=db.transaction(STORE_NAME,'readwrite');
-tx.objectStore(STORE_NAME).delete(key);
+tx.objectStore(STORE_NAME).delete(scopedAssetKey(key));
 tx.oncomplete=()=>r(true);
 tx.onerror=()=>r(false)
 }catch(e){r(false)}
@@ -1641,13 +1637,12 @@ if(rawBlob)addCandidate(URL.createObjectURL(rawBlob));
 
 const rawDirect=String(data.src||data.videoUrl||data.video_url||data.videoSrc||data.video_src||data.mediaUrl||data.animationUrl||data.video||data.giftVideo||'').trim();
 const directSrc=resolveMediaUrl(rawDirect);
-const fallbackSrc=resolveMediaUrl(data.fallbackSrc||'');
 
 let rawId=String(data.giftId||data.gift_id||data.rewardId||data.mediaKey||data.id||'').trim();
 const matchedMeta=findMatchedGiftMeta(data,rawId);
 if(!rawId&&matchedMeta?.id)rawId=String(matchedMeta.id).trim();
 
-// 2. IndexedDB lokal
+// 2. IndexedDB lokal (cara yang sama persis dengan file yang berhasil!)
 if(rawId){
 const cleanId=rawId.replace(/^video_/,'');
 for(const idKey of [cleanId,rawId,`gift_${cleanId}`]){
@@ -1657,13 +1652,12 @@ if(savedSrc)addCandidate(savedSrc);
 }
 }
 
-// 3. URL dari payload langsung / metadata gift (termasuk link top4top.io)
-if(directSrc)addCandidate(directSrc);
+// 3. URL dari payload langsung / metadata gift (Vercel / CDN / blob)
 if(matchedMeta){
 const metaVideo=resolveMediaUrl(matchedMeta.videoUrl||matchedMeta.video_url||matchedMeta.src||matchedMeta.videoSrc||matchedMeta.video||matchedMeta.mediaUrl||'');
 if(metaVideo&&!metaVideo.startsWith('blob:'))addCandidate(metaVideo);
 }
-if(fallbackSrc)addCandidate(fallbackSrc);
+if(directSrc)addCandidate(directSrc);
 
 // 4. Server backend Railway (/media/...)
 if(rawId){
@@ -1671,12 +1665,12 @@ const cleanId=rawId.replace(/^video_/,'');
 const mk='video_'+cleanId;
 for(const k of [mk,cleanId,`gift_${cleanId}`]){
 if(serverMediaMap[k]){
-addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(k)}?v=${serverMediaMap[k].updatedAt||1}`));
+addCandidate(resolveMediaUrl(mediaPath(k,serverMediaMap[k].updatedAt||1)));
 }
 }
 if(MEDIA_HTTP_BASE||!IS_REMOTE_STATIC){
-addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(mk)}`));
-addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(cleanId)}`));
+addCandidate(resolveMediaUrl(mediaPath(mk)));
+addCandidate(resolveMediaUrl(mediaPath(cleanId)));
 }
 }
 
@@ -1726,11 +1720,9 @@ clearTimeout(grp.timer);
 
 grp.videoPromise=grp.videoPromise.then(async()=>{
 const list=await resolveGiftCandidates(data);
-if(!list.length){
-showGiftDiagnostic('⚠️ Link video gift kosong');
-return;
-}
+if(!list.length)return;
 
+// Jangan timpa blob lokal yang sudah valid dengan URL non-blob dari echo WebSocket
 if(grp.src&&grp.src.startsWith('blob:')&&!list[0].startsWith('blob:')){
 const merged=[...grp.fallbacks];
 list.forEach(u=>{if(u&&u!==grp.src&&!merged.includes(u))merged.push(u);});
@@ -1799,7 +1791,7 @@ return true
 const mediaEntry=serverMediaMap.host_photo||serverMediaMap.host_image;
 if(mediaEntry){
 const mediaKey=serverMediaMap.host_photo?'host_photo':'host_image';
-const s=resolveMediaUrl(`/media/${mediaKey}?v=${mediaEntry.updatedAt||Date.now()}`);
+const s=resolveMediaUrl(mediaPath(mediaKey,mediaEntry.updatedAt||Date.now()));
 if(currentHostImageSrc!==s){
 releaseHostImageObjectURL();
 setupHostImage(s,true)
@@ -1826,8 +1818,28 @@ recentPlayGiftByTransport.set(sig,{transport,ts:now});
 return false;
 }
 
+window.__ADMIN_OVERLAY_LOCKED=false;
+function applyAdminLockUI(perms,forceReason=''){
+const p=perms&&typeof perms==='object'?perms:(studioConfig.permissions||{});
+const activeOk=p.active!==false;
+const autoOk=p.autoJoinEnabled!==false;
+const manualOk=p.manualJoinEnabled!==false;
+const locked=Boolean(forceReason)||!activeOk||!autoOk||!manualOk;
+window.__ADMIN_OVERLAY_LOCKED=locked;
+const oldOv=document.getElementById('adminErrorOverlay');
+if(oldOv)oldOv.remove();
+if(locked){
+try{const v=document.getElementById('giftVideo');if(v&&v.pause)v.pause();}catch(e){}
+}
+}
+
 function handleIncomingMessage(data,transport=''){
 if(!data||!isMessageForThisRoom(data))return;
+
+if(data.type==='FORCE_LOGOUT'){
+applyAdminLockUI({active:false,autoJoinEnabled:false,manualJoinEnabled:false},data.reason||'Akses akun dihentikan oleh Admin.');
+return;
+}
 
 if(data.type==='SET_KOMAL_MODE'||data.type==='UPDATE_KOMAL_MODE'){
 urlModeExplicit='';
@@ -1898,7 +1910,7 @@ setupSeamlessHostVideo(s)
 $('hostPlaceholder').style.display='none'
 }
 else if(serverMediaMap.host_loop_video){
-const s=resolveMediaUrl(`/media/host_loop_video?v=${serverMediaMap.host_loop_video.updatedAt||Date.now()}`);
+const s=resolveMediaUrl(mediaPath('host_loop_video',serverMediaMap.host_loop_video.updatedAt||Date.now()));
 if(currentHostVideoSrc!==s||!hostLoopActive){
 releaseHostObjectURL();
 currentHostVideoSrc=s;
@@ -1989,6 +2001,8 @@ serverMediaMap=state.media||{};
 if(Array.isArray(state.customGifts))studioConfig.customGifts=state.customGifts;
 if(state.giftNames&&typeof state.giftNames==='object')studioConfig.giftNames=state.giftNames;
 if(state.autoGiftRule&&typeof state.autoGiftRule==='object')studioConfig.autoGiftRule=state.autoGiftRule;
+if(state.permissions&&typeof state.permissions==='object')studioConfig.permissions=state.permissions;
+applyAdminLockUI(studioConfig.permissions);
 
 const hasSlot9=!!(state.slots&&state.slots[9]&&(state.slots[9].username||state.slots[9].nameInput));
 const syncedMode=hasSlot9?'mode2':(state.komalMode??state.giftNames?.__komalMode??state.autoGiftRule?.komalMode);
@@ -2052,7 +2066,7 @@ if(currentHostImageSrc!==nextPhotoSrc){
 setupHostImage(nextPhotoSrc,true)
 }
 }else if(mediaPhotoKey){
-const nextPhotoSrc=resolveMediaUrl(`/media/${mediaPhotoKey}?v=${serverMediaMap[mediaPhotoKey].updatedAt||Date.now()}`);
+const nextPhotoSrc=resolveMediaUrl(mediaPath(mediaPhotoKey,serverMediaMap[mediaPhotoKey].updatedAt||Date.now()));
 if(currentHostImageSrc!==nextPhotoSrc){
 setupHostImage(nextPhotoSrc,true)
 }
@@ -2127,14 +2141,14 @@ if(d.media){
 serverMediaMap[d.key]=d.media;
 
 if(d.key==='host_loop_video'&&hostLoopActive){
-const nextSrc=resolveMediaUrl(`/media/host_loop_video?v=${d.media.updatedAt||Date.now()}`);
+const nextSrc=resolveMediaUrl(mediaPath('host_loop_video',d.media.updatedAt||Date.now()));
 if(currentHostVideoSrc!==nextSrc){
 currentHostVideoSrc=nextSrc;
 setupSeamlessHostVideo(nextSrc);
 $('hostPlaceholder').style.display='none'
 }
 }else if(d.key==='host_photo'||d.key==='host_image'){
-const nextPhotoSrc=resolveMediaUrl(`/media/${d.key}?v=${d.media.updatedAt||Date.now()}`);
+const nextPhotoSrc=resolveMediaUrl(mediaPath(d.key,d.media.updatedAt||Date.now()));
 if(currentHostImageSrc!==nextPhotoSrc){
 setupHostImage(nextPhotoSrc,true)
 }
@@ -2157,6 +2171,7 @@ if(d.type==='STUDIO_CONFIG_UPDATED'){
 if(Array.isArray(d.customGifts))studioConfig.customGifts=d.customGifts;
 if(d.giftNames&&typeof d.giftNames==='object')studioConfig.giftNames=d.giftNames;
 if(d.autoGiftRule&&typeof d.autoGiftRule==='object')studioConfig.autoGiftRule=d.autoGiftRule;
+if(d.permissions&&typeof d.permissions==='object'){studioConfig.permissions=d.permissions;applyAdminLockUI(studioConfig.permissions);}
 const updatedMode=d.komalMode??d.giftNames?.__komalMode??d.autoGiftRule?.komalMode;
 if(updatedMode!==undefined&&!urlModeExplicit)applyKomalMode(updatedMode);
 return
@@ -2168,11 +2183,13 @@ return
 }
 
 if(d.type==='PLAY_GIFT'){
+if(window.__ADMIN_OVERLAY_LOCKED)return;
 handleIncomingMessage(d,'ws');
 return
 }
 
 if(d.type==='gift'){
+if(window.__ADMIN_OVERLAY_LOCKED||(studioConfig.permissions&&studioConfig.permissions.autoJoinEnabled===false))return;
 const senderKey=String(d.username||'').replace(/^@/,'').toLowerCase();
 if(!senderKey)return;
 
@@ -2789,18 +2806,16 @@ v.removeAttribute('crossorigin')
 }
 }
 
-const waitMs=fallbackQueue.length?6000:GIFT_LOAD_TIMEOUT;
 loadTimer=setTimeout(()=>{
 if(finished||gen!==giftVideoGeneration)return;
 if(v.readyState<v.HAVE_CURRENT_DATA){
 if(fallbackQueue.length){
 loadSource(fallbackQueue.shift(),false);
 }else{
-showGiftDiagnostic('⚠️ Timeout video gift: '+resolvedSrc.slice(0,45));
 finish();
 }
 }
-},waitMs);
+},GIFT_LOAD_TIMEOUT);
 
 v.src=resolvedSrc;
 v.load()
@@ -2843,7 +2858,6 @@ if(fallbackQueue.length){
 loadSource(fallbackQueue.shift(),false);
 return
 }
-showGiftDiagnostic('⚠️ Video gift gagal ('+(v.error?v.error.code:'load')+')');
 finish()
 };
 v.onended=()=>finish();
@@ -2909,7 +2923,6 @@ if(fallbackQueue.length){
 loadSource(fallbackQueue.shift(),false);
 return
 }
-showGiftDiagnostic('⚠️ Video gagal diputar: '+(e?.message||'error'));
 finish()
 }
 }
@@ -2987,7 +3000,6 @@ giftVideoGeneration++;
 clearTimeout(giftQueueTimer);
 clearTimeout(reconnectTimer);
 clearTimeout(slotSaveTimer);
-clearTimeout(giftErrorToastTimer);
 stopGiftRenderer();
 stopHostSeamlessLoop();
 manuallyClosed=true;
