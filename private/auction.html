@@ -182,7 +182,8 @@ button:disabled{opacity:.65;cursor:wait}
 'use strict';
 
 const channel=new BroadcastChannel('tiktok_live_channel');
-const API_BASE=(location.protocol==='file:'||!location.host)?'http://localhost:8081':'';
+const API_BASE='https://GANTI-DENGAN-URL-BACKEND-NODE';
+const HAS_BACKEND_URL=Boolean(API_BASE&&!API_BASE.includes('GANTI-DENGAN'));
 const KOMAL_MODE_KEY='jirun_komal_mode_v1';
 const HOST_BOTTOM_NAME_KEY='display_host_bottom_name';
 let liveSocket=null,liveSocketRetry=null,liveManuallyDisconnected=false,liveDesiredUsername='';
@@ -270,7 +271,8 @@ if(el){el.textContent=message;el.style.color=color;}
 }
 
 async function postStudioActionHttp(payload){
-const urls=API_BASE?[`${API_BASE}/api/studio-action`]:['/api/studio-action','http://localhost:8081/api/studio-action'];
+if(!HAS_BACKEND_URL)return false;
+const urls=[`${API_BASE}/api/studio-action`];
 for(const url of urls){
 try{
 const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'STUDIO_ACTION',...payload})});
@@ -281,9 +283,10 @@ return false;
 }
 
 function sendStudioAction(payload,fallback,alwaysBroadcastChannel=false){
-if(alwaysBroadcastChannel&&fallback){
+if((alwaysBroadcastChannel||!HAS_BACKEND_URL)&&fallback){
 try{channel.postMessage(fallback);}catch(e){}
 }
+if(!HAS_BACKEND_URL)return;
 let sentWs=false;
 if(liveSocket&&liveSocket.readyState===WebSocket.OPEN){
 try{
@@ -303,11 +306,15 @@ try{channel.postMessage(fallback);}catch(e){}
 }
 
 function ensureLiveSocket(){
+if(!HAS_BACKEND_URL){
+setLiveConnectionStatus('⚪ Mode Lokal aktif. Untuk deteksi TikTok LIVE otomatis & sinkronisasi ke link GitHub Pages, isi API_BASE dengan URL backend Node.js.','#9ca3af');
+return;
+}
 if(liveSocket&&(liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING))return;
-const protocol=location.protocol==='https:'?'wss:':'ws:';
-const host=location.host||'localhost:8081';
 try{
-liveSocket=new WebSocket(`${protocol}//${host}`);
+const backend=new URL(API_BASE);
+backend.protocol=backend.protocol==='https:'?'wss:':'ws:';
+liveSocket=new WebSocket(backend.href);
 liveSocket.onopen=()=>{
 if(liveDesiredUsername){
 setLiveConnectionStatus('🟢 Terhubung ke server. Menyiapkan koneksi TikTok…','#4ade80');
@@ -353,6 +360,10 @@ setLiveConnectionStatus('🔴 '+error.message,'#f87171');
 }
 
 function connectTikTokLiveUI(){
+if(!HAS_BACKEND_URL){
+setLiveConnectionStatus('⚠️ URL backend Node.js belum diatur. Isi API_BASE di private/auction.html terlebih dahulu.','#fbbf24');
+return;
+}
 const input=document.getElementById('liveConnectUsername');
 const username=String(input.value||'').trim().replace(/^@/,'').split(/[/?#]/)[0];
 if(!/^[a-zA-Z0-9._]{2,30}$/.test(username)){
@@ -485,9 +496,8 @@ xhr.send(file);
 
 async function uploadMediaToServer(key,file,onProgress){
 lastMediaUploadError='';
-const tryUrls=API_BASE
-?[`${API_BASE}/api/media/${encodeURIComponent(key)}`]
-:[`/api/media/${encodeURIComponent(key)}`,'http://localhost:8081/api/media/'+encodeURIComponent(key)];
+if(!HAS_BACKEND_URL)return null;
+const tryUrls=[`${API_BASE}/api/media/${encodeURIComponent(key)}`];
 const ext=file&&file.name?file.name.toLowerCase():'';
 let safeType=file&&file.type&&/^(video|image)\/[a-z0-9.+-]+$/i.test(file.type)?file.type:'';
 if(!safeType){
@@ -516,7 +526,7 @@ return null;
 
 let migrationStarted=false;
 async function migrateLocalMediaToServer(){
-if(migrationStarted)return;
+if(!HAS_BACKEND_URL||migrationStarted)return;
 migrationStarted=true;
 try{
 if(!serverMediaMap.host_loop_video){
@@ -621,7 +631,7 @@ const isVideo=(file.type&&file.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v|
 if(!isVideo){alert('Pilih file video yang benar (.mp4 / .webm / .mov).');e.target.value='';return;}
 const status=document.getElementById('hostVideoStatus'),playBtn=document.getElementById('btnPlayHostVideo');
 status.className='video-status status-loading';
-status.innerText='⏳ Mengunggah video ke server... 0%';
+status.innerText=HAS_BACKEND_URL?'⏳ Mengunggah video ke server... 0%':'⏳ Menyimpan video lokal...';
 if(playBtn)playBtn.disabled=true;
 try{
 const uploaded=await uploadMediaToServer('host_loop_video',file,pct=>status.innerText=`⏳ Mengunggah video ke server... ${pct}%`);
@@ -630,7 +640,7 @@ if(uploaded)await deleteAsset('host_loop_video');
 else{delete serverMediaMap.host_loop_video;savedLocal=await saveAsset('host_loop_video',file);}
 const ok=!!uploaded||savedLocal;
 status.className='video-status '+(ok?'status-ready':'status-empty');
-status.innerText=uploaded?'✅ Video Host Siap (Tersimpan di Server)':(savedLocal?`⚠️ Tersimpan Lokal (Server gagal: ${lastMediaUploadError||'unknown'})`:`❌ Gagal Menyimpan (${lastMediaUploadError||'Cek ukuran/server'})`);
+status.innerText=uploaded?'✅ Video Host Siap (Tersimpan di Server)':(savedLocal?(HAS_BACKEND_URL?`⚠️ Tersimpan Lokal (Server gagal: ${lastMediaUploadError||'unknown'})`:'✅ Video Host Siap (Tersimpan Lokal)'):`❌ Gagal Menyimpan (${lastMediaUploadError||'Cek ukuran/browser'})`);
 if(ok)await playHostVideoOnDisplay(!!uploaded);
 }catch(err){
 status.className='video-status status-empty';
@@ -647,7 +657,7 @@ const valid=(file.type&&file.type.startsWith('image/'))||/\.(jpg|jpeg|png|webp|g
 if(!valid){alert('Pilih file foto JPG, PNG, WEBP, atau GIF.');e.target.value='';return;}
 const status=document.getElementById('hostImageStatus'),btn=document.getElementById('btnPlayHostImage');
 status.className='video-status status-loading';
-status.innerText='⏳ Menyimpan foto... 0%';
+status.innerText=HAS_BACKEND_URL?'⏳ Mengunggah foto ke server... 0%':'⏳ Menyimpan foto...';
 if(btn)btn.disabled=true;
 try{
 const uploaded=await uploadMediaToServer('host_image',file,pct=>status.innerText=`⏳ Mengunggah foto... ${pct}%`);
@@ -668,9 +678,9 @@ e.target.value='';
 }
 
 async function playHostImageOnDisplay(preferServer=true){
-let meta=preferServer?serverMediaMap.host_image:null;
+let meta=(preferServer&&HAS_BACKEND_URL)?serverMediaMap.host_image:null;
 const file=!meta?await getAsset('host_image'):null;
-if(preferServer&&!meta&&file instanceof Blob){
+if(preferServer&&HAS_BACKEND_URL&&!meta&&file instanceof Blob){
 const u=await uploadMediaToServer('host_image',file);
 if(u)meta=u.media;
 }
@@ -687,9 +697,9 @@ document.getElementById('remoteHostStatus').innerText='Foto Host Aktif (Mode Lok
 }
 
 async function playHostVideoOnDisplay(preferServer=true){
-let meta=preferServer?serverMediaMap.host_loop_video:null;
+let meta=(preferServer&&HAS_BACKEND_URL)?serverMediaMap.host_loop_video:null;
 const videoFile=!meta?await getAsset('host_loop_video'):null;
-if(preferServer&&!meta&&videoFile instanceof Blob){
+if(preferServer&&HAS_BACKEND_URL&&!meta&&videoFile instanceof Blob){
 const u=await uploadMediaToServer('host_loop_video',videoFile);
 if(u)meta=u.media;
 }
@@ -707,7 +717,7 @@ document.getElementById('remoteHostStatus').innerText='Video Host Aktif (Mode Lo
 
 function resetHostMediaStandby(){
 document.getElementById('remoteHostStatus').innerText='Media Host Standby';
-sendStudioAction({action:'RESET_HOST_MEDIA'},{type:'RESET_HOST_MEDIA'});
+sendStudioAction({action:'RESET_HOST_MEDIA'},{type:'RESET_HOST_MEDIA'},true);
 }
 
 const GIFTS_DATABASE=[
@@ -889,7 +899,7 @@ async function uploadGiftVideo(id,e){
 const file=e.target.files[0];if(!file)return;
 const status=document.getElementById('status_'+id);
 status.className='video-status status-loading';
-status.innerText='⏳ Mengunggah... 0%';
+status.innerText=HAS_BACKEND_URL?'⏳ Mengunggah... 0%':'⏳ Menyimpan lokal...';
 try{
 const uploaded=await uploadMediaToServer('video_'+id,file,pct=>status.innerText=`⏳ Mengunggah... ${pct}%`);
 let savedLocal=false;
@@ -926,8 +936,10 @@ async function deleteCustomGift(id){
 if(!confirm('Hapus gift ini?'))return;
 localStorage.setItem('custom_tiktok_gifts',JSON.stringify(getCustomGifts().filter(g=>g.id!==id)));
 await deleteAsset('video_'+id);
+if(HAS_BACKEND_URL){
 const delUrl=`${API_BASE}/api/media/${encodeURIComponent('video_'+id)}`;
 try{await fetch(delUrl,{method:'DELETE'});}catch(e){}
+}
 const fallbackId=getAllGifts()[0]?.id||'gift_1';
 let ruleChanged=false;
 autoGiftRulesState=autoGiftRulesState.map(r=>{
@@ -950,7 +962,7 @@ if(isVideoGift(gift)){
 const mediaKey='video_'+id;
 let meta=serverMediaMap[mediaKey];
 const video=!meta?await getAsset(mediaKey):null;
-if(!meta&&video instanceof Blob){
+if(HAS_BACKEND_URL&&!meta&&video instanceof Blob){
 const uploaded=await uploadMediaToServer(mediaKey,video);
 if(uploaded)meta=uploaded.media;
 }
