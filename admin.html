@@ -364,7 +364,7 @@ async function load(){
         const res=await api('/api/admin',{action:'toggle_auto',id:m.id});
         const nowOn=res.member?.autoJoinEnabled!==false;
         await load();
-        showMsg(nowOn?'Otomatis: ON — Website & overlay member kembali normal.':'Otomatis: OFF — Website & overlay member sekarang ERROR.',nowOn);
+        showMsg(nowOn?'Otomatis: ON — Website & overlay member kembali normal.':'Otomatis: OFF — Sistem berhenti diam-diam (tampilan member tetap normal).',nowOn);
       }catch(e){showMsg(e.message);autoBtn.disabled=false;}
     };
     const manualBtn=document.createElement('button');
@@ -377,7 +377,7 @@ async function load(){
         const res=await api('/api/admin',{action:'toggle_manual',id:m.id});
         const nowOn=res.member?.manualJoinEnabled!==false;
         await load();
-        showMsg(nowOn?'Manual: ON — Website & overlay member kembali normal.':'Manual: OFF — Website & overlay member sekarang ERROR.',nowOn);
+        showMsg(nowOn?'Manual: ON — Website & overlay member kembali normal.':'Manual: OFF — Sistem berhenti diam-diam (tampilan member tetap normal).',nowOn);
       }catch(e){showMsg(e.message);manualBtn.disabled=false;}
     };
     permRow.append(autoBtn,manualBtn);
