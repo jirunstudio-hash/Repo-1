@@ -182,7 +182,7 @@ button:disabled{opacity:.65;cursor:wait}
 'use strict';
 
 const channel=new BroadcastChannel('tiktok_live_channel');
-const API_BASE='https://GANTI-DENGAN-URL-BACKEND-NODE';
+const API_BASE=(location.protocol==='file:'||!location.host)?'http://localhost:8081':'';
 const KOMAL_MODE_KEY='jirun_komal_mode_v1';
 const HOST_BOTTOM_NAME_KEY='display_host_bottom_name';
 let liveSocket=null,liveSocketRetry=null,liveManuallyDisconnected=false,liveDesiredUsername='';
@@ -304,11 +304,10 @@ try{channel.postMessage(fallback);}catch(e){}
 
 function ensureLiveSocket(){
 if(liveSocket&&(liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING))return;
+const protocol=location.protocol==='https:'?'wss:':'ws:';
+const host=location.host||'localhost:8081';
 try{
-if(!API_BASE||API_BASE.includes('GANTI-DENGAN'))throw new Error('URL backend Node.js belum diatur.');
-const backend=new URL(API_BASE);
-backend.protocol=backend.protocol==='https:'?'wss:':'ws:';
-liveSocket=new WebSocket(backend.href);
+liveSocket=new WebSocket(`${protocol}//${host}`);
 liveSocket.onopen=()=>{
 if(liveDesiredUsername){
 setLiveConnectionStatus('🟢 Terhubung ke server. Menyiapkan koneksi TikTok…','#4ade80');
