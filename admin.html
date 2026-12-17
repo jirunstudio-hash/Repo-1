@@ -3,24 +3,34 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10172a">
+<meta name="theme-color" content="#0f172a">
 <title>JIRUN KOMAL — Admin Dashboard</title>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#f4f6f9;--white:#fff;--dark:#161b26;--blue:#4263eb;
-  --blue-light:#eef2ff;--green:#15966b;--green-bg:#eaf7f1;
-  --amber:#c97a16;--amber-bg:#fff6e6;
-  --red:#dc4c4c;--red-bg:#fff0f0;
-  --muted:#657082;--border:#e2e7f0;--text:#1b2130;
+  --bg:#eef2f7;
+  --surface:#ffffff;
+  --surface-2:#f8fafc;
+  --ink:#0f172a;
+  --muted:#64748b;
+  --line:#e2e8f0;
+  --accent:#2563eb;
+  --accent-soft:#eff6ff;
+  --green:#059669;
+  --green-soft:#ecfdf5;
+  --amber:#d97706;
+  --amber-soft:#fffbeb;
+  --red:#dc2626;
+  --red-soft:#fef2f2;
+  --shadow:0 10px 30px -12px rgba(15,23,42,.12);
 }
 html,body{
   width:100%;max-width:100%;min-height:100vh;
   overflow-x:hidden;
-  background:var(--bg);color:var(--text);
-  font-family:Inter,system-ui,-apple-system,sans-serif;
-  font-size:15.5px;line-height:1.5;
+  background:var(--bg);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px;line-height:1.5;
   -webkit-text-size-adjust:100%;
 }
 button,input{font:inherit;max-width:100%}
@@ -31,204 +41,196 @@ button{cursor:pointer;border:0}
 .login-screen{
   min-height:100dvh;width:100%;
   display:flex;justify-content:center;align-items:center;
-  padding:18px;background:var(--bg);
+  padding:20px;
+  background:radial-gradient(circle at top,#dbeafe 0%,var(--bg) 58%);
 }
 .login-box{
-  width:100%;max-width:430px;padding:28px 22px;
-  background:var(--white);border:1px solid var(--border);
-  border-radius:18px;box-shadow:0 12px 32px rgba(16,23,42,.07);
+  width:100%;max-width:410px;padding:28px 22px;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:20px;box-shadow:var(--shadow);
 }
 .logo{
-  width:54px;height:54px;display:grid;place-items:center;
-  background:var(--dark);border-radius:14px;color:#fff;
-  font-size:21px;font-weight:800;margin-bottom:18px;
+  width:52px;height:52px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  border-radius:14px;color:#fff;font-size:20px;font-weight:800;
+  margin-bottom:18px;box-shadow:0 8px 18px rgba(15,23,42,.18);
 }
-.login-box h2{font-size:24px;letter-spacing:-.4px;margin-bottom:6px}
-.login-box p{color:var(--muted);font-size:14px;margin-bottom:20px}
-.input-label{display:block;font-weight:700;font-size:13px;margin-bottom:7px}
+.login-box h2{font-size:23px;font-weight:800;letter-spacing:-.4px;margin-bottom:6px}
+.login-box p{color:var(--muted);font-size:13.5px;margin-bottom:20px}
+.input-label{display:block;font-weight:700;font-size:12.5px;color:#334155;margin-bottom:6px}
 .login-input,.form-input{
-  width:100%;min-width:0;padding:13px 14px;
-  border:1px solid var(--border);border-radius:11px;
-  outline:none;background:#fff;color:var(--text);font-size:15px;
+  width:100%;min-width:0;padding:12.5px 14px;
+  border:1px solid var(--line);border-radius:12px;
+  outline:none;background:var(--surface);color:var(--ink);font-size:14.5px;
+  transition:border-color .15s,box-shadow .15s;
 }
 .login-input{margin-bottom:14px}
-.login-input:focus,.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(66,99,235,.14)}
+.login-input:focus,.form-input:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(37,99,235,.14);
+}
 .login-button{
-  width:100%;padding:14px;border-radius:11px;
-  background:var(--blue);color:#fff;font-weight:750;font-size:15px;
+  width:100%;padding:13px;border-radius:12px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+  color:#fff;font-weight:750;font-size:14.5px;
+  box-shadow:0 8px 18px rgba(37,99,235,.22);
 }
 .login-button:disabled{opacity:.6;cursor:wait}
-#loginMsg{color:var(--red);font-size:13px;font-weight:650;margin-top:12px;min-height:18px}
+#loginMsg{color:var(--red);font-size:12.5px;font-weight:650;margin-top:12px;min-height:18px}
 
 /* TOPBAR */
 .topbar{
   position:sticky;top:0;z-index:20;width:100%;
-  background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
-  border-bottom:1px solid var(--border);padding:14px 16px;
+  background:rgba(255,255,255,.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line);padding:13px 16px;
 }
 .topbar-inner{
-  width:100%;max-width:1360px;margin:0 auto;
+  width:100%;max-width:1280px;margin:0 auto;
   display:flex;align-items:center;justify-content:space-between;gap:12px;
 }
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
 .brand-icon{
-  width:42px;height:42px;flex:0 0 42px;
+  width:40px;height:40px;flex:0 0 40px;
   display:grid;place-items:center;border-radius:12px;
-  background:var(--dark);color:#fff;font-size:16px;font-weight:800;
+  background:linear-gradient(135deg,#0f172a,#1e293b);
+  color:#fff;font-size:15px;font-weight:800;
 }
 .brand-text{min-width:0}
-.brand h2{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.35px}
+.brand h2{font-size:15.5px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--muted);font-size:10.5px;font-weight:600;letter-spacing:.4px}
 .admin-badge{
-  flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;
-  background:var(--green-bg);color:#147a57;
-  border-radius:999px;padding:8px 12px;font-size:12px;font-weight:750;white-space:nowrap;
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+  background:var(--green-soft);color:var(--green);
+  border:1px solid #a7f3d0;
+  border-radius:999px;padding:7px 12px;font-size:11px;font-weight:750;white-space:nowrap;
 }
-.online-dot{width:8px;height:8px;border-radius:50%;background:#18a974}
+.online-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
 
-/* CONTAINER & SECTIONS */
+/* CONTAINER & CARDS */
 .app{width:100%;min-height:100dvh}
-.container{width:100%;max-width:1360px;margin:0 auto;padding:20px 14px 44px}
-.welcome{margin-bottom:18px}
-.welcome h1{font-size:26px;font-weight:850;letter-spacing:-.6px}
-.welcome p{color:var(--muted);font-size:14px;margin-top:4px}
+.container{width:100%;max-width:1280px;margin:0 auto;padding:18px 14px 42px}
+.welcome{margin-bottom:16px}
+.welcome h1{font-size:24px;font-weight:850;letter-spacing:-.5px}
+.welcome p{color:var(--muted);font-size:13.5px;margin-top:3px}
 
-/* STATS GRID */
-.stats{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;margin-bottom:18px;
-}
-.stat-card{
-  min-width:0;background:var(--white);border:1px solid var(--border);
-  border-radius:14px;padding:16px;
-  box-shadow:0 3px 10px rgba(16,23,42,.04);
-}
-.stat-icon{
-  width:36px;height:36px;display:grid;place-items:center;
-  border-radius:10px;background:var(--blue-light);font-size:17px;margin-bottom:10px;
-}
-.stat-card strong{display:block;font-size:24px;font-weight:850;line-height:1.15;overflow-wrap:anywhere}
-.stat-card small{display:block;color:var(--muted);font-size:12.5px;margin-top:4px}
-
-/* CARDS & TOOLBAR */
 .card{
-  width:100%;min-width:0;background:var(--white);
-  border:1px solid var(--border);border-radius:16px;
-  padding:18px 16px;margin-bottom:16px;
-  box-shadow:0 3px 10px rgba(16,23,42,.04);
+  width:100%;min-width:0;
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:16px;margin-bottom:14px;
+  box-shadow:var(--shadow);
 }
 .card-header{
   display:flex;flex-direction:column;align-items:stretch;
-  gap:12px;margin-bottom:16px;
+  gap:12px;margin-bottom:14px;
 }
-.card-header h3{font-size:18px;font-weight:800}
-.card-header p{color:var(--muted);font-size:13.5px;margin-top:3px}
-.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.card-header h3{font-size:17px;font-weight:800;letter-spacing:-.2px}
+.card-header p{color:var(--muted);font-size:12.5px;margin-top:2px}
+.toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
 .toolbar .btn:first-child{grid-column:span 2}
 
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  padding:12px 15px;border-radius:10px;color:#fff;
-  background:var(--blue);font-weight:700;font-size:13.5px;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:11px 14px;border-radius:11px;color:#fff;
+  background:var(--accent);font-weight:700;font-size:13px;
   min-width:0;white-space:nowrap;
+  transition:transform .12s,filter .15s;
 }
 .btn:hover{filter:brightness(.96)}
+.btn:active{transform:scale(.985)}
 .btn:disabled{opacity:.55;cursor:not-allowed}
 .btn-green{background:var(--green)}
-.btn-gray{background:#647084}
+.btn-gray{background:#475569}
 .btn-red{background:var(--red)}
 .btn-amber{background:var(--amber)}
-.btn-small{padding:9px 12px;border-radius:9px;font-size:12.5px;white-space:nowrap}
+.btn-soft-blue{background:var(--accent-soft);color:var(--accent);border:1px solid #bfdbfe}
+.btn-small{padding:8px 11px;border-radius:9px;font-size:12px;white-space:nowrap}
 
 /* FORM BUAT MEMBER */
-.add-form{display:grid;grid-template-columns:1fr;gap:11px}
-#msg{font-size:13px;font-weight:650;margin-top:10px;color:var(--red)}
+.add-form{display:grid;grid-template-columns:1fr;gap:10px}
+#msg{font-size:12.5px;font-weight:650;margin-top:10px;color:var(--red)}
 #msg.success{color:var(--green)}
 
-/* MEMBER CARDS */
-.member-list{display:grid;grid-template-columns:1fr;gap:14px;width:100%}
+/* MEMBER LIST */
+.member-list{display:grid;grid-template-columns:1fr;gap:12px;width:100%}
 .member-card{
   width:100%;min-width:0;
-  border:1px solid var(--border);border-radius:14px;
-  background:#fbfcfd;padding:16px;
+  border:1px solid var(--line);border-radius:16px;
+  background:var(--surface-2);padding:15px;
 }
 .member-top{
-  display:flex;align-items:flex-start;justify-content:space-between;
-  gap:10px;padding-bottom:12px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line);
 }
 .member-id-group{min-width:0}
-.member-name{font-size:18px;font-weight:850;color:var(--text);overflow-wrap:anywhere}
-.room-name{display:block;color:var(--muted);font-size:12px;margin-top:3px;overflow-wrap:anywhere}
-.badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0}
-.badge{
-  display:inline-flex;align-items:center;gap:5px;
-  padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:750;
-}
-.badge.active{background:var(--green-bg);color:#147a57}
-.badge.inactive{background:var(--red-bg);color:#c73b3b}
+.member-name{font-size:17px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.room-code{display:inline-block;margin-top:3px;font-size:11.5px;color:var(--muted);font-weight:600;overflow-wrap:anywhere}
 
-/* CREDENTIAL BOX (USERNAME & PASSWORD BISA DILIHAT) */
-.cred-box{
+.pill{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;
+  padding:5px 10px;border-radius:999px;font-size:11px;font-weight:750;
+}
+.pill.active{background:var(--green-soft);color:var(--green);border:1px solid #a7f3d0}
+.pill.inactive{background:var(--red-soft);color:var(--red);border:1px solid #fecaca}
+
+/* CREDENTIALS */
+.cred-panel{
   margin-top:12px;padding:12px;
-  background:var(--white);border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:13px;
   display:grid;grid-template-columns:1fr;gap:10px;
 }
-.cred-row{
+.cred-item{
   display:flex;align-items:center;justify-content:space-between;
   gap:10px;flex-wrap:wrap;
 }
-.cred-label{display:block;font-size:11px;font-weight:750;text-transform:uppercase;color:var(--muted);letter-spacing:.35px}
-.cred-val{font-size:14px;font-weight:750;color:var(--text);overflow-wrap:anywhere;margin-top:2px}
-.cred-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cred-label{display:block;font-size:10.5px;font-weight:750;text-transform:uppercase;color:var(--muted);letter-spacing:.35px}
+.cred-value{font-size:13.5px;font-weight:750;color:var(--ink);margin-top:2px;overflow-wrap:anywhere}
+.cred-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 
-/* TIKTOK PROFILE & LIVE BOX */
-.tt-box{
-  margin-top:12px;padding:12px;
-  background:var(--white);border:1px solid var(--border);border-radius:12px;
+/* TIKTOK LIVE AKTIF */
+.tt-live-card{
+  margin-top:12px;padding:11px 12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:13px;
+  display:flex;align-items:center;gap:11px;min-width:0;
 }
-.tt-head{display:flex;align-items:center;gap:12px;min-width:0}
 .tt-avatar{
-  width:50px;height:50px;flex:0 0 50px;
+  width:44px;height:44px;flex:0 0 44px;
   border-radius:50%;object-fit:cover;
-  border:1.5px solid var(--border);background:#eef2ff;
+  border:1.5px solid var(--line);background:#e2e8f0;
 }
-.tt-meta{min-width:0;flex:1}
-.tt-name{font-size:15px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
-.tt-handle{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
-.tt-live-pill{
-  flex:0 0 auto;padding:6px 10px;border-radius:8px;
-  font-size:11.5px;font-weight:850;letter-spacing:.4px;
-}
-.tt-live-pill.live{background:#ffe5e5;color:#d62828}
-.tt-live-pill.idle{background:#f1f3f7;color:#647084}
-
-/* OVERLAY LINK & ACTIONS */
-.overlay-box{
-  margin-top:12px;padding:12px;
-  background:var(--white);border:1px solid var(--border);border-radius:12px;
-}
-.overlay-label{font-size:11px;font-weight:750;text-transform:uppercase;color:var(--muted);letter-spacing:.35px;margin-bottom:5px}
-.ov-link{
-  display:block;width:100%;font-size:13px;color:var(--blue);
-  text-decoration:none;overflow-wrap:anywhere;margin-bottom:10px;
-}
-.action-row{
-  display:flex;flex-wrap:wrap;gap:8px;
-  margin-top:12px;padding-top:12px;border-top:1px solid var(--border);
-}
-.member-footer-date{
-  width:100%;font-size:11.5px;color:var(--muted);margin-top:4px;
+.tt-info{min-width:0;flex:1}
+.tt-title{font-size:14px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.tt-sub{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.live-badge{
+  flex:0 0 auto;padding:5px 9px;border-radius:8px;
+  background:#fee2e2;color:#dc2626;
+  font-size:11px;font-weight:850;letter-spacing:.35px;
 }
 
-.footer{text-align:center;color:#939ba8;font-size:11.5px;padding:16px 8px 6px}
+/* OVERLAY & ACTIONS */
+.overlay-bar{
+  margin-top:12px;padding:11px 12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:13px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;flex-wrap:wrap;
+}
+.overlay-title{font-size:12px;font-weight:750;color:#334155}
+.overlay-btns{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.action-bar{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+  margin-top:12px;padding-top:12px;border-top:1px solid var(--line);
+}
+.member-date{
+  margin-left:auto;font-size:11px;color:var(--muted);
+}
+
+.footer{text-align:center;color:#94a3b8;font-size:11px;padding:14px 8px 4px}
 
 @media(min-width:768px){
-  .topbar{padding:16px 24px}
+  .topbar{padding:14px 24px}
   .container{padding:24px 24px 48px}
-  .welcome h1{font-size:30px}
-  .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  .card{padding:22px}
+  .welcome h1{font-size:28px}
+  .card{padding:20px}
   .card-header{flex-direction:row;align-items:center;justify-content:space-between}
   .toolbar{display:flex;width:auto}
   .toolbar .btn:first-child{grid-column:auto}
@@ -244,7 +246,7 @@ button{cursor:pointer;border:0}
   <div class="login-box">
     <div class="logo">JK</div>
     <h2>Admin Login</h2>
-    <p>Masuk ke panel kontrol JIRUN KOMAL untuk mengelola member, akun TikTok LIVE, dan link overlay.</p>
+    <p>Masuk ke JIRUN KOMAL Admin Dashboard untuk mengelola akun member.</p>
     <label class="input-label" for="adminPass">Password Admin</label>
     <input id="adminPass" class="login-input" type="password" placeholder="Masukkan password admin" autocomplete="current-password">
     <button class="login-button" id="loginBtn">Masuk Dashboard</button>
@@ -272,32 +274,14 @@ button{cursor:pointer;border:0}
   <main class="container">
     <section class="welcome">
       <h1>Dashboard Admin</h1>
-      <p>Kelola akun member (username & password), pantau akun TikTok yang sedang LIVE, ganti link overlay, dan hapus akun member.</p>
-    </section>
-
-    <section class="stats">
-      <div class="stat-card">
-        <div class="stat-icon">👥</div>
-        <strong id="totalMembers">0</strong>
-        <small>Total Member</small>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">🟢</div>
-        <strong id="activeMembers">0</strong>
-        <small>Member Aktif</small>
-      </div>
-      <div class="stat-card">
-        <div class="stat-icon">📡</div>
-        <strong id="liveMembers">0</strong>
-        <small>TikTok Sedang LIVE</small>
-      </div>
+      <p>Buat akun member, lihat username & password, pantau TikTok yang sedang LIVE, ganti link overlay, dan hapus akun.</p>
     </section>
 
     <section class="card">
       <div class="card-header">
         <div>
           <h3>Buat Akun Member</h3>
-          <p>Buat akun member baru dengan Username dan Password.</p>
+          <p>Tambahkan member baru dengan Username dan Password.</p>
         </div>
       </div>
       <div class="add-form">
@@ -312,7 +296,7 @@ button{cursor:pointer;border:0}
       <div class="card-header">
         <div>
           <h3>Daftar Member</h3>
-          <p>Lihat username & password member, status LIVE TikTok tertaut, ganti link overlay, atau hapus akun.</p>
+          <p>Kelola kredensial member, status LIVE TikTok tertaut, link overlay, dan hapus akun.</p>
         </div>
         <div class="toolbar">
           <button class="btn btn-green" id="openAdminAuction">🎬 Auction Admin</button>
@@ -332,6 +316,7 @@ button{cursor:pointer;border:0}
 
 <script>
 const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
+const AUCTION_PATH = '/auction.html?room=admin_studio';
 const $ = id => document.getElementById(id);
 
 let membersData = [];
@@ -343,13 +328,16 @@ function makeOverlayUrl(roomId) {
 
 function defaultAvatar(name) {
   const safe = encodeURIComponent((name || 'TT').slice(0, 2).toUpperCase());
-  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="%23161b26"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="Arial,sans-serif" font-size="28" font-weight="700">${safe}</text></svg>`;
+  return `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="%230f172a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="%23ffffff" font-family="Arial,sans-serif" font-size="28" font-weight="700">${safe}</text></svg>`;
 }
 
 function normalizeMember(raw, idx) {
   const tt = raw.tiktok || {};
   const isLive = Boolean(raw.active !== false && (tt.isLive ?? raw.isLive));
   const rawPass = raw.password ?? raw.plainPassword ?? '';
+  const handle = String(tt.handle || (raw.tiktokUsername ? `@${String(raw.tiktokUsername).replace(/^@+/, '')}` : ''));
+  const displayName = String(tt.displayName || tt.nickname || raw.tiktokUsername || '');
+
   return {
     id: raw.id ?? `m_${idx + 1}`,
     username: raw.username || '',
@@ -359,8 +347,8 @@ function normalizeMember(raw, idx) {
     createdAt: raw.createdAt || '-',
     tiktok: {
       avatar: String(tt.avatar || tt.avatarUrl || ''),
-      displayName: String(tt.displayName || tt.nickname || raw.tiktokUsername || 'Belum ditautkan'),
-      handle: String(tt.handle || (raw.tiktokUsername ? `@${String(raw.tiktokUsername).replace(/^@+/, '')}` : '-')),
+      displayName,
+      handle,
       isLive
     }
   };
@@ -404,20 +392,9 @@ function showLogin() {
   $('login').classList.remove('hidden');
 }
 
-function updateStats(members) {
-  const total = members.length;
-  const active = members.filter(m => m.active).length;
-  const live = members.filter(m => m.active && m.tiktok && m.tiktok.isLive).length;
-
-  $('totalMembers').textContent = total;
-  $('activeMembers').textContent = active;
-  $('liveMembers').textContent = live;
-}
-
 function renderMembers() {
   const container = $('members');
   container.innerHTML = '';
-  updateStats(membersData);
 
   if (!membersData.length) {
     container.innerHTML = '<div class="member-card">Belum ada akun member.</div>';
@@ -428,7 +405,7 @@ function renderMembers() {
     const card = document.createElement('article');
     card.className = 'member-card';
 
-    /* HEADER MEMBER */
+    /* TOP ROW */
     const top = document.createElement('div');
     top.className = 'member-top';
 
@@ -439,34 +416,31 @@ function renderMembers() {
     uname.className = 'member-name';
     uname.textContent = m.username;
 
-    const room = document.createElement('small');
-    room.className = 'room-name';
-    room.textContent = `Room: ${m.roomId || '-'}`;
+    const room = document.createElement('span');
+    room.className = 'room-code';
+    room.textContent = `ID Room: ${m.roomId || '-'}`;
 
     idGroup.append(uname, room);
 
-    const badges = document.createElement('div');
-    badges.className = 'badges';
+    const pill = document.createElement('span');
+    pill.className = `pill ${m.active ? 'active' : 'inactive'}`;
+    pill.textContent = m.active ? 'Aktif' : 'Nonaktif';
 
-    const accBadge = document.createElement('span');
-    accBadge.className = `badge ${m.active ? 'active' : 'inactive'}`;
-    accBadge.textContent = m.active ? 'Aktif' : 'Nonaktif';
+    top.append(idGroup, pill);
+    card.append(top);
 
-    badges.append(accBadge);
-    top.append(idGroup, badges);
+    /* USERNAME & PASSWORD */
+    const credPanel = document.createElement('div');
+    credPanel.className = 'cred-panel';
 
-    /* DATA USERNAME & PASSWORD BISA DILIHAT */
-    const credBox = document.createElement('div');
-    credBox.className = 'cred-box';
-
-    const uRow = document.createElement('div');
-    uRow.className = 'cred-row';
+    const uItem = document.createElement('div');
+    uItem.className = 'cred-item';
     const uLeft = document.createElement('div');
     const uLbl = document.createElement('span');
     uLbl.className = 'cred-label';
     uLbl.textContent = 'Username';
     const uVal = document.createElement('div');
-    uVal.className = 'cred-val';
+    uVal.className = 'cred-value';
     uVal.textContent = m.username;
     uLeft.append(uLbl, uVal);
 
@@ -474,32 +448,32 @@ function renderMembers() {
     uCopy.className = 'btn btn-gray btn-small';
     uCopy.textContent = 'Salin';
     uCopy.onclick = () => copyText(m.username, uCopy);
-    uRow.append(uLeft, uCopy);
+    uItem.append(uLeft, uCopy);
 
-    const pRow = document.createElement('div');
-    pRow.className = 'cred-row';
+    const pItem = document.createElement('div');
+    pItem.className = 'cred-item';
     const pLeft = document.createElement('div');
     const pLbl = document.createElement('span');
     pLbl.className = 'cred-label';
     pLbl.textContent = 'Password';
     const pVal = document.createElement('div');
-    pVal.className = 'cred-val';
+    pVal.className = 'cred-value';
 
     const isRevealed = revealedPasswords.has(m.id);
     if (!m.password) {
-      pVal.textContent = isRevealed ? '(Tersimpan terenkripsi di server)' : '••••••••';
+      pVal.textContent = isRevealed ? '(Tersimpan di server)' : '••••••••';
     } else {
       pVal.textContent = isRevealed ? m.password : '•'.repeat(Math.min(m.password.length, 10));
     }
     pLeft.append(pLbl, pVal);
 
-    const pActions = document.createElement('div');
-    pActions.className = 'cred-actions';
+    const pBtns = document.createElement('div');
+    pBtns.className = 'cred-btns';
 
-    const togglePassBtn = document.createElement('button');
-    togglePassBtn.className = 'btn btn-small';
-    togglePassBtn.textContent = isRevealed ? 'Sembunyikan' : 'Lihat Password';
-    togglePassBtn.onclick = () => {
+    const showBtn = document.createElement('button');
+    showBtn.className = 'btn btn-soft-blue btn-small';
+    showBtn.textContent = isRevealed ? 'Sembunyikan' : 'Lihat';
+    showBtn.onclick = () => {
       if (revealedPasswords.has(m.id)) {
         revealedPasswords.delete(m.id);
       } else {
@@ -507,79 +481,84 @@ function renderMembers() {
       }
       renderMembers();
     };
-
-    pActions.append(togglePassBtn);
+    pBtns.append(showBtn);
 
     if (m.password) {
-      const copyPassBtn = document.createElement('button');
-      copyPassBtn.className = 'btn btn-gray btn-small';
-      copyPassBtn.textContent = 'Salin';
-      copyPassBtn.onclick = () => copyText(m.password, copyPassBtn);
-      pActions.append(copyPassBtn);
+      const pCopy = document.createElement('button');
+      pCopy.className = 'btn btn-gray btn-small';
+      pCopy.textContent = 'Salin';
+      pCopy.onclick = () => copyText(m.password, pCopy);
+      pBtns.append(pCopy);
     }
 
-    pRow.append(pLeft, pActions);
-    credBox.append(uRow, pRow);
+    pItem.append(pLeft, pBtns);
+    credPanel.append(uItem, pItem);
+    card.append(credPanel);
 
-    /* AKUN TIKTOK TERTAUT & STATUS LIVE */
-    const ttBox = document.createElement('div');
-    ttBox.className = 'tt-box';
+    /* HANYA TAMPIL JIKA AKUN TIKTOK DITAUTKAN & SEDANG LIVE */
+    if (m.tiktok && m.tiktok.isLive && (m.tiktok.displayName || m.tiktok.handle)) {
+      const ttCard = document.createElement('div');
+      ttCard.className = 'tt-live-card';
 
-    const ttHead = document.createElement('div');
-    ttHead.className = 'tt-head';
+      const avatar = document.createElement('img');
+      avatar.className = 'tt-avatar';
+      avatar.src = m.tiktok.avatar || defaultAvatar(m.tiktok.displayName || m.tiktok.handle);
+      avatar.alt = m.tiktok.displayName || m.tiktok.handle;
+      avatar.onerror = () => { avatar.src = defaultAvatar(m.tiktok.displayName || m.tiktok.handle); };
 
-    const avatar = document.createElement('img');
-    avatar.className = 'tt-avatar';
-    avatar.src = m.tiktok.avatar || defaultAvatar(m.tiktok.displayName);
-    avatar.alt = m.tiktok.displayName;
-    avatar.onerror = () => { avatar.src = defaultAvatar(m.tiktok.displayName); };
+      const ttInfo = document.createElement('div');
+      ttInfo.className = 'tt-info';
 
-    const ttMeta = document.createElement('div');
-    ttMeta.className = 'tt-meta';
+      const ttTitle = document.createElement('div');
+      ttTitle.className = 'tt-title';
+      ttTitle.textContent = m.tiktok.displayName || m.tiktok.handle;
 
-    const ttName = document.createElement('div');
-    ttName.className = 'tt-name';
-    ttName.textContent = m.tiktok.displayName;
+      const ttSub = document.createElement('div');
+      ttSub.className = 'tt-sub';
+      ttSub.textContent = m.tiktok.handle || '';
 
-    const ttHandle = document.createElement('div');
-    ttHandle.className = 'tt-handle';
-    ttHandle.textContent = m.tiktok.handle;
+      ttInfo.append(ttTitle, ttSub);
 
-    ttMeta.append(ttName, ttHandle);
+      const liveBadge = document.createElement('span');
+      liveBadge.className = 'live-badge';
+      liveBadge.textContent = '● LIVE';
 
-    const livePill = document.createElement('span');
-    livePill.className = `tt-live-pill ${m.tiktok.isLive ? 'live' : 'idle'}`;
-    livePill.textContent = m.tiktok.isLive ? '● LIVE' : 'OFFLINE';
+      ttCard.append(avatar, ttInfo, liveBadge);
+      card.append(ttCard);
+    }
 
-    ttHead.append(avatar, ttMeta, livePill);
-    ttBox.append(ttHead);
+    /* LINK OVERLAY (TANPA EXPOSE LINK DI HREF) */
+    const ovBar = document.createElement('div');
+    ovBar.className = 'overlay-bar';
 
-    /* LINK OVERLAY & GANTI LINK */
-    const ovBox = document.createElement('div');
-    ovBox.className = 'overlay-box';
+    const ovTitle = document.createElement('span');
+    ovTitle.className = 'overlay-title';
+    ovTitle.textContent = 'Link Overlay Member';
 
-    const ovLabel = document.createElement('div');
-    ovLabel.className = 'overlay-label';
-    ovLabel.textContent = 'Link Overlay Member';
+    const ovBtns = document.createElement('div');
+    ovBtns.className = 'overlay-btns';
 
-    const url = makeOverlayUrl(m.roomId || m.username);
-    const a = document.createElement('a');
-    a.className = 'ov-link';
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.textContent = url;
+    const openOv = document.createElement('button');
+    openOv.className = 'btn btn-soft-blue btn-small';
+    openOv.textContent = 'Buka';
+    openOv.onclick = () => {
+      const targetUrl = makeOverlayUrl(m.roomId || m.username);
+      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    };
 
-    const cp = document.createElement('button');
-    cp.className = 'btn btn-small';
-    cp.textContent = 'Salin Link';
-    cp.onclick = () => copyText(url, cp);
+    const cpOv = document.createElement('button');
+    cpOv.className = 'btn btn-small';
+    cpOv.textContent = 'Salin Link';
+    cpOv.onclick = () => {
+      const targetUrl = makeOverlayUrl(m.roomId || m.username);
+      copyText(targetUrl, cpOv);
+    };
 
-    const rg = document.createElement('button');
-    rg.className = 'btn btn-gray btn-small';
-    rg.textContent = 'Ganti Link Overlay';
-    rg.onclick = async () => {
-      if (!confirm(`Ganti link overlay untuk ${m.username}? Link lama tidak akan dipakai lagi.`)) {
+    const rgOv = document.createElement('button');
+    rgOv.className = 'btn btn-gray btn-small';
+    rgOv.textContent = 'Ganti Link';
+    rgOv.onclick = async () => {
+      if (!confirm(`Ganti link overlay untuk ${m.username}? Link lama tidak akan berlaku lagi.`)) {
         return;
       }
       try {
@@ -590,11 +569,13 @@ function renderMembers() {
       }
     };
 
-    ovBox.append(ovLabel, a, cp, rg);
+    ovBtns.append(openOv, cpOv, rgOv);
+    ovBar.append(ovTitle, ovBtns);
+    card.append(ovBar);
 
-    /* AKSI HAPUS AKUN & STATUS */
-    const actions = document.createElement('div');
-    actions.className = 'action-row';
+    /* AKSI STATUS & HAPUS AKUN */
+    const actBar = document.createElement('div');
+    actBar.className = 'action-bar';
 
     const toggle = document.createElement('button');
     toggle.className = `btn ${m.active ? 'btn-amber' : 'btn-green'} btn-small`;
@@ -610,7 +591,7 @@ function renderMembers() {
 
     const del = document.createElement('button');
     del.className = 'btn btn-red btn-small';
-    del.textContent = 'Hapus Akun Member';
+    del.textContent = 'Hapus Akun';
     del.onclick = async () => {
       if (!confirm(`Hapus akun member ${m.username}?`)) return;
       try {
@@ -622,13 +603,13 @@ function renderMembers() {
       }
     };
 
-    const created = document.createElement('div');
-    created.className = 'member-footer-date';
-    created.textContent = `Dibuat: ${m.createdAt}`;
+    const created = document.createElement('span');
+    created.className = 'member-date';
+    created.textContent = m.createdAt ? String(m.createdAt).slice(0, 10) : '-';
 
-    actions.append(toggle, del, created);
+    actBar.append(toggle, del, created);
+    card.append(actBar);
 
-    card.append(top, credBox, ttBox, ovBox, actions);
     container.append(card);
   });
 }
@@ -701,7 +682,7 @@ $('add').onclick = async () => {
 
 /* AUCTION ADMIN */
 $('openAdminAuction').onclick = () => {
-  window.open('/auction.html?room=admin_studio', '_blank', 'noopener');
+  window.open(AUCTION_PATH, '_blank', 'noopener,noreferrer');
 };
 
 /* REFRESH */
