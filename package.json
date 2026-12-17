@@ -1,0 +1,7 @@
+{
+  "name": "jirun-komal-member-admin",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JIRUN KOMAL member login and admin dashboard with JSONStorage",
+  "engines": { "node": ">=20" }
+}
