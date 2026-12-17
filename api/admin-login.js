@@ -1,0 +1,2 @@
+const {sign,cookie}=require('../lib/auth');
+module.exports=async(req,res)=>{if(req.method!=='POST')return res.status(405).json({error:'Method tidak diizinkan'});if(!process.env.ADMIN_PASSWORD||!process.env.SESSION_SECRET)return res.status(500).json({error:'Environment admin belum disetel'});if((req.body||{}).password!==process.env.ADMIN_PASSWORD)return res.status(401).json({error:'Password admin salah'});cookie(res,sign({role:'admin',exp:Date.now()+12*60*60*1000}));return res.status(200).json({ok:true})};
