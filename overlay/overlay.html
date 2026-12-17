@@ -492,8 +492,7 @@ body{display:flex;justify-content:center;align-items:center}
 
 const URL_PARAMS=new URLSearchParams(location.search);
 function sanitizeRoomId(raw){
-const r=String(raw||'').trim();
-return /^[a-zA-Z0-9_-]{1,64}$/.test(r)?r:'';
+return String(raw||'').trim().toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,48);
 }
 function generateDeviceRoomId(){
 try{
@@ -522,11 +521,7 @@ nextUrl.searchParams.set('room',ROOM_ID);
 history.replaceState(null,'',nextUrl.toString());
 }catch(e){}
 }
-const scopedKey=k=>`${k}_${ROOM_ID}`;
-function mediaPath(key,ver){
-const q=`room=${encodeURIComponent(ROOM_ID)}${ver!==undefined&&ver!==null&&ver!==''?'&v='+encodeURIComponent(ver):''}`;
-return `/media/${encodeURIComponent(key)}?${q}`;
-}
+const scopedKey=k=>`${k}__${ROOM_ID}`;
 function getScopedItem(k){
 try{return localStorage.getItem(scopedKey(k));}catch(e){return null;}
 }
@@ -585,12 +580,9 @@ const BUILTIN_GIFTS=[
 
 function resolveMediaUrl(u){
 if(!u)return'';
-let s=String(u).trim();
-if(s.startsWith('media/'))s='/'+s;
-if(s.startsWith('/media/')){
-if(!/[?&]room=/.test(s))s+=(s.includes('?')?'&':'?')+'room='+encodeURIComponent(ROOM_ID);
-return MEDIA_HTTP_BASE?MEDIA_HTTP_BASE+s:s;
-}
+const s=String(u).trim();
+if(s.startsWith('media/'))return MEDIA_HTTP_BASE?`${MEDIA_HTTP_BASE}/${s}`:'/'+s;
+if(s.startsWith('/media/')&&MEDIA_HTTP_BASE)return MEDIA_HTTP_BASE+s;
 return s
 }
 
@@ -1316,8 +1308,7 @@ hostMediaObjectURL=null
 }
 }
 
-const DB_NAME='TikTokStudioStorageDB',DB_VERSION=2,STORE_NAME='permanent_assets';
-function scopedAssetKey(key){return `room_${ROOM_ID}::${key}`;}
+const DB_NAME=`TikTokStudioStorageDB_${ROOM_ID}`,DB_VERSION=2,STORE_NAME='permanent_assets';
 let dbPromise=null;
 
 function openDB(){
@@ -1349,7 +1340,7 @@ const db=await openDB();
 if(!db||!db.objectStoreNames.contains(STORE_NAME))return null;
 return await new Promise(r=>{
 try{
-const tx=db.transaction(STORE_NAME,'readonly'),q=tx.objectStore(STORE_NAME).get(scopedAssetKey(key));
+const tx=db.transaction(STORE_NAME,'readonly'),q=tx.objectStore(STORE_NAME).get(key);
 q.onsuccess=()=>r(q.result||null);
 q.onerror=()=>r(null)
 }catch(e){r(null)}
@@ -1364,7 +1355,7 @@ if(!db||!db.objectStoreNames.contains(STORE_NAME))return false;
 return await new Promise(r=>{
 try{
 const tx=db.transaction(STORE_NAME,'readwrite');
-tx.objectStore(STORE_NAME).put(val,scopedAssetKey(key));
+tx.objectStore(STORE_NAME).put(val,key);
 tx.oncomplete=()=>r(true);
 tx.onerror=()=>r(false)
 }catch(e){r(false)}
@@ -1379,7 +1370,7 @@ if(!db||!db.objectStoreNames.contains(STORE_NAME))return false;
 return await new Promise(r=>{
 try{
 const tx=db.transaction(STORE_NAME,'readwrite');
-tx.objectStore(STORE_NAME).delete(scopedAssetKey(key));
+tx.objectStore(STORE_NAME).delete(key);
 tx.oncomplete=()=>r(true);
 tx.onerror=()=>r(false)
 }catch(e){r(false)}
@@ -1680,12 +1671,12 @@ const cleanId=rawId.replace(/^video_/,'');
 const mk='video_'+cleanId;
 for(const k of [mk,cleanId,`gift_${cleanId}`]){
 if(serverMediaMap[k]){
-addCandidate(resolveMediaUrl(mediaPath(k,serverMediaMap[k].updatedAt||1)));
+addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(k)}?v=${serverMediaMap[k].updatedAt||1}`));
 }
 }
 if(MEDIA_HTTP_BASE||!IS_REMOTE_STATIC){
-addCandidate(resolveMediaUrl(mediaPath(mk)));
-addCandidate(resolveMediaUrl(mediaPath(cleanId)));
+addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(mk)}`));
+addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(cleanId)}`));
 }
 }
 
@@ -1808,7 +1799,7 @@ return true
 const mediaEntry=serverMediaMap.host_photo||serverMediaMap.host_image;
 if(mediaEntry){
 const mediaKey=serverMediaMap.host_photo?'host_photo':'host_image';
-const s=resolveMediaUrl(mediaPath(mediaKey,mediaEntry.updatedAt||Date.now()));
+const s=resolveMediaUrl(`/media/${mediaKey}?v=${mediaEntry.updatedAt||Date.now()}`);
 if(currentHostImageSrc!==s){
 releaseHostImageObjectURL();
 setupHostImage(s,true)
@@ -1907,7 +1898,7 @@ setupSeamlessHostVideo(s)
 $('hostPlaceholder').style.display='none'
 }
 else if(serverMediaMap.host_loop_video){
-const s=resolveMediaUrl(mediaPath('host_loop_video',serverMediaMap.host_loop_video.updatedAt||Date.now()));
+const s=resolveMediaUrl(`/media/host_loop_video?v=${serverMediaMap.host_loop_video.updatedAt||Date.now()}`);
 if(currentHostVideoSrc!==s||!hostLoopActive){
 releaseHostObjectURL();
 currentHostVideoSrc=s;
@@ -2061,7 +2052,7 @@ if(currentHostImageSrc!==nextPhotoSrc){
 setupHostImage(nextPhotoSrc,true)
 }
 }else if(mediaPhotoKey){
-const nextPhotoSrc=resolveMediaUrl(mediaPath(mediaPhotoKey,serverMediaMap[mediaPhotoKey].updatedAt||Date.now()));
+const nextPhotoSrc=resolveMediaUrl(`/media/${mediaPhotoKey}?v=${serverMediaMap[mediaPhotoKey].updatedAt||Date.now()}`);
 if(currentHostImageSrc!==nextPhotoSrc){
 setupHostImage(nextPhotoSrc,true)
 }
@@ -2136,14 +2127,14 @@ if(d.media){
 serverMediaMap[d.key]=d.media;
 
 if(d.key==='host_loop_video'&&hostLoopActive){
-const nextSrc=resolveMediaUrl(mediaPath('host_loop_video',d.media.updatedAt||Date.now()));
+const nextSrc=resolveMediaUrl(`/media/host_loop_video?v=${d.media.updatedAt||Date.now()}`);
 if(currentHostVideoSrc!==nextSrc){
 currentHostVideoSrc=nextSrc;
 setupSeamlessHostVideo(nextSrc);
 $('hostPlaceholder').style.display='none'
 }
 }else if(d.key==='host_photo'||d.key==='host_image'){
-const nextPhotoSrc=resolveMediaUrl(mediaPath(d.key,d.media.updatedAt||Date.now()));
+const nextPhotoSrc=resolveMediaUrl(`/media/${d.key}?v=${d.media.updatedAt||Date.now()}`);
 if(currentHostImageSrc!==nextPhotoSrc){
 setupHostImage(nextPhotoSrc,true)
 }
