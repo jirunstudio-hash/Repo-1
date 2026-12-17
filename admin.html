@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -76,9 +77,10 @@ tbody tr:hover{background:#fafbfc}
 #msg{color:#d04444;margin-top:13px;font-size:13px;font-weight:600}
 #msg.success{color:var(--green)}
 
+/* TAMPILAN HP: VERTIKAL, TANPA GESER KIRI KANAN */
 @media(max-width:760px){
   .topbar{padding:15px 16px}
-  .container{padding:24px 16px 35px}
+  .container{padding:22px 14px 34px}
   .welcome h1{font-size:26px}
   .stats{gap:10px}
   .stat-card{padding:16px}
@@ -87,29 +89,61 @@ tbody tr:hover{background:#fafbfc}
   .add-form .btn{width:100%;padding:13px}
   .card-header{align-items:flex-start}
 }
-@media(max-width:520px){
-  .topbar-inner{align-items:flex-start}
+
+@media(max-width:600px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  .topbar{padding:14px 12px}
+  .topbar-inner{width:100%;min-width:0}
+  .brand{min-width:0}
   .brand h2{font-size:14px}
-  .brand-icon{width:38px;height:38px}
-  .admin-badge{padding:8px 10px;font-size:10px;white-space:nowrap}
-  .container{padding:20px 12px 30px}
-  .welcome{margin-bottom:18px}
-  .welcome h1{font-size:24px}
+  .brand-icon{width:38px;height:38px;flex:0 0 38px}
+  .brand small{font-size:9px}
+  .admin-badge{padding:8px 9px;font-size:9px;white-space:nowrap}
+  .container{width:100%;max-width:none;padding:19px 11px 30px}
+  .welcome{margin-bottom:17px}
+  .welcome h1{font-size:23px}
   .welcome p{font-size:13px}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat-card{min-width:0;padding:14px;border-radius:12px}
   .stat-card:last-child{grid-column:span 2}
-  .stat-card strong{font-size:24px}
-  .card{padding:15px;border-radius:12px}
+  .stat-card strong{font-size:23px}
+  .card{width:100%;min-width:0;padding:15px;margin-bottom:13px;border-radius:12px}
+  .card-header{display:flex;flex-direction:column;align-items:stretch;gap:12px}
   .card-header h3{font-size:16px}
-  .toolbar{display:grid;grid-template-columns:1fr 1fr;width:100%}
-  .toolbar .btn{width:100%}
+  .card-header p{font-size:12px}
+  .toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+  .toolbar .btn{width:100%;min-width:0;padding:10px 7px;font-size:12px}
   .toolbar .btn:first-child{grid-column:span 2}
-  td,th{padding:12px 10px}
+  .add-form{grid-template-columns:1fr}
+  .form-input{font-size:14px}
+
+  /* Tabel berubah menjadi kartu member */
+  .table-wrap{overflow:visible;border:0;border-radius:0}
+  table{display:block;width:100%;min-width:0}
+  thead{display:none}
+  tbody{display:grid;gap:11px;width:100%}
+  tbody tr{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;padding:13px;background:#fff;border:1px solid var(--border);border-radius:11px}
+  tbody tr:hover{background:#fff}
+  tbody td{display:block;min-width:0;padding:0;border:0;overflow-wrap:anywhere;font-size:13px}
+  tbody td:first-child{grid-column:1/-1;padding-bottom:9px;border-bottom:1px solid var(--border)}
+  tbody td:nth-child(3){grid-column:1/-1}
+  tbody td:last-child{grid-column:1/-1;padding-top:8px;border-top:1px solid var(--border)}
+  tbody td:before{content:attr(data-label);display:block;margin-bottom:5px;color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.35px}
+  tbody td:first-child:before{display:none}
+  tbody td[colspan]{grid-column:1/-1;padding:8px 2px;text-align:center}
+  .member-name{font-size:15px}
+  .room-name{font-size:11px}
+  .ov-link{max-width:100%;font-size:11px}
+  .btn-small{margin:3px 3px 3px 0}
+  .footer{font-size:10px}
 }
+
 @media(max-width:360px){
-  .container{padding-left:9px;padding-right:9px}
+  .container{padding-left:8px;padding-right:8px}
+  .card{padding:12px}
   .brand h2{font-size:12px}
-  .admin-badge{font-size:9px}
+  .admin-badge{font-size:8px}
+  .toolbar .btn{font-size:11px}
 }
 </style>
 </head>
@@ -120,13 +154,9 @@ tbody tr:hover{background:#fafbfc}
   <div class="login-box">
     <div class="logo">JK</div>
     <h2>Admin Login</h2>
-    <p>
-      Selamat datang di JIRUN KOMAL Dashboard.
-      Silakan login untuk mengelola member.
-    </p>
+    <p>Selamat datang di JIRUN KOMAL Dashboard. Silakan login untuk mengelola member.</p>
     <label class="input-label">Password Admin</label>
-    <input id="adminPass" class="login-input" type="password"
-      placeholder="Masukkan password admin" autocomplete="current-password">
+    <input id="adminPass" class="login-input" type="password" placeholder="Masukkan password admin" autocomplete="current-password">
     <button class="login-button" id="loginBtn">Masuk Dashboard</button>
     <div id="loginMsg"></div>
   </div>
@@ -152,10 +182,7 @@ tbody tr:hover{background:#fafbfc}
   <main class="container">
     <section class="welcome">
       <h1>Dashboard Admin</h1>
-      <p>
-        Kelola akun member, link Overlay unik,
-        dan sistem Auction dalam satu dashboard.
-      </p>
+      <p>Kelola akun member, link Overlay unik, dan sistem Auction dalam satu dashboard.</p>
     </section>
 
     <section class="stats">
@@ -222,9 +249,7 @@ tbody tr:hover{background:#fafbfc}
       </div>
     </section>
 
-    <div class="footer">
-      JIRUN KOMAL ADMIN PANEL · ALL RIGHTS RESERVED
-    </div>
+    <div class="footer">JIRUN KOMAL ADMIN PANEL · ALL RIGHTS RESERVED</div>
   </main>
 </div>
 
@@ -316,7 +341,9 @@ async function load() {
     const room = document.createElement('small');
     room.className = 'room-name';
     room.textContent = 'Room: ' + (m.roomId || '-');
+
     name.append(username, room);
+    name.dataset.label = 'Member';
 
     /* STATUS */
     const st = document.createElement('td');
@@ -324,6 +351,7 @@ async function load() {
     pill.className = 'status ' + (m.active ? '' : 'off');
     pill.textContent = m.active ? 'Aktif' : 'Nonaktif';
     st.append(pill);
+    st.dataset.label = 'Status akun';
 
     /* OVERLAY */
     const ov = document.createElement('td');
@@ -364,10 +392,12 @@ async function load() {
     };
 
     ov.append(a, cp, rg);
+    ov.dataset.label = 'Link Overlay';
 
     /* TANGGAL */
     const dt = document.createElement('td');
     dt.textContent = m.createdAt || '-';
+    dt.dataset.label = 'Dibuat';
 
     /* AKSI */
     const act = document.createElement('td');
@@ -406,6 +436,8 @@ async function load() {
     };
 
     act.append(toggle, del);
+    act.dataset.label = 'Pengaturan akun';
+
     tr.append(name, st, ov, dt, act);
     $('members').append(tr);
   });
