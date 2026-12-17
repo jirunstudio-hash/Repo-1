@@ -688,7 +688,7 @@ if(!meta&&!(file instanceof Blob)){alert('Pilih foto host terlebih dahulu!');ret
 const ver=meta&&meta.updatedAt?meta.updatedAt:Date.now();
 const src=meta?`/media/host_image?v=${ver}`:'';
 if(src){
-sendStudioAction({action:'SET_HOST_IMAGE',src,mediaType:'image'},{type:'SET_HOST_IMAGE',imageBlob:file||null,src,mediaType:'image'});
+sendStudioAction({action:'SET_HOST_IMAGE',src,mediaType:'image'},{type:'SET_HOST_IMAGE',imageBlob:file||null,src,mediaType:'image'},true);
 document.getElementById('remoteHostStatus').innerText='Foto Host Aktif';
 }else{
 channel.postMessage({type:'SET_HOST_IMAGE',imageBlob:file||null,src:'',mediaType:'image'});
@@ -707,7 +707,7 @@ if(!meta&&!(videoFile instanceof Blob)){alert('Pilih video host terlebih dahulu!
 const ver=meta&&meta.updatedAt?meta.updatedAt:Date.now();
 const src=meta?`/media/host_loop_video?v=${ver}`:'';
 if(src){
-sendStudioAction({action:'SET_HOST_VIDEO',src},{type:'SET_HOST_VIDEO',videoBlob:videoFile||null,src});
+sendStudioAction({action:'SET_HOST_VIDEO',src},{type:'SET_HOST_VIDEO',videoBlob:videoFile||null,src},true);
 document.getElementById('remoteHostStatus').innerText='';
 }else{
 channel.postMessage({type:'SET_HOST_VIDEO',videoBlob:videoFile||null,src:''});
@@ -967,15 +967,24 @@ const uploaded=await uploadMediaToServer(mediaKey,video);
 if(uploaded)meta=uploaded.media;
 }
 const src=meta?`/media/${encodeURIComponent(mediaKey)}?v=${meta.updatedAt}`:(gift.video||'');
-const payload={action:'PLAY_GIFT',giftId:id,giftTitle:gift.name||'Gift',targetSlot,increment:coins,badgeImg:gift.icon,src};
-if(!src&&video instanceof Blob){
-channel.postMessage({type:'PLAY_GIFT',...payload,videoBlob:video});
-}else{
-sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:video||null});
-}
+const fallbackSrc=gift.video||'';
+const payload={
+action:'PLAY_GIFT',
+giftId:id,
+giftTitle:gift.name||'Gift',
+targetSlot,
+increment:coins,
+badgeImg:gift.icon,
+src,
+videoUrl:src,
+fallbackSrc,
+iconOnly:false,
+showGiftVideo:true
+};
+sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:video||null},true);
 }else{
 const payload={action:'PLAY_GIFT',giftId:id,giftTitle:gift.name||'Gift',targetSlot,increment:coins,badgeImg:gift.icon,iconOnly:true,showGiftVideo:false,src:''};
-sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:null});
+sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:null},true);
 }
 }
 
