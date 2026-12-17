@@ -1,0 +1,1 @@
+const {session}=require('../lib/auth');module.exports=(req,res)=>{const s=session(req);if(!s||!['member','admin'].includes(s.role))return res.status(401).json({error:'Belum login'});return res.status(200).json({username:s.username||'Admin',role:s.role})};
