@@ -1,0 +1,2 @@
+const fs=require('fs');const path=require('path');const {session}=require('../lib/auth');
+module.exports=(req,res)=>{const s=session(req);if(!s||!['member','admin'].includes(s.role)){res.writeHead(302,{Location:'/login.html'});return res.end()}const file=path.join(process.cwd(),'private','auction.html');res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','no-store');fs.createReadStream(file).pipe(res)};

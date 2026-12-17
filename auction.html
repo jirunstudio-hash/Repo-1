@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control Panel - TikTok Live Studio</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+body{background:#0f0f13;color:#fff;padding:15px;display:flex;justify-content:center}
+.dashboard{width:100%;max-width:740px;display:flex;flex-direction:column;gap:14px}
+.card{background:#181820;border:1px solid #2a2a38;border-radius:12px;padding:15px}
+h3{font-size:.95rem;font-weight:700;color:#4facfe;margin-bottom:12px;border-bottom:1px solid #262635;padding-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+label{font-size:.75rem;color:#aaa;font-weight:600}
+input,select,button{padding:9px 12px;border-radius:6px;border:1px solid #38384a;background:#22222d;color:#fff;font-size:.85rem;outline:none}
+input:focus,select:focus{border-color:#4facfe}
+select optgroup{background:#181820;color:#fcd34d;font-weight:800;font-style:normal}
+select option{background:#22222d;color:#fff;font-weight:500}
+button{cursor:pointer;font-weight:bold;border:none;transition:.2s}
+button:disabled{opacity:.65;cursor:wait}
+.btn-green{background:#10b981;color:#000}.btn-green:hover{background:#059669}
+.btn-red{background:#ef4444;color:#fff}.btn-red:hover{background:#dc2626}
+.btn-blue{background:#2563eb;color:#fff}.btn-blue:hover{background:#1d4ed8}
+.btn-tiktok{background:#fe2c55;color:#fff;width:42px;min-width:42px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem}
+.btn-tiktok:hover{background:#e11d48}
+.komal-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.komal-mode-btn{padding:10px 8px;border-radius:8px;border:1px solid #38384a;background:#22222d;color:#fff;font-size:.78rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
+.komal-mode-btn.active{background:#10b981;color:#000;border-color:#34d399}
+.komal-mode-sub{font-size:.64rem;font-weight:500;opacity:.85;line-height:1.2}
+.profile-preview{display:none;align-items:center;gap:12px;background:#222230;padding:10px 14px;border-radius:8px;margin-top:6px;border:1px solid #38384a}
+.profile-preview img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #fe2c55;background:#333}
+.profile-meta{display:flex;flex-direction:column;font-size:.85rem;gap:3px}
+.host-media-container{display:grid;grid-template-columns:1fr;gap:10px}
+.host-media-box{background:#20202c;border:1px solid #2f2f42;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.host-media-title{font-size:.78rem;font-weight:700;color:#38bdf8}
+.slot-manager-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
+.slot-item{background:#20202c;border:1px solid #2d2d3f;border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:5px}
+.slot-item-info{font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.slot-count-badge{font-size:.72rem;font-weight:700;color:#4ade80;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);padding:3px 8px;border-radius:999px}
+.gift-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
+@media(min-width:550px){.gift-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:700px){.gift-grid{grid-template-columns:repeat(4,1fr)}}
+.gift-box{background:#20202d;border:1.5px solid #323246;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.gift-num-tag{position:absolute;top:7px;left:8px;font-size:.62rem;font-weight:800;color:#9ca3af;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:999px}
+.gift-box img{width:62px;height:62px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,.25);margin-top:4px}
+.gift-coin{font-size:.68rem;color:#fcd34d;font-weight:800;background:rgba(245,158,11,.2);padding:2px 8px;border-radius:999px}
+.video-status{font-size:.65rem;font-weight:700;padding:4px 6px;border-radius:4px;text-align:center;width:100%;word-break:break-word}
+.status-ready{background:#064e3b;color:#34d399}.status-empty{background:#451a1a;color:#f87171}.status-loading{background:#1e3a8a;color:#93c5fd}
+.file-label{font-size:.68rem;color:#93c5fd;cursor:pointer;text-decoration:underline;margin-top:2px}
+.hidden-file{display:none}
+.btn-fire-gift{width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:.75rem;font-weight:800;padding:7px 4px;border-radius:6px;margin-top:4px}
+.manual-gift-toggle{width:100%;padding:10px 12px;background:#252536;border:1px solid #41415a;color:#fcd34d;border-radius:8px;text-align:left;font-size:.8rem;margin-top:12px}
+.manual-gift-panel{display:none;background:#20202c;border:1px solid #38384a;border-radius:9px;padding:12px;margin-top:8px}
+.manual-gift-panel.open{display:block}
+.manual-gift-panel h4{font-size:.8rem;color:#38bdf8;margin-bottom:10px}
+.manual-gift-form{display:grid;grid-template-columns:1fr;gap:10px}
+.manual-gift-form .form-group{margin-bottom:0}
+.manual-gift-form input{width:100%;min-width:0}
+.manual-gift-save{width:100%;margin-top:10px;padding:10px;background:#10b981;color:#000}
+.gift-delete-btn{width:100%;background:#991b1b;color:white;padding:6px;font-size:.68rem;border-radius:5px}
+.search-loader{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-right-color:#fff;border-radius:50%;display:inline-block;animation:searchSpin .7s linear infinite}
+.rule-list{display:flex;flex-direction:column;gap:8px}
+.rule-row{display:grid;grid-template-columns:28px 1fr 1fr 38px 1.6fr auto;gap:7px;align-items:end;background:#132a22;border:1px solid #22c55e44;border-radius:8px;padding:8px}
+.rule-num{font-size:.78rem;font-weight:800;color:#4ade80;padding-bottom:8px;text-align:center}
+.rule-field{display:flex;flex-direction:column;gap:3px}
+.rule-field label{font-size:.65rem;color:#86efac}
+.rule-icon-preview{width:34px;height:34px;object-fit:contain;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid #22c55e44;padding:2px}
+.rule-row input,.rule-row select{padding:7px 8px;font-size:.78rem;width:100%;min-width:0}
+.loop-1-30-box{margin-top:12px;padding:11px;border:1px solid #f59e0b66;border-radius:10px;background:#241b0c;display:flex;flex-direction:column;gap:8px}
+.loop-1-30-status{font-size:.72rem;color:#fde68a;line-height:1.4}
+@keyframes searchSpin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.rule-row{grid-template-columns:1fr 1fr}.rule-num{grid-column:1/-1;text-align:left;padding-bottom:0}.komal-mode-grid{gap:6px}}
+</style>
+</head>
+<body>
+<div class="dashboard">
+
+<div class="card" style="border:1.5px solid #a855f7">
+<h3 style="color:#c084fc"><span>TAMPILAN KOMAL LIVE</span><span id="komalModeBadge" style="font-size:.72rem;color:#4ade80">ON</span></h3>
+<div class="komal-mode-grid">
+<button type="button" id="btnKomalMode1" class="komal-mode-btn active" onclick="setKomalMode('mode1')">
+  <span>MODE 1</span>
+  <span class="komal-mode-sub">ON</span>
+</button>
+<button type="button" id="btnKomalMode2" class="komal-mode-btn" onclick="setKomalMode('mode2')">
+  <span>MODE 2</span>
+  <span class="komal-mode-sub">ON</span>
+</button>
+<button type="button" id="btnKomalMode3" class="komal-mode-btn" onclick="setKomalMode('mode3')">
+  <span>MODE 3</span>
+  <span class="komal-mode-sub">ON</span>
+</button>
+</div>
+<span id="komalModeStatus" style="display:block;font-size:.72rem;color:#cbd5e1;margin-top:8px"></span>
+</div>
+
+<div class="card">
+<h3><span>TAMPILAN HOST LIVE</span><span id="remoteHostStatus" style="font-size:.65rem;color:#aaa;font-weight:normal"></span></h3>
+<div class="host-media-container">
+<div class="host-media-box">
+<div class="host-media-title">Nama Host</div>
+<div style="display:flex;gap:6px">
+<input type="text" id="hostBottomNameInput" maxlength="35" placeholder="Contoh : Enigma INVKER" style="flex:1;min-width:0">
+<button type="button" class="btn-green" onclick="applyHostBottomNameUI()">Simpan</button>
+</div>
+</div>
+<div class="host-media-box">
+<div class="host-media-title">Upload Foto Via Galeri</div>
+<span class="video-status status-empty" id="hostImageStatus">⚠️ Belum Ada Foto Host</span>
+<label class="file-label" for="hostImageFileInput" style="text-align:center;font-size:.75rem">📁 Pilih Foto Host</label>
+<input type="file" id="hostImageFileInput" class="hidden-file" accept="image/jpeg,image/png,image/webp,image/gif" onchange="uploadHostImage(event)">
+<button type="button" id="btnPlayHostImage" class="btn-blue" onclick="playHostImageOnDisplay()">Putar Foto Host</button>
+</div>
+<div class="host-media-box">
+<div class="host-media-title">Upload Video Via Galeri</div>
+<span class="video-status status-empty" id="hostVideoStatus">⚠️ Belum Ada Video Host</span>
+<label class="file-label" for="hostVideoFileInput" style="text-align:center;font-size:.75rem">📁 Pilih Video Host</label>
+<input type="file" id="hostVideoFileInput" class="hidden-file" accept="video/mp4,video/webm,video/quicktime,video/*" onchange="uploadHostVideo(event)">
+<button type="button" id="btnPlayHostVideo" class="btn-blue" onclick="playHostVideoOnDisplay()">Putar Video Host</button>
+</div>
+</div>
+<button type="button" class="btn-red" style="width:100%;margin-top:10px;font-size:.72rem;padding:6px" onclick="resetHostMediaStandby()">Hapus Media Host</button>
+</div>
+
+<div class="card" style="border:1.5px solid #20d59a"><h3 style="color:#20d59a">TAMPILAN SOUND LIVE</h3>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button type="button" id="hornButton" class="btn-blue" style="padding:12px;font-size:.85rem" onclick="playHorn()">📯 TEROMPET</button>
+<button type="button" id="musicButton" class="btn-green" style="padding:12px;font-size:.85rem" onclick="toggleMusic()">🎵 MUSIK TEROMPET</button>
+</div>
+<span id="soundStatus" style="font-size:.7rem;color:#aaa;display:block;margin-top:8px"></span></div>
+
+<div class="card" style="border:1.5px solid #38bdf8"><h3 style="color:#38bdf8">TAMPILAN DETEKSI OTOMATIS LIVE</h3>
+<div class="form-group">
+<label for="liveConnectUsername"></label>
+<div style="display:flex;gap:7px;flex-wrap:wrap">
+<input id="liveConnectUsername" type="text" placeholder="Contoh : username_tiktok" autocomplete="off" style="flex:1;min-width:160px">
+<button id="liveConnectButton" class="btn-green" type="button" onclick="connectTikTokLiveUI()">🔌 CONNECT LIVE</button>
+<button id="liveDisconnectButton" class="btn-red" type="button" onclick="disconnectTikTokLiveUI()">PUTUSKAN</button>
+</div>
+<div id="liveConnectionStatus" style="font-size:.75rem;color:#fbbf24;margin-top:9px">⚪ Belum terhubung. Masukkan username akun yang sedang LIVE.</div>
+</div></div>
+
+<div class="card"><h3>TAMPILAN DETEKSI MANUAL LIVE</h3>
+<div class="form-group">
+<label for="tiktokUsernameInput"></label>
+<div style="display:flex;gap:6px">
+<input type="text" id="tiktokUsernameInput" placeholder="Contoh : username_tiktok" style="flex:1;min-width:0" autocomplete="off">
+<button type="button" id="btnDetectTikTok" class="btn-tiktok" onclick="detectTikTokUser()" aria-label="Cari user TikTok">🔍</button>
+</div>
+<span id="tiktokSearchStatus" style="font-size:.7rem;color:#aaa;margin-top:5px"></span>
+</div>
+<div id="profilePreviewBox" class="profile-preview"><img id="prevImg" src="" alt="Avatar" referrerpolicy="no-referrer"><div class="profile-meta"><b id="prevNick">Nama</b><span id="prevUser">@username</span></div></div></div>
+
+<div class="card" style="border:1.5px solid #f59e0b"><h3 style="color:#f59e0b">TAMPILAN GIFT TIKTOK LIVE</h3>
+<div class="form-group"><label for="targetSlotGift" style="color:#fcd34d">Pilih Kotak Penerima Gift:</label><select id="targetSlotGift" style="border-color:#f59e0b">
+<option value="1">Kotak 1</option><option value="2">Kotak 2</option><option value="3">Kotak 3</option><option value="4">Kotak 4</option><option value="5">Kotak 5</option><option value="6">Kotak 6</option><option value="7">Kotak 7</option><option value="8">Kotak 8</option><option value="9" id="targetSlotOpt9" hidden disabled>Kotak 9 (Mode 2)</option></select></div>
+<div class="loop-1-30-box">
+<button type="button" id="btnToggleLoop1to30" class="btn-green" onclick="toggleContinuousLowCoinLoop()">▶ MULAI GIFT OTOMATIS</button>
+<div id="loop1to30Status" class="loop-1-30-status"></div>
+</div>
+<div id="giftCatalogGrid"></div>
+<div style="margin-top:14px;padding:12px;border:1px solid #22c55e66;border-radius:12px;background:#0b1d17"><h4 style="color:#4ade80;margin-bottom:8px">MODE OTOMATIS LIVE</h4>
+<label style="display:flex;align-items:center;gap:8px;font-size:.82rem;margin-bottom:10px"><input type="checkbox" id="autoGiftEnabled" style="width:18px;height:18px;accent-color:#22c55e" onchange="saveAutoGiftRule()">Aktifkan aturan gift otomatis (Bisa tambah banyak rentang koin)</label>
+<div id="autoGiftRulesList" class="rule-list"></div><button type="button" class="btn-blue" style="margin-top:8px;width:100%;font-size:.8rem" onclick="addAutoGiftRangeRule()">➕ TAMBAH ATURAN KOIN</button>
+<button type="button" class="btn-green" style="margin-top:9px;width:100%" onclick="saveAutoGiftRule()">💾 SIMPAN ATURAN OTOMATIS</button><span id="autoGiftRuleStatus" style="display:block;font-size:.7rem;color:#86efac;margin-top:7px">Aturan otomatis belum diaktifkan.</span></div>
+<button class="manual-gift-toggle" type="button" onclick="toggleManualGiftPanel()">⚙️ Pengaturan Gift Manual — Tambah Gift Baru<span id="manualGiftArrow" style="float:right">▼</span></button>
+<div class="manual-gift-panel" id="manualGiftPanel"><h4>➕ Tambahkan Gift Ikon (Tanpa Video / Efek)</h4>
+<div class="manual-gift-form">
+<div class="form-group"><label for="customGiftName">Nama Gift (Opsional)</label><input type="text" id="customGiftName" maxlength="30" placeholder="Contoh: Mawar Spesial"></div>
+<div class="form-group"><label for="customGiftCoins">Jumlah Coin</label><input type="number" id="customGiftCoins" min="0" value="0" placeholder="Contoh: 14999"></div>
+<div class="form-group"><label for="customGiftIcon">URL Ikon Gift (PNG / WEBP)</label><input type="url" id="customGiftIcon" placeholder="https://contoh.com/gift.webp"></div>
+</div>
+<button type="button" class="manual-gift-save" onclick="addCustomGift()">➕ SIMPAN GIFT BARU</button></div></div>
+
+<div class="card"><h3><span>TAMPILAN TURUNKAN TAMU LIVE</span><span id="slotCountBadge" class="slot-count-badge">Terisi 0 / 8 Kotak</span><button type="button" class="btn-red" style="font-size:.75rem;padding:4px 10px" onclick="clearAllSlots()">⚠️ TURUNKAN SEMUA</button></h3><div class="slot-manager-grid" id="slotManagerContainer"></div></div>
+</div>
+
+<audio id="hornAudio" preload="auto" src="https://e.top4top.io/m_3933s4xm91.mp4"></audio>
+<audio id="musicAudio" preload="auto" loop src="https://d.top4top.io/m_3935k602z0.mp4"></audio>
+
+<script>
+'use strict';
+
+const channel=new BroadcastChannel('tiktok_live_channel');
+const API_BASE='https://GANTI-DENGAN-URL-BACKEND-NODE';
+const KOMAL_MODE_KEY='jirun_komal_mode_v1';
+const HOST_BOTTOM_NAME_KEY='display_host_bottom_name';
+let liveSocket=null,liveSocketRetry=null,liveManuallyDisconnected=false,liveDesiredUsername='';
+let serverMediaMap={},studioBridgeSupported=false,lastMediaUploadError='';
+let activeKomalMode='mode1',userTouchedKomalMode=false;
+
+function normalizeKomalMode(mode){
+const s=String(mode||'').toLowerCase().trim();
+if(s==='mode2'||s==='2')return'mode2';
+if(s==='mode3'||s==='3')return'mode3';
+return'mode1';
+}
+
+function getKomalMode(){
+if(userTouchedKomalMode)return activeKomalMode;
+try{
+const saved=localStorage.getItem(KOMAL_MODE_KEY);
+if(saved)activeKomalMode=normalizeKomalMode(saved);
+}catch(e){}
+return activeKomalMode;
+}
+
+function getMaxSlots(){
+return getKomalMode()==='mode2'?9:8;
+}
+
+function updateSlotModeUI(){
+const isMode2=getKomalMode()==='mode2';
+const sel=document.getElementById('targetSlotGift');
+const opt9=document.getElementById('targetSlotOpt9');
+if(opt9){
+opt9.hidden=!isMode2;
+opt9.disabled=!isMode2;
+if(!isMode2&&sel&&sel.value==='9')sel.value='1';
+}
+renderSlotList();
+}
+
+function renderKomalModeUI(mode){
+const m=normalizeKomalMode(mode);
+activeKomalMode=m;
+const btn1=document.getElementById('btnKomalMode1');
+const btn2=document.getElementById('btnKomalMode2');
+const btn3=document.getElementById('btnKomalMode3');
+const badge=document.getElementById('komalModeBadge');
+const status=document.getElementById('komalModeStatus');
+if(btn1)btn1.classList.toggle('active',m==='mode1');
+if(btn2)btn2.classList.toggle('active',m==='mode2');
+if(btn3)btn3.classList.toggle('active',m==='mode3');
+if(badge){
+badge.textContent=(m==='mode3')?'ON':((m==='mode2')?'ON':'ON');
+}
+if(status){
+status.textContent=(m==='mode3')
+?''
+:(m==='mode2')
+?''
+:'';
+}
+updateSlotModeUI();
+}
+
+function setKomalMode(mode){
+const m=normalizeKomalMode(mode);
+activeKomalMode=m;
+userTouchedKomalMode=true;
+try{localStorage.setItem(KOMAL_MODE_KEY,m);}catch(e){}
+renderKomalModeUI(m);
+sendStudioAction({action:'SET_KOMAL_MODE',mode:m},{type:'SET_KOMAL_MODE',mode:m},true);
+syncConfigToServer();
+}
+
+function applyHostBottomNameUI(){
+const input=document.getElementById('hostBottomNameInput');
+const clean=String(input?input.value:'Enigma INVKER').trim().slice(0,35)||'Enigma INVKER';
+if(input)input.value=clean;
+try{localStorage.setItem(HOST_BOTTOM_NAME_KEY,clean);}catch(e){}
+sendStudioAction({action:'UPDATE_HOST_BOTTOM_NAME',name:clean},{type:'UPDATE_HOST_BOTTOM_NAME',name:clean},true);
+document.getElementById('remoteHostStatus').innerText='Nama Host : '+clean;
+}
+
+function setLiveConnectionStatus(message,color='#fbbf24'){
+const el=document.getElementById('liveConnectionStatus');
+if(el){el.textContent=message;el.style.color=color;}
+}
+
+async function postStudioActionHttp(payload){
+const urls=API_BASE?[`${API_BASE}/api/studio-action`]:['/api/studio-action','http://localhost:8081/api/studio-action'];
+for(const url of urls){
+try{
+const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'STUDIO_ACTION',...payload})});
+if(res.ok){studioBridgeSupported=true;return true;}
+}catch(e){}
+}
+return false;
+}
+
+function sendStudioAction(payload,fallback,alwaysBroadcastChannel=false){
+if(alwaysBroadcastChannel&&fallback){
+try{channel.postMessage(fallback);}catch(e){}
+}
+let sentWs=false;
+if(liveSocket&&liveSocket.readyState===WebSocket.OPEN){
+try{
+liveSocket.send(JSON.stringify({type:'STUDIO_ACTION',...payload}));
+sentWs=true;
+}catch(e){}
+}
+if(!sentWs){
+postStudioActionHttp(payload).then(ok=>{
+if(!ok&&fallback&&!alwaysBroadcastChannel){
+try{channel.postMessage(fallback);}catch(e){}
+}
+});
+}else if(!studioBridgeSupported&&fallback&&!alwaysBroadcastChannel){
+try{channel.postMessage(fallback);}catch(e){}
+}
+}
+
+function ensureLiveSocket(){
+if(liveSocket&&(liveSocket.readyState===WebSocket.OPEN||liveSocket.readyState===WebSocket.CONNECTING))return;
+try{
+if(!API_BASE||API_BASE.includes('GANTI-DENGAN'))throw new Error('URL backend Node.js belum diatur.');
+const backend=new URL(API_BASE);
+backend.protocol=backend.protocol==='https:'?'wss:':'ws:';
+liveSocket=new WebSocket(backend.href);
+liveSocket.onopen=()=>{
+if(liveDesiredUsername){
+setLiveConnectionStatus('🟢 Terhubung ke server. Menyiapkan koneksi TikTok…','#4ade80');
+liveSocket.send(JSON.stringify({type:'setTikTokUsername',username:liveDesiredUsername}));
+}
+const curMode=getKomalMode();
+if(curMode!=='mode1'){
+liveSocket.send(JSON.stringify({type:'STUDIO_ACTION',action:'SET_KOMAL_MODE',mode:curMode}));
+}
+syncConfigToServer();
+};
+liveSocket.onmessage=event=>{
+let data;
+try{data=JSON.parse(event.data);}catch(e){return;}
+if(data.type==='status'){
+if(data.connected)setLiveConnectionStatus('🟢 LIVE TERHUBUNG: @'+(data.username||liveDesiredUsername),'#4ade80');
+else if(data.connecting)setLiveConnectionStatus('🟡 Sedang menghubungkan @'+(data.username||liveDesiredUsername)+'…','#fbbf24');
+else if(data.error)setLiveConnectionStatus('🔴 Gagal: '+data.error,'#f87171');
+else setLiveConnectionStatus('⚪ Tidak terhubung ke TikTok LIVE.','#9ca3af');
+}else if(data.type==='STUDIO_SYNC'&&data.state){
+studioBridgeSupported=true;
+applyServerStudioState(data.state);
+}else if(data.type==='STUDIO_MEDIA_UPDATED'){
+if(data.media)serverMediaMap[data.key]=data.media;
+else delete serverMediaMap[data.key];
+refreshMediaStatusUI();
+}else if(data.type==='STUDIO_EVENT'&&data.event){
+handleServerStudioEvent(data.event);
+}
+};
+liveSocket.onerror=()=>setLiveConnectionStatus('🔴 WebSocket gagal. Pastikan server Node.js berjalan.','#f87171');
+liveSocket.onclose=()=>{
+liveSocket=null;
+if(liveDesiredUsername&&!liveManuallyDisconnected){
+setLiveConnectionStatus('🟡 Server terputus. Mencoba menyambung ulang…','#fbbf24');
+}
+clearTimeout(liveSocketRetry);
+liveSocketRetry=setTimeout(ensureLiveSocket,2000);
+};
+}catch(error){
+setLiveConnectionStatus('🔴 '+error.message,'#f87171');
+}
+}
+
+function connectTikTokLiveUI(){
+const input=document.getElementById('liveConnectUsername');
+const username=String(input.value||'').trim().replace(/^@/,'').split(/[/?#]/)[0];
+if(!/^[a-zA-Z0-9._]{2,30}$/.test(username)){
+setLiveConnectionStatus('⚠️ Masukkan username TikTok yang valid.','#f87171');
+return;
+}
+liveDesiredUsername=username;
+liveManuallyDisconnected=false;
+localStorage.setItem('jirun_live_username',username);
+setLiveConnectionStatus('🟡 Meminta server menghubungkan @'+username+'…','#fbbf24');
+ensureLiveSocket();
+if(liveSocket&&liveSocket.readyState===WebSocket.OPEN){
+liveSocket.send(JSON.stringify({type:'setTikTokUsername',username}));
+}
+}
+
+function disconnectTikTokLiveUI(){
+liveManuallyDisconnected=true;
+liveDesiredUsername='';
+localStorage.removeItem('jirun_live_username');
+if(liveSocket&&liveSocket.readyState===WebSocket.OPEN){
+liveSocket.send(JSON.stringify({type:'disconnectTikTok'}));
+}
+setLiveConnectionStatus('⚪ Koneksi LIVE diputuskan.','#9ca3af');
+}
+
+function applyServerStudioState(state){
+serverMediaMap=state.media||{};
+if(state.slots){
+for(let i=1;i<=9;i++){
+const s=state.slots[i];
+slotData[i]=(s&&(s.username||s.nameInput))
+?{name:s.nameInput||s.username,username:String(s.username||'').replace(/^@/,'').toLowerCase()}
+:null;
+}
+}
+const hasSlot9=!!(state.slots&&state.slots[9]&&(state.slots[9].username||state.slots[9].nameInput));
+const syncedMode=hasSlot9?'mode2':(state.komalMode??state.giftNames?.__komalMode??state.autoGiftRule?.komalMode);
+if(syncedMode!==undefined){
+const m=normalizeKomalMode(syncedMode);
+let savedLocal='';
+try{savedLocal=localStorage.getItem(KOMAL_MODE_KEY)||'';}catch(e){}
+if(hasSlot9||(!userTouchedKomalMode&&(!savedLocal||m!=='mode1'))){
+activeKomalMode=m;
+try{localStorage.setItem(KOMAL_MODE_KEY,m);}catch(e){}
+renderKomalModeUI(m);
+}
+}
+renderSlotList();
+if(state.hostBottomName!==undefined){
+const hn=String(state.hostBottomName||'Enigma INVKER').trim().slice(0,35)||'Enigma INVKER';
+const input=document.getElementById('hostBottomNameInput');
+if(input)input.value=hn;
+try{localStorage.setItem(HOST_BOTTOM_NAME_KEY,hn);}catch(e){}
+}
+const statusEl=document.getElementById('remoteHostStatus');
+if(statusEl){
+if(state.hostVideo&&state.hostVideo.active)statusEl.innerText='';
+else if((state.hostPhoto&&state.hostPhoto.active)||(state.hostImage&&state.hostImage.active))statusEl.innerText='Foto Host Aktif';
+else statusEl.innerText='';
+}
+migrateLocalMediaToServer();
+refreshMediaStatusUI();
+}
+
+function handleServerStudioEvent(ev){
+if(!ev)return;
+if(ev.type==='SET_KOMAL_MODE'||ev.type==='UPDATE_KOMAL_MODE'){
+const m=normalizeKomalMode(ev.mode||ev.komalMode);
+activeKomalMode=m;
+try{localStorage.setItem(KOMAL_MODE_KEY,m);}catch(e){}
+renderKomalModeUI(m);
+}else if(ev.type==='UPDATE_HOST_BOTTOM_NAME'){
+const hn=String(ev.name||'Enigma INVKER').trim().slice(0,35)||'Enigma INVKER';
+const input=document.getElementById('hostBottomNameInput');
+if(input)input.value=hn;
+try{localStorage.setItem(HOST_BOTTOM_NAME_KEY,hn);}catch(e){}
+}else if(ev.type==='UPDATE_SLOT'){
+const n=Number(ev.slotNum);
+if(n>=1&&n<=9){
+if(ev.action==='clear_slot')slotData[n]=null;
+else slotData[n]={name:ev.nameInput||ev.username,username:String(ev.username||'').replace(/^@/,'').toLowerCase()};
+if(n===9&&slotData[9]&&getKomalMode()!=='mode2'){
+activeKomalMode='mode2';
+try{localStorage.setItem(KOMAL_MODE_KEY,'mode2');}catch(e){}
+renderKomalModeUI('mode2');
+}else{
+renderSlotList();
+}
+}
+}else if(ev.type==='CLEAR_ALL_SLOTS'){
+for(let i=1;i<=9;i++)slotData[i]=null;
+renderSlotList();
+}else if(ev.type==='SET_HOST_VIDEO'){
+document.getElementById('remoteHostStatus').innerText='';
+}else if(ev.type==='SET_HOST_IMAGE'||ev.type==='SET_HOST_PHOTO'){
+document.getElementById('remoteHostStatus').innerText='Foto Host Aktif';
+}else if(ev.type==='RESET_HOST_MEDIA'||ev.type==='RESET_HOST_PHOTO'||ev.type==='RESET_HOST_IMAGE'||ev.type==='CLEAR_HOST_PHOTO'){
+document.getElementById('remoteHostStatus').innerText='Media Host Standby';
+}
+}
+
+function uploadViaXhr(url,file,safeType,onProgress){
+return new Promise(resolve=>{
+const xhr=new XMLHttpRequest();
+xhr.open('POST',url,true);
+xhr.setRequestHeader('Content-Type',safeType);
+xhr.timeout=0;
+if(xhr.upload&&typeof onProgress==='function'){
+xhr.upload.onprogress=ev=>{
+if(ev.lengthComputable&&ev.total>0)onProgress(Math.min(99,Math.round(ev.loaded/ev.total*100)));
+};
+}
+xhr.onload=()=>{
+let data=null;
+try{data=JSON.parse(xhr.responseText||'{}');}catch(e){}
+if(xhr.status>=200&&xhr.status<300&&data&&data.ok&&data.media){
+if(typeof onProgress==='function')onProgress(100);
+resolve({ok:true,data});
+}else{
+resolve({ok:false,status:xhr.status,error:`HTTP ${xhr.status}${data&&data.error?' - '+data.error:''}`});
+}
+};
+xhr.onerror=()=>resolve({ok:false,status:0,error:'Server tidak merespons / belum dijalankan'});
+xhr.onabort=()=>resolve({ok:false,status:0,error:'Upload dibatalkan'});
+xhr.ontimeout=()=>resolve({ok:false,status:0,error:'Timeout saat upload'});
+xhr.send(file);
+});
+}
+
+async function uploadMediaToServer(key,file,onProgress){
+lastMediaUploadError='';
+const tryUrls=API_BASE
+?[`${API_BASE}/api/media/${encodeURIComponent(key)}`]
+:[`/api/media/${encodeURIComponent(key)}`,'http://localhost:8081/api/media/'+encodeURIComponent(key)];
+const ext=file&&file.name?file.name.toLowerCase():'';
+let safeType=file&&file.type&&/^(video|image)\/[a-z0-9.+-]+$/i.test(file.type)?file.type:'';
+if(!safeType){
+if(ext.endsWith('.webp'))safeType='image/webp';
+else if(ext.endsWith('.png'))safeType='image/png';
+else if(ext.endsWith('.jpg')||ext.endsWith('.jpeg'))safeType='image/jpeg';
+else if(ext.endsWith('.gif'))safeType='image/gif';
+else if(ext.endsWith('.webm'))safeType='video/webm';
+else if(ext.endsWith('.mov'))safeType='video/quicktime';
+else if(ext.endsWith('.mkv'))safeType='video/x-matroska';
+else safeType='video/mp4';
+}
+for(const url of tryUrls){
+const res=await uploadViaXhr(url,file,safeType,onProgress);
+if(res.ok&&res.data&&res.data.media){
+serverMediaMap[key]=res.data.media;
+studioBridgeSupported=true;
+return res.data;
+}
+lastMediaUploadError=res.error||'Gagal upload';
+if(res.status===404||res.status===405||res.status===0)continue;
+return null;
+}
+return null;
+}
+
+let migrationStarted=false;
+async function migrateLocalMediaToServer(){
+if(migrationStarted)return;
+migrationStarted=true;
+try{
+if(!serverMediaMap.host_loop_video){
+const lh=await getAsset('host_loop_video');
+if(lh instanceof Blob){
+const u=await uploadMediaToServer('host_loop_video',lh);
+if(u)await deleteAsset('host_loop_video');
+}
+}
+if(!serverMediaMap.host_image){
+const li=await getAsset('host_image');
+if(li instanceof Blob){
+const u=await uploadMediaToServer('host_image',li);
+if(u)await deleteAsset('host_image');
+}
+}
+for(const g of getAllGifts()){
+const k='video_'+g.id;
+if(!serverMediaMap[k]){
+const lg=await getAsset(k);
+if(lg instanceof Blob){
+const u=await uploadMediaToServer(k,lg);
+if(u)await deleteAsset(k);
+}
+}
+}
+refreshMediaStatusUI();
+}catch(e){}
+}
+
+async function refreshMediaStatusUI(){
+const imageStatus=document.getElementById('hostImageStatus');
+if(imageStatus){
+const localImage=serverMediaMap.host_image?false:!!(await getAsset('host_image'));
+const imageOk=!!serverMediaMap.host_image||localImage;
+imageStatus.className='video-status '+(imageOk?'status-ready':'status-empty');
+imageStatus.innerText=serverMediaMap.host_image
+?'✅ Foto Host Siap (Tersimpan di Server)'
+:(localImage?'✅ Foto Host Siap (Tersimpan Lokal)':'⚠️ Belum Ada Foto Host');
+}
+const hs=document.getElementById('hostVideoStatus');
+if(hs){
+const localOk=serverMediaMap.host_loop_video?false:!!(await getAsset('host_loop_video'));
+const ok=!!serverMediaMap.host_loop_video||localOk;
+hs.className='video-status '+(ok?'status-ready':'status-empty');
+hs.innerText=serverMediaMap.host_loop_video
+?'✅ Video Host Siap (Tersimpan di Server)'
+:(localOk?'✅ Video Host Siap (Tersimpan Lokal)':'⚠️ Belum Ada Video Host');
+}
+for(const g of getAllGifts()){
+const st=document.getElementById('status_'+g.id);
+if(!st)continue;
+const hasServerVid=!!serverMediaMap['video_'+g.id];
+const hasLocalVid=!hasServerVid&&!!(await getAsset('video_'+g.id));
+const hasLinkVid=!hasServerVid&&!hasLocalVid&&!!g.video;
+const ok=hasServerVid||hasLocalVid||hasLinkVid;
+st.className='video-status '+(ok?'status-ready':'status-empty');
+st.innerText=hasServerVid?'✅ Video Siap (Server)':(hasLocalVid?'✅ Video Siap (Lokal)':(hasLinkVid?'✅ Video Siap (Link)':'⚠️ Belum Ada Video'));
+}
+}
+
+const hornAudio=document.getElementById('hornAudio'),musicAudio=document.getElementById('musicAudio');
+let musicActive=false;
+
+function playHorn(){
+hornAudio.pause();
+hornAudio.currentTime=0;
+hornAudio.play().catch(()=>{});
+channel.postMessage({type:'PLAY_SOUND',sound:'horn'});
+document.getElementById('soundStatus').innerText='';
+}
+
+function toggleMusic(){
+const button=document.getElementById('musicButton'),status=document.getElementById('soundStatus');
+if(musicActive){
+musicActive=false;
+musicAudio.pause();
+musicAudio.currentTime=0;
+button.className='btn-green';
+button.innerText='🎵 MUSIK TEROMPET';
+status.innerText='';
+channel.postMessage({type:'STOP_SOUND',sound:'music'});
+}else{
+musicActive=true;
+musicAudio.play().catch(()=>{});
+button.className='btn-red';
+button.innerText='⏹ STOP MUSIK';
+status.innerText='';
+channel.postMessage({type:'PLAY_SOUND',sound:'music'});
+}
+}
+
+const DB_NAME='TikTokStudioStorageDB',DB_VERSION=2,STORE_NAME='permanent_assets';
+function openDB(){return new Promise(resolve=>{try{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{try{if(!req.result.objectStoreNames.contains(STORE_NAME))req.result.createObjectStore(STORE_NAME)}catch(e){}};req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>resolve(null)}catch(e){resolve(null)}})}
+async function saveAsset(key,val){const db=await openDB();if(!db||!db.objectStoreNames.contains(STORE_NAME))return false;return new Promise(resolve=>{try{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).put(val,key);tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false)}catch(e){resolve(false)}})}
+async function getAsset(key){const db=await openDB();if(!db||!db.objectStoreNames.contains(STORE_NAME))return null;return new Promise(resolve=>{try{const tx=db.transaction(STORE_NAME,'readonly'),req=tx.objectStore(STORE_NAME).get(key);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null)}catch(e){resolve(null)}})}
+async function deleteAsset(key){const db=await openDB();if(!db||!db.objectStoreNames.contains(STORE_NAME))return false;return new Promise(resolve=>{try{const tx=db.transaction(STORE_NAME,'readwrite');tx.objectStore(STORE_NAME).delete(key);tx.oncomplete=()=>resolve(true);tx.onerror=tx.onabort=()=>resolve(false)}catch(e){resolve(false)}})}
+
+async function uploadHostVideo(e){
+const file=e.target.files[0];if(!file)return;
+const isVideo=(file.type&&file.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name||'');
+if(!isVideo){alert('Pilih file video yang benar (.mp4 / .webm / .mov).');e.target.value='';return;}
+const status=document.getElementById('hostVideoStatus'),playBtn=document.getElementById('btnPlayHostVideo');
+status.className='video-status status-loading';
+status.innerText='⏳ Mengunggah video ke server... 0%';
+if(playBtn)playBtn.disabled=true;
+try{
+const uploaded=await uploadMediaToServer('host_loop_video',file,pct=>status.innerText=`⏳ Mengunggah video ke server... ${pct}%`);
+let savedLocal=false;
+if(uploaded)await deleteAsset('host_loop_video');
+else{delete serverMediaMap.host_loop_video;savedLocal=await saveAsset('host_loop_video',file);}
+const ok=!!uploaded||savedLocal;
+status.className='video-status '+(ok?'status-ready':'status-empty');
+status.innerText=uploaded?'✅ Video Host Siap (Tersimpan di Server)':(savedLocal?`⚠️ Tersimpan Lokal (Server gagal: ${lastMediaUploadError||'unknown'})`:`❌ Gagal Menyimpan (${lastMediaUploadError||'Cek ukuran/server'})`);
+if(ok)await playHostVideoOnDisplay(!!uploaded);
+}catch(err){
+status.className='video-status status-empty';
+status.innerText='❌ Gagal Upload: '+(err?.message||'Error tidak dikenal');
+}finally{
+if(playBtn)playBtn.disabled=false;
+e.target.value='';
+}
+}
+
+async function uploadHostImage(e){
+const file=e.target.files&&e.target.files[0];if(!file)return;
+const valid=(file.type&&file.type.startsWith('image/'))||/\.(jpg|jpeg|png|webp|gif)$/i.test(file.name||'');
+if(!valid){alert('Pilih file foto JPG, PNG, WEBP, atau GIF.');e.target.value='';return;}
+const status=document.getElementById('hostImageStatus'),btn=document.getElementById('btnPlayHostImage');
+status.className='video-status status-loading';
+status.innerText='⏳ Menyimpan foto... 0%';
+if(btn)btn.disabled=true;
+try{
+const uploaded=await uploadMediaToServer('host_image',file,pct=>status.innerText=`⏳ Mengunggah foto... ${pct}%`);
+let savedLocal=false;
+if(uploaded)await deleteAsset('host_image');
+else{delete serverMediaMap.host_image;savedLocal=await saveAsset('host_image',file);}
+const ok=!!uploaded||savedLocal;
+status.className='video-status '+(ok?'status-ready':'status-empty');
+status.innerText=uploaded?'✅ Foto Host Siap (Tersimpan di Server)':(savedLocal?'✅ Foto Host Siap (Tersimpan Lokal)':'❌ Gagal menyimpan ('+(lastMediaUploadError||'error')+')');
+if(ok)await playHostImageOnDisplay(!!uploaded);
+}catch(err){
+status.className='video-status status-empty';
+status.innerText='❌ '+(err.message||'Gagal menyimpan foto');
+}finally{
+if(btn)btn.disabled=false;
+e.target.value='';
+}
+}
+
+async function playHostImageOnDisplay(preferServer=true){
+let meta=preferServer?serverMediaMap.host_image:null;
+const file=!meta?await getAsset('host_image'):null;
+if(preferServer&&!meta&&file instanceof Blob){
+const u=await uploadMediaToServer('host_image',file);
+if(u)meta=u.media;
+}
+if(!meta&&!(file instanceof Blob)){alert('Pilih foto host terlebih dahulu!');return;}
+const ver=meta&&meta.updatedAt?meta.updatedAt:Date.now();
+const src=meta?`/media/host_image?v=${ver}`:'';
+if(src){
+sendStudioAction({action:'SET_HOST_IMAGE',src,mediaType:'image'},{type:'SET_HOST_IMAGE',imageBlob:file||null,src,mediaType:'image'});
+document.getElementById('remoteHostStatus').innerText='Foto Host Aktif';
+}else{
+channel.postMessage({type:'SET_HOST_IMAGE',imageBlob:file||null,src:'',mediaType:'image'});
+document.getElementById('remoteHostStatus').innerText='Foto Host Aktif (Mode Lokal)';
+}
+}
+
+async function playHostVideoOnDisplay(preferServer=true){
+let meta=preferServer?serverMediaMap.host_loop_video:null;
+const videoFile=!meta?await getAsset('host_loop_video'):null;
+if(preferServer&&!meta&&videoFile instanceof Blob){
+const u=await uploadMediaToServer('host_loop_video',videoFile);
+if(u)meta=u.media;
+}
+if(!meta&&!(videoFile instanceof Blob)){alert('Pilih video host terlebih dahulu!');return;}
+const ver=meta&&meta.updatedAt?meta.updatedAt:Date.now();
+const src=meta?`/media/host_loop_video?v=${ver}`:'';
+if(src){
+sendStudioAction({action:'SET_HOST_VIDEO',src},{type:'SET_HOST_VIDEO',videoBlob:videoFile||null,src});
+document.getElementById('remoteHostStatus').innerText='';
+}else{
+channel.postMessage({type:'SET_HOST_VIDEO',videoBlob:videoFile||null,src:''});
+document.getElementById('remoteHostStatus').innerText='Video Host Aktif (Mode Lokal)';
+}
+}
+
+function resetHostMediaStandby(){
+document.getElementById('remoteHostStatus').innerText='Media Host Standby';
+sendStudioAction({action:'RESET_HOST_MEDIA'},{type:'RESET_HOST_MEDIA'});
+}
+
+const GIFTS_DATABASE=[
+{id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',name:'Api Naga',videoEnabled:true},
+{id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',name:'Fire Phoenix',videoEnabled:true},
+{id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'https://c.top4top.io/m_3992yzmhz1.mp4',name:'Singa',videoEnabled:true},
+{id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'https://f.top4top.io/m_3992v1c0f1.mp4',name:'Pegasus',videoEnabled:true},
+{id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'https://g.top4top.io/m_3992uu1v41.mp4',name:'Petir Merah',videoEnabled:true},
+{id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'https://i.top4top.io/m_39926ckgp1.mp4',name:'Rust vs World',videoEnabled:true},
+{id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'https://j.top4top.io/m_3992p5f111.mp4',name:'Sam di Kota Baru',videoEnabled:true},
+{id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'https://k.top4top.io/m_3992b19u31.mp4',name:'Thunder Falcon',videoEnabled:true},
+{id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992mp44z1.mp4',name:'Trisula Pemanggil Pasang',videoEnabled:true},
+{id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'https://d.top4top.io/m_3992l16n21.mp4',name:'TikTok Universe',videoEnabled:true},
+{id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'https://f.top4top.io/m_39929oeav1.mp4',name:'Rin the Snowborn',videoEnabled:true},
+{id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'https://g.top4top.io/m_3992lki2v1.mp4',name:"Yuki's Vigilance",videoEnabled:true},
+{id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'https://i.top4top.io/m_3992avibe1.mp4',name:'Scion of the Sea',videoEnabled:true},
+{id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'https://j.top4top.io/m_39926qe011.mp4',name:'Snowmoon Parasol',videoEnabled:true},
+{id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'https://d.top4top.io/m_3992l6s0v1.mp4',name:'Villainy Slain',videoEnabled:true},
+{id:'catalog_109',name:'Jari Hati',coins:5,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_110',name:'Rosa',coins:10,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_111',name:'Bagus sekali!',coins:15,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/075e206d6da035f10ff5f8fecd82abcc.png~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_112',name:'Parfum',coins:20,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/20b8f61246c7b6032777bb81bf4ee055~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_113',name:'Donat',coins:30,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4e7ad6bdf0a1d860c538f38026d4e812~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_114',name:'Topi dan Kumis',coins:99,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/2f1e4f3f5c728ffbfa35705b480fdc92~tplv-obj.webp',videoEnabled:false}
+];
+
+function isVideoGift(g){
+return Boolean(g&&(g.videoEnabled===true||(typeof g.video==='string'&&g.video.trim()!=='')));
+}
+
+function getCustomGifts(){
+try{
+const parsed=JSON.parse(localStorage.getItem('custom_tiktok_gifts')||'[]');
+if(!Array.isArray(parsed))return[];
+return parsed.filter(g=>g&&typeof g==='object'&&g.id&&g.icon);
+}catch(e){return[]}
+}
+
+function getAllGifts(){return[...GIFTS_DATABASE,...getCustomGifts()]}
+
+function getGiftSlotLabel(id){
+const all=getAllGifts();
+const iconOnly=all.filter(g=>!isVideoGift(g));
+const videoGifts=all.filter(g=>isVideoGift(g));
+const g=all.find(x=>x.id===id);
+const gName=g&&g.name?` (${g.name})`:'';
+const iconIdx=iconOnly.findIndex(x=>x.id===id);
+if(iconIdx>=0)return`🖼️ Ikon #${iconIdx+1}${gName}`;
+const vidIdx=videoGifts.findIndex(x=>x.id===id);
+if(vidIdx>=0)return`🎬 Video #${vidIdx+1}${gName}`;
+return String(id||'Gift');
+}
+
+function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function syncConfigToServer(){
+const m=getKomalMode();
+const rule=readAutoGiftRule();
+rule.komalMode=m;
+sendStudioAction({action:'SYNC_CONFIG',customGifts:getAllGifts(),giftNames:{__komalMode:m},autoGiftRule:rule,komalMode:m});
+}
+
+function toggleManualGiftPanel(){
+const p=document.getElementById('manualGiftPanel');
+p.classList.toggle('open');
+document.getElementById('manualGiftArrow').innerText=p.classList.contains('open')?'▲':'▼';
+}
+
+function buildGiftCard(g,sectionNumber,hasServerVid,hasLocalVid){
+const box=document.createElement('div');
+box.className='gift-box';
+
+const img=document.createElement('img');
+img.src=g.icon||'';
+img.alt=g.name||('#'+sectionNumber);
+img.loading='eager';
+img.referrerPolicy='no-referrer';
+img.onerror=()=>{img.style.background='#3b1818'};
+
+const number=document.createElement('span');
+number.className='gift-num-tag';
+number.textContent='#'+sectionNumber;
+
+const coin=document.createElement('span');
+coin.className='gift-coin';
+coin.textContent='🪙 '+Number(g.coins||0).toLocaleString('id-ID');
+
+box.append(img,number,coin);
+
+if(isVideoGift(g)){
+const hasLinkVid=!hasServerVid&&!hasLocalVid&&!!g.video;
+const status=document.createElement('span');
+status.className='video-status '+((hasServerVid||hasLocalVid||hasLinkVid)?'status-ready':'status-empty');
+status.id='status_'+g.id;
+status.textContent=hasServerVid?'✅ Video Siap (Server)':(hasLocalVid?'✅ Video Siap (Lokal)':(hasLinkVid?'✅ Video Siap (Link)':'⚠️ Belum Ada Video'));
+
+const label=document.createElement('label');
+label.className='file-label';
+label.htmlFor='file_'+g.id;
+label.textContent=hasLinkVid?'📁 Ganti Video':'📁 Pasang Video';
+
+const file=document.createElement('input');
+file.type='file';
+file.accept='video/*';
+file.id='file_'+g.id;
+file.className='hidden-file';
+file.addEventListener('change',e=>uploadGiftVideo(g.id,e));
+
+const fire=document.createElement('button');
+fire.type='button';
+fire.className='btn-fire-gift';
+fire.textContent='🚀 KIRIM GIFT';
+fire.onclick=()=>triggerGift(g.id);
+
+box.append(status,label,file,fire);
+}else{
+const fire=document.createElement('button');
+fire.type='button';
+fire.className='btn-fire-gift';
+fire.textContent='🚀 KIRIM GIFT';
+fire.onclick=()=>triggerGift(g.id);
+box.appendChild(fire);
+}
+
+if(!GIFTS_DATABASE.some(x=>x.id===g.id)){
+const del=document.createElement('button');
+del.type='button';
+del.className='gift-delete-btn';
+del.textContent='🗑 Hapus Gift';
+del.onclick=()=>deleteCustomGift(g.id);
+box.appendChild(del);
+}
+
+return box;
+}
+
+async function renderGiftsUI(){
+const container=document.getElementById('giftCatalogGrid');
+if(!container)return;
+container.innerHTML='';
+container.style.display='block';
+
+const all=getAllGifts();
+const iconOnly=all.filter(g=>!isVideoGift(g));
+const videoGifts=all.filter(g=>isVideoGift(g));
+
+const makeSection=(title)=>{
+const section=document.createElement('section');
+section.style.cssText='margin-top:14px;';
+const heading=document.createElement('h3');
+heading.style.cssText='font-size:.9rem;font-weight:900;color:#f8fafc;padding:10px 12px;background:#252536;border:1px solid #41415a;border-radius:9px;margin-bottom:10px;';
+heading.textContent=title;
+const grid=document.createElement('div');
+grid.className='gift-grid';
+section.append(heading,grid);
+container.appendChild(section);
+return grid;
+};
+
+const iconGrid=makeSection('GIFT TANPA VIDEO');
+const videoGrid=makeSection('GIFT DENGAN VIDEO');
+
+for(let i=0;i<iconOnly.length;i++){
+iconGrid.appendChild(buildGiftCard(iconOnly[i],i+1,false,false));
+}
+
+for(let i=0;i<videoGifts.length;i++){
+const g=videoGifts[i];
+let hasServerVid=!!serverMediaMap['video_'+g.id];
+let hasLocalVid=false;
+if(!hasServerVid){
+try{hasLocalVid=!!(await getAsset('video_'+g.id))}catch(e){hasLocalVid=false}
+}
+videoGrid.appendChild(buildGiftCard(g,i+1,hasServerVid,hasLocalVid));
+}
+}
+
+async function uploadGiftVideo(id,e){
+const file=e.target.files[0];if(!file)return;
+const status=document.getElementById('status_'+id);
+status.className='video-status status-loading';
+status.innerText='⏳ Mengunggah... 0%';
+try{
+const uploaded=await uploadMediaToServer('video_'+id,file,pct=>status.innerText=`⏳ Mengunggah... ${pct}%`);
+let savedLocal=false;
+if(uploaded)await deleteAsset('video_'+id);
+else savedLocal=await saveAsset('video_'+id,file);
+const ok=!!uploaded||savedLocal;
+status.className='video-status '+(ok?'status-ready':'status-empty');
+status.innerText=uploaded?'✅ Video Siap (Server)':(savedLocal?'✅ Video Siap (Lokal)':'❌ Gagal Menyimpan ('+(lastMediaUploadError||'error')+')');
+}finally{
+e.target.value='';
+}
+}
+
+async function addCustomGift(){
+const nameIn=document.getElementById('customGiftName');
+const name=(nameIn?nameIn.value.trim():'')||'Gift Custom';
+const coins=Math.max(0,parseInt(document.getElementById('customGiftCoins').value,10)||0);
+const icon=document.getElementById('customGiftIcon').value.trim();
+if(!icon){alert('Isi URL ikon gift!');return;}
+try{new URL(icon);}catch(e){alert('URL ikon tidak valid!');return;}
+const id='custom_'+Date.now(),gifts=getCustomGifts();
+gifts.push({id,name,coins,icon,videoEnabled:false});
+localStorage.setItem('custom_tiktok_gifts',JSON.stringify(gifts));
+if(nameIn)nameIn.value='';
+document.getElementById('customGiftCoins').value='0';
+document.getElementById('customGiftIcon').value='';
+syncConfigToServer();
+await renderGiftsUI();
+renderAutoGiftRulesList();
+updateAutoGiftRuleStatus();
+}
+
+async function deleteCustomGift(id){
+if(!confirm('Hapus gift ini?'))return;
+localStorage.setItem('custom_tiktok_gifts',JSON.stringify(getCustomGifts().filter(g=>g.id!==id)));
+await deleteAsset('video_'+id);
+const delUrl=`${API_BASE}/api/media/${encodeURIComponent('video_'+id)}`;
+try{await fetch(delUrl,{method:'DELETE'});}catch(e){}
+const fallbackId=getAllGifts()[0]?.id||'gift_1';
+let ruleChanged=false;
+autoGiftRulesState=autoGiftRulesState.map(r=>{
+if(r.rewardId===id){ruleChanged=true;return{...r,rewardId:fallbackId};}
+return r;
+});
+if(ruleChanged)saveAutoGiftRule();
+else syncConfigToServer();
+await renderGiftsUI();
+renderAutoGiftRulesList();
+updateAutoGiftRuleStatus();
+}
+
+async function triggerGift(id,overrideSlot=null){
+const gift=getAllGifts().find(g=>g.id===id);
+if(!gift)return;
+const targetSlot=overrideSlot!==null?parseInt(overrideSlot,10):parseInt(document.getElementById('targetSlotGift').value,10);
+const coins=Number(gift.coins||0);
+if(isVideoGift(gift)){
+const mediaKey='video_'+id;
+let meta=serverMediaMap[mediaKey];
+const video=!meta?await getAsset(mediaKey):null;
+if(!meta&&video instanceof Blob){
+const uploaded=await uploadMediaToServer(mediaKey,video);
+if(uploaded)meta=uploaded.media;
+}
+const src=meta?`/media/${encodeURIComponent(mediaKey)}?v=${meta.updatedAt}`:(gift.video||'');
+const payload={action:'PLAY_GIFT',giftId:id,giftTitle:gift.name||'Gift',targetSlot,increment:coins,badgeImg:gift.icon,src};
+if(!src&&video instanceof Blob){
+channel.postMessage({type:'PLAY_GIFT',...payload,videoBlob:video});
+}else{
+sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:video||null});
+}
+}else{
+const payload={action:'PLAY_GIFT',giftId:id,giftTitle:gift.name||'Gift',targetSlot,increment:coins,badgeImg:gift.icon,iconOnly:true,showGiftVideo:false,src:''};
+sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:null});
+}
+}
+
+const LOW_COIN_LOOP_MS=3000;
+let lowCoinLoopActive=false,lowCoinLoopTimer=null,lowCoinSlotCursor=0,lastAutoLoopGiftId='';
+
+function getActiveSlots(){
+const active=[];
+const max=getMaxSlots();
+for(let i=1;i<=max;i++){
+if(slotData[i]&&(slotData[i].username||slotData[i].name))active.push(i);
+}
+return active;
+}
+
+function getRandomIconGift1to30(){
+const pool=getAllGifts().filter(g=>{
+const c=Number(g.coins||0);
+const noVideo=!isVideoGift(g);
+return noVideo&&c>=1&&!!g.icon;
+});
+if(!pool.length)return null;
+const filtered=pool.length>1?pool.filter(g=>g.id!==lastAutoLoopGiftId):pool;
+const pick=filtered[Math.floor(Math.random()*filtered.length)];
+lastAutoLoopGiftId=pick.id;
+return pick;
+}
+
+function setLoop1to30Status(text,color='#fde68a'){
+const el=document.getElementById('loop1to30Status');
+if(el){el.textContent=text;el.style.color=color;}
+}
+
+function renderLoop1to30Button(){
+const btn=document.getElementById('btnToggleLoop1to30');
+if(!btn)return;
+if(lowCoinLoopActive){
+btn.className='btn-red';
+btn.textContent='⏹ STOP GIFT OTOMATIS';
+}else{
+btn.className='btn-green';
+btn.textContent='▶ MULAI GIFT OTOMATIS';
+}
+}
+
+async function runLowCoinLoopTick(){
+if(!lowCoinLoopActive)return;
+const activeSlots=getActiveSlots();
+if(!activeSlots.length){
+setLoop1to30Status(`⏳ Loop aktif (jeda 3 detik) — menunggu ada tamu naik ke Kotak 1–${getMaxSlots()}...`,'#fbbf24');
+scheduleNextLowCoinLoopTick();
+return;
+}
+const gift=getRandomIconGift1to30();
+if(!gift){
+setLoop1to30Status('⚠️ Tidak ada gift ikon tanpa video yang tersedia.','#f87171');
+scheduleNextLowCoinLoopTick();
+return;
+}
+const slotNum=activeSlots[lowCoinSlotCursor%activeSlots.length];
+lowCoinSlotCursor=(lowCoinSlotCursor+1)%activeSlots.length;
+await triggerGift(gift.id,slotNum);
+setLoop1to30Status(`🔄 Aktif (3s) → Kotak ${slotNum} (@${slotData[slotNum].username||slotData[slotNum].name}) menerima "${gift.name}" (${Number(gift.coins).toLocaleString('id-ID')} koin) • Kotak aktif: [${activeSlots.join(', ')}]`,'#4ade80');
+scheduleNextLowCoinLoopTick();
+}
+
+function scheduleNextLowCoinLoopTick(){
+clearTimeout(lowCoinLoopTimer);
+if(!lowCoinLoopActive)return;
+lowCoinLoopTimer=setTimeout(runLowCoinLoopTick,LOW_COIN_LOOP_MS);
+}
+
+function startContinuousLowCoinLoop(){
+lowCoinLoopActive=true;
+renderLoop1to30Button();
+runLowCoinLoopTick();
+}
+
+function stopContinuousLowCoinLoop(){
+lowCoinLoopActive=false;
+clearTimeout(lowCoinLoopTimer);
+lowCoinLoopTimer=null;
+renderLoop1to30Button();
+setLoop1to30Status('','#fde68a');
+}
+
+function toggleContinuousLowCoinLoop(){
+if(lowCoinLoopActive)stopContinuousLowCoinLoop();
+else startContinuousLowCoinLoop();
+}
+
+const AUTO_GIFT_RULE_KEY='jirun_auto_gift_rule_v1';
+let autoGiftRulesState=[];
+
+function readAutoGiftRule(){
+try{
+const raw=JSON.parse(localStorage.getItem(AUTO_GIFT_RULE_KEY)||'{}');
+let rules=Array.isArray(raw.rules)&&raw.rules.length?raw.rules:null;
+if(!rules){
+if(raw.minCoins!==undefined||raw.maxCoins!==undefined||raw.rewardId){
+const a=Math.max(1,Number(raw.minCoins??raw.triggerCoins??1));
+const b=Math.max(a,Number(raw.maxCoins??10));
+rules=[{minCoins:a,maxCoins:b,rewardId:String(raw.rewardId||'catalog_109')}];
+}else{
+rules=[{minCoins:1,maxCoins:10,rewardId:'catalog_109'}];
+}
+}
+return{
+enabled:!!raw.enabled,
+rules:rules.map(r=>{
+const a=Math.max(1,Number(r.minCoins)||1),b=Math.max(1,Number(r.maxCoins)||1);
+return{minCoins:Math.min(a,b),maxCoins:Math.max(a,b),rewardId:String(r.rewardId||'catalog_109')};
+})
+};
+}catch(e){
+return{enabled:false,rules:[{minCoins:1,maxCoins:10,rewardId:'catalog_109'}]};
+}
+}
+
+function giftSelectOptionsHTML(selectedId){
+const all=getAllGifts();
+const iconOnly=all.filter(g=>!isVideoGift(g));
+const videoGifts=all.filter(g=>isVideoGift(g));
+const iconOptions=iconOnly.map((g,idx)=>`<option value="${escapeHTML(g.id)}" ${g.id===selectedId?'selected':''}>#${idx+1} ${escapeHTML(g.name||'Gift')} — ${Number(g.coins||0).toLocaleString('id-ID')} koin (Ikon)</option>`).join('');
+const videoOptions=videoGifts.map((g,idx)=>`<option value="${escapeHTML(g.id)}" ${g.id===selectedId?'selected':''}>#${idx+1} ${escapeHTML(g.name||'Gift')} — ${Number(g.coins||0).toLocaleString('id-ID')} koin (Video)</option>`).join('');
+return `<optgroup label="🖼️ GIFT TANPA VIDEO — IKON SAJA">${iconOptions}</optgroup><optgroup label="🎬 GIFT DENGAN VIDEO (#1–#15)">${videoOptions}</optgroup>`;
+}
+
+function renderAutoGiftRule(){
+const saved=readAutoGiftRule();
+autoGiftRulesState=saved.rules;
+document.getElementById('autoGiftEnabled').checked=!!saved.enabled;
+renderAutoGiftRulesList();
+updateAutoGiftRuleStatus();
+}
+
+function renderAutoGiftRulesList(){
+const list=document.getElementById('autoGiftRulesList');
+if(!list)return;
+list.innerHTML='';
+if(!autoGiftRulesState.length)autoGiftRulesState=[{minCoins:1,maxCoins:10,rewardId:'catalog_109'}];
+const all=getAllGifts();
+autoGiftRulesState.forEach((r,idx)=>{
+const row=document.createElement('div');
+row.className='rule-row';
+const num=document.createElement('div');
+num.className='rule-num';
+num.textContent='#'+(idx+1);
+
+const fMin=document.createElement('div');
+fMin.className='rule-field';
+const lMin=document.createElement('label');
+lMin.textContent='Dari Koin';
+const minIn=document.createElement('input');
+minIn.type='number';minIn.min='1';minIn.value=r.minCoins;
+minIn.onchange=()=>{
+autoGiftRulesState[idx].minCoins=Math.max(1,Number(minIn.value)||1);
+saveAutoGiftRule(true);
+};
+fMin.append(lMin,minIn);
+
+const fMax=document.createElement('div');
+fMax.className='rule-field';
+const lMax=document.createElement('label');
+lMax.textContent='Sampai Koin';
+const maxIn=document.createElement('input');
+maxIn.type='number';maxIn.min='1';maxIn.value=r.maxCoins;
+maxIn.onchange=()=>{
+autoGiftRulesState[idx].maxCoins=Math.max(1,Number(maxIn.value)||1);
+saveAutoGiftRule(true);
+};
+fMax.append(lMax,maxIn);
+
+const iconPreview=document.createElement('img');
+iconPreview.className='rule-icon-preview';
+iconPreview.referrerPolicy='no-referrer';
+const matchedGift=all.find(g=>g.id===r.rewardId)||all.find(g=>!isVideoGift(g))||all[0];
+iconPreview.src=matchedGift?matchedGift.icon:'';
+iconPreview.alt='Ikon Gift';
+
+const fGift=document.createElement('div');
+fGift.className='rule-field';
+const lGift=document.createElement('label');
+lGift.textContent='Animasi yang diputar';
+const sel=document.createElement('select');
+sel.innerHTML=giftSelectOptionsHTML(matchedGift?matchedGift.id:r.rewardId);
+sel.onchange=()=>{
+autoGiftRulesState[idx].rewardId=sel.value;
+const g=all.find(x=>x.id===sel.value);
+if(g)iconPreview.src=g.icon;
+saveAutoGiftRule();
+};
+fGift.append(lGift,sel);
+
+const del=document.createElement('button');
+del.type='button';del.className='btn-red';del.style.height='34px';del.style.padding='0 10px';del.textContent='✕';del.title='Hapus aturan ini';
+del.onclick=()=>{
+if(autoGiftRulesState.length<=1){alert('Minimal harus ada 1 aturan (atau matikan centang di atas).');return;}
+autoGiftRulesState.splice(idx,1);
+renderAutoGiftRulesList();
+saveAutoGiftRule();
+};
+row.append(num,fMin,fMax,iconPreview,fGift,del);
+list.appendChild(row);
+});
+}
+
+function addAutoGiftRangeRule(){
+const last=autoGiftRulesState[autoGiftRulesState.length-1]||{minCoins:1,maxCoins:10,rewardId:'catalog_109'};
+const nextMin=Number(last.maxCoins||10)+1,nextMax=nextMin+9;
+const all=getAllGifts();
+const ordered=[...all.filter(g=>!isVideoGift(g)),...all.filter(g=>isVideoGift(g))];
+const nextGift=ordered[Math.min(autoGiftRulesState.length,ordered.length-1)]?.id||'gift_1';
+autoGiftRulesState.push({minCoins:nextMin,maxCoins:nextMax,rewardId:nextGift});
+renderAutoGiftRulesList();
+saveAutoGiftRule();
+}
+
+function updateAutoGiftRuleStatus(){
+const el=document.getElementById('autoGiftRuleStatus');
+if(!el)return;
+const rule=readAutoGiftRule(),all=getAllGifts();
+if(!rule.enabled){
+el.textContent='NONAKTIF: nyalakan centang untuk menjalankan aturan otomatis.';
+return;
+}
+el.textContent='AKTIF: '+rule.rules.map((r,i)=>{
+const rw=all.find(g=>g.id===r.rewardId);
+return`(#${i+1}) ${r.minCoins}–${r.maxCoins} koin → ${getGiftSlotLabel(r.rewardId)} (+${Number(rw?.coins||0).toLocaleString('id-ID')})`;
+}).join(' | ');
+}
+
+function saveAutoGiftRule(rerenderInputs=false){
+let swapped=false;
+const cleanRules=autoGiftRulesState.map(r=>{
+const a=Math.max(1,Number(r.minCoins)||1),b=Math.max(1,Number(r.maxCoins)||1);
+if(a>b)swapped=true;
+return{minCoins:Math.min(a,b),maxCoins:Math.max(a,b),rewardId:String(r.rewardId||'catalog_109')};
+});
+autoGiftRulesState=cleanRules;
+if(rerenderInputs&&swapped)renderAutoGiftRulesList();
+const first=cleanRules[0]||{minCoins:1,maxCoins:10,rewardId:'catalog_109'};
+const rule={
+enabled:document.getElementById('autoGiftEnabled').checked,
+minCoins:first.minCoins,
+maxCoins:first.maxCoins,
+rewardId:first.rewardId,
+rules:cleanRules,
+komalMode:getKomalMode()
+};
+localStorage.setItem(AUTO_GIFT_RULE_KEY,JSON.stringify(rule));
+syncConfigToServer();
+channel.postMessage({type:'AUTO_GIFT_RULE_UPDATED',rule});
+updateAutoGiftRuleStatus();
+}
+
+let currentDetectedProfile=null,tiktokSearchTimer=null,tiktokSearchRequest=0;
+const slotData={1:null,2:null,3:null,4:null,5:null,6:null,7:null,8:null,9:null};
+
+function cleanTikTokUsername(v){return String(v||'').trim().replace(/^https?:\/\/(?:www\.|m\.)?tiktok\.com\//i,'').replace(/^@+/,'').split(/[/?#]/)[0].trim()}
+function setTikTokSearchStatus(m,c='#aaa'){const s=document.getElementById('tiktokSearchStatus');s.innerText=m;s.style.color=c}
+function hideTikTokPreview(){document.getElementById('profilePreviewBox').style.display='none'}
+
+function extractTikwmUser(raw){
+if(!raw||typeof raw!=='object')throw new Error('Respons kosong');
+const root=raw.data||raw,ui=root.userInfo||root.user_info||{},u=ui.user||root.user||ui;
+const username=String(u.uniqueId||u.unique_id||u.username||'').replace(/^@/,'').trim();
+if(!username)throw new Error('Username tidak ditemukan');
+return{username,nickname:String(u.nickname||u.name||username),avatar:String(u.avatarLarger||u.avatarMedium||u.avatarThumb||u.avatar||u.avatar_url||'')}
+}
+
+async function requestTikwmUser(username){
+const res=await fetch('https://www.tikwm.com/api/user/info/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'unique_id='+encodeURIComponent(username)});
+if(!res.ok)throw new Error('Server tidak merespons');
+const r=await res.json();
+if(r.code!==0||!r.data)throw new Error(r.msg||'Akun tidak ditemukan');
+return extractTikwmUser(r);
+}
+
+function findFirstEmptySlot(){
+const max=getMaxSlots();
+for(let i=1;i<=max;i++)if(!slotData[i])return i;
+return null;
+}
+
+function showDetectedProfile(p){
+const img=document.getElementById('prevImg');
+img.src=p.avatar||'';
+img.referrerPolicy='no-referrer';
+document.getElementById('prevNick').innerText=p.nickname;
+document.getElementById('prevUser').innerText='@'+p.username;
+document.getElementById('profilePreviewBox').style.display='flex';
+}
+
+function autoPlaceUserToSlot(p){
+const n=findFirstEmptySlot();
+if(!n){
+setTikTokSearchStatus(`⚠️ Semua kotak 1–${getMaxSlots()} sudah terisi. Turunkan salah satu kotak terlebih dahulu.`,'#f87171');
+return false;
+}
+const cleanUser=String(p.username||'').replace(/^@/,'').toLowerCase();
+slotData[n]={name:p.nickname,username:cleanUser};
+sendStudioAction(
+{action:'UPDATE_SLOT',slotNum:n,nameInput:p.nickname,username:cleanUser,initialPoin:0,profileImg:p.avatar},
+{type:'UPDATE_SLOT',slotNum:n,nameInput:p.nickname,username:cleanUser,initialPoin:0,profileImg:p.avatar},
+true
+);
+renderSlotList();
+setTikTokSearchStatus('✅ @'+cleanUser+' masuk Kotak '+n+'.','#10b981');
+return true;
+}
+
+async function detectTikTokUser(){
+clearTimeout(tiktokSearchTimer);
+const input=document.getElementById('tiktokUsernameInput');
+const button=document.getElementById('btnDetectTikTok');
+const username=cleanTikTokUsername(input.value);
+const reqId=++tiktokSearchRequest;
+currentDetectedProfile=null;
+hideTikTokPreview();
+if(!username){
+button.disabled=false;
+button.innerHTML='🔍';
+setTikTokSearchStatus('','#aaa');
+return;
+}
+setTikTokSearchStatus('Mencari profil...','#38bdf8');
+button.disabled=true;
+button.innerHTML='<span class="search-loader"></span>';
+try{
+const d=await requestTikwmUser(username);
+if(reqId!==tiktokSearchRequest)return;
+const p={username:d.username,nickname:d.nickname,avatar:d.avatar};
+currentDetectedProfile=p;
+showDetectedProfile(p);
+autoPlaceUserToSlot(p);
+input.value='';
+currentDetectedProfile=null;
+}catch(e){
+if(reqId!==tiktokSearchRequest)return;
+currentDetectedProfile=null;
+hideTikTokPreview();
+setTikTokSearchStatus('❌ '+(e.message||'Akun tidak ditemukan'),'#f87171');
+}finally{
+if(reqId===tiktokSearchRequest){
+button.disabled=false;
+button.innerHTML='🔍';
+}
+}
+}
+
+document.getElementById('tiktokUsernameInput').addEventListener('input',function(){
+clearTimeout(tiktokSearchTimer);
+tiktokSearchRequest++;
+currentDetectedProfile=null;
+hideTikTokPreview();
+const u=cleanTikTokUsername(this.value),btn=document.getElementById('btnDetectTikTok');
+btn.disabled=false;
+btn.innerHTML='🔍';
+if(!u){
+setTikTokSearchStatus('Ketik username untuk mencari profil otomatis.','#aaa');
+return;
+}
+setTikTokSearchStatus('Mengetik...','#38bdf8');
+tiktokSearchTimer=setTimeout(()=>detectTikTokUser(),700);
+});
+
+document.getElementById('tiktokUsernameInput').addEventListener('keydown',function(e){
+if(e.key==='Enter'){
+e.preventDefault();
+clearTimeout(tiktokSearchTimer);
+detectTikTokUser();
+}
+});
+
+document.getElementById('hostBottomNameInput').addEventListener('keydown',function(e){
+if(e.key==='Enter'){
+e.preventDefault();
+applyHostBottomNameUI();
+}
+});
+
+function renderSlotList(){
+const c=document.getElementById('slotManagerContainer');
+if(!c)return;
+c.innerHTML='';
+const max=getMaxSlots();
+const totalSlots=(max===9||slotData[9])?9:8;
+let filledCount=0;
+for(let i=1;i<=totalSlots;i++){
+const s=slotData[i];
+if(s&&(s.username||s.name))filledCount++;
+const name=s?escapeHTML(s.name)+' <span style="color:#888">@'+escapeHTML(s.username)+'</span>':'<span style="color:#666">(Kosong)</span>';
+c.innerHTML+=`<div class="slot-item"><div class="slot-item-info"><b>Kotak ${i}:</b> ${name}</div><button type="button" class="btn-red" style="font-size:.7rem;padding:4px 8px" onclick="clearSingleSlot(${i})">Turunkan</button></div>`;
+}
+const badge=document.getElementById('slotCountBadge');
+if(badge){
+badge.textContent=`Terisi ${filledCount} / ${totalSlots} Kotak`;
+badge.style.color=(filledCount>=totalSlots)?'#4ade80':'#fbbf24';
+}
+}
+
+function clearSingleSlot(n){
+slotData[n]=null;
+sendStudioAction({action:'UPDATE_SLOT',slotNum:n,slotAction:'clear_slot'},{type:'UPDATE_SLOT',slotNum:n,action:'clear_slot'},true);
+renderSlotList();
+setTikTokSearchStatus('Kotak '+n+' berhasil dikosongkan.','#38bdf8');
+}
+
+function clearAllSlots(){
+if(!confirm('Yakin ingin menurunkan semua kotak?'))return;
+for(let i=1;i<=9;i++)slotData[i]=null;
+sendStudioAction({action:'CLEAR_ALL_SLOTS'},{type:'CLEAR_ALL_SLOTS'},true);
+renderSlotList();
+setTikTokSearchStatus('Semua kotak berhasil dikosongkan.','#10b981');
+}
+
+channel.onmessage=ev=>{
+const d=ev.data||{};
+if(d.type==='REQUEST_KOMAL_MODE'){
+channel.postMessage({type:'SET_KOMAL_MODE',mode:getKomalMode()});
+return;
+}
+if(d.type==='SET_KOMAL_MODE'||d.type==='UPDATE_KOMAL_MODE'){
+const m=normalizeKomalMode(d.mode||d.komalMode);
+activeKomalMode=m;
+try{localStorage.setItem(KOMAL_MODE_KEY,m);}catch(e){}
+renderKomalModeUI(m);
+return;
+}
+if(d.type==='UPDATE_SLOT'&&Number(d.slotNum)>=1&&Number(d.slotNum)<=9){
+const n=Number(d.slotNum);
+if(d.action==='clear_slot')slotData[n]=null;
+else if(d.username)slotData[n]={name:d.nameInput||d.nickname||d.username,username:String(d.username).replace(/^@/,'').toLowerCase()};
+renderSlotList();
+if(d.action!=='clear_slot'&&slotData[n])setTikTokSearchStatus('⚡ @'+slotData[n].username+' otomatis masuk Kotak '+n+'.','#4ade80');
+}
+if(d.type==='CLEAR_ALL_SLOTS'){
+for(let i=1;i<=9;i++)slotData[i]=null;
+renderSlotList();
+}
+if(d.type==='AUTO_GIFT_RULE_UPDATED')updateAutoGiftRuleStatus();
+};
+
+window.onload=async()=>{
+renderKomalModeUI(getKomalMode());
+renderLoop1to30Button();
+try{
+const savedHostBottomName=localStorage.getItem(HOST_BOTTOM_NAME_KEY)||'Enigma INVKER';
+document.getElementById('hostBottomNameInput').value=savedHostBottomName;
+}catch(e){}
+try{
+const savedLive=localStorage.getItem('jirun_live_username')||'';
+if(savedLive){
+document.getElementById('liveConnectUsername').value=savedLive;
+liveDesiredUsername=savedLive;
+liveManuallyDisconnected=false;
+}
+}catch(e){}
+ensureLiveSocket();
+await renderGiftsUI();
+renderAutoGiftRule();
+syncConfigToServer();
+await refreshMediaStatusUI();
+try{
+const ss=JSON.parse(localStorage.getItem('jirun_auto_slots_v1')||'{}');
+for(let i=1;i<=9;i++){
+if(ss[i])slotData[i]={name:ss[i].nameInput||ss[i].username,username:String(ss[i].username||'').replace(/^@/,'').toLowerCase()};
+}
+}catch(e){}
+renderSlotList();
+};
+</script>
+</body>
+</html>
