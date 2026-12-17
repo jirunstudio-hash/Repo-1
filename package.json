@@ -1,18 +1,7 @@
 {
-  "name": "jirun-komal-live-backend",
+  "name": "jirun-komal-member-admin",
   "version": "1.0.0",
   "private": true,
-  "type": "module",
-  "description": "Backend Node.js WebSocket & TikTok LIVE untuk JIRUN KOMAL",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js"
-  },
-  "engines": {
-    "node": ">=20"
-  },
-  "dependencies": {
-    "tiktok-live-connector": "^2.0.0",
-    "ws": "^8.18.0"
-  }
+  "description": "JIRUN KOMAL member login and admin dashboard with JSONStorage",
+  "engines": { "node": ">=20" }
 }
