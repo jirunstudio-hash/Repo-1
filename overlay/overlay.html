@@ -135,9 +135,9 @@ body{display:flex;justify-content:center;align-items:center}
 .gift-overlay.visible{opacity:1}
 .gift-overlay.fading-out{opacity:0;transition:opacity .28s ease-out}
 .gift-bottom-backdrop{display:none!important}
-#giftVideo{display:none}
+#giftVideo{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;z-index:-1}
 #giftCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center bottom;pointer-events:none;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;z-index:2}
-.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%)}
+.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:1;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%)}
 .gift-overlay.video-fallback #giftCanvas{display:none}
 
 /* ==========================================
@@ -491,17 +491,49 @@ body{display:flex;justify-content:center;align-items:center}
 
 const channel=new BroadcastChannel('tiktok_live_channel');
 const ICON_DELAY=3000,GIFT_DELAY=5000,COMBO_DELAY=900,GIFT_LOAD_TIMEOUT=20000;
+const DEFAULT_BACKEND_URL='https://jirun-backend-production.up.railway.app';
 const SERVER_PARAM=new URLSearchParams(location.search).get('server');
-const IS_LOCAL_HOST=!SERVER_PARAM||/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(SERVER_PARAM);
-const IS_REMOTE_STATIC=location.protocol==='file:'||!location.host||location.hostname.endsWith('github.io');
-const TARGET_HOST=SERVER_PARAM||(IS_REMOTE_STATIC?'localhost:8081':location.host);
+const IS_FILE_ORIGIN=location.protocol==='file:'||!location.host;
+const IS_STATIC_HOST=/\.(github\.io|vercel\.app|netlify\.app|pages\.dev)$/i.test(location.hostname);
+const IS_REMOTE_STATIC=IS_FILE_ORIGIN||IS_STATIC_HOST;
+const DEFAULT_BACKEND_HOST=DEFAULT_BACKEND_URL.replace(/^https?:\/\//i,'').replace(/\/+$/,'');
+const TARGET_HOST=SERVER_PARAM||(IS_STATIC_HOST?DEFAULT_BACKEND_HOST:(IS_FILE_ORIGIN?'localhost:8081':location.host));
+const IS_LOCAL_HOST=/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(TARGET_HOST);
 const MEDIA_HTTP_BASE=(SERVER_PARAM||IS_REMOTE_STATIC)?`${IS_LOCAL_HOST?'http:':'https:'}//${TARGET_HOST}`:'';
 const KOMAL_MODE_KEY='jirun_komal_mode_v1';
 
+const BUILTIN_GIFTS=[
+{id:'gift_1',title:'Api Naga',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',videoEnabled:true},
+{id:'gift_2',title:'Fire Phoenix',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',videoEnabled:true},
+{id:'gift_3',title:'Singa',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'https://c.top4top.io/m_3992yzmhz1.mp4',videoEnabled:true},
+{id:'gift_4',title:'Pegasus',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'https://f.top4top.io/m_3992v1c0f1.mp4',videoEnabled:true},
+{id:'gift_5',title:'Petir Merah',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'https://g.top4top.io/m_3992uu1v41.mp4',videoEnabled:true},
+{id:'gift_6',title:'Rust vs World',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'https://i.top4top.io/m_39926ckgp1.mp4',videoEnabled:true},
+{id:'gift_7',title:'Sam di Kota Baru',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'https://j.top4top.io/m_3992p5f111.mp4',videoEnabled:true},
+{id:'gift_8',title:'Thunder Falcon',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'https://k.top4top.io/m_3992b19u31.mp4',videoEnabled:true},
+{id:'gift_9',title:'Trisula Pemanggil Pasang',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992mp44z1.mp4',videoEnabled:true},
+{id:'gift_10',title:'TikTok Universe',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'https://d.top4top.io/m_3992l16n21.mp4',videoEnabled:true},
+{id:'gift_11',title:'Rin the Snowborn',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'https://f.top4top.io/m_39929oeav1.mp4',videoEnabled:true},
+{id:'gift_12',title:"Yuki's Vigilance",coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'https://g.top4top.io/m_3992lki2v1.mp4',videoEnabled:true},
+{id:'gift_13',title:'Scion of the Sea',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'https://i.top4top.io/m_3992avibe1.mp4',videoEnabled:true},
+{id:'gift_14',title:'Snowmoon Parasol',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'https://j.top4top.io/m_39926qe011.mp4',videoEnabled:true},
+{id:'gift_15',title:'Villainy Slain',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'https://d.top4top.io/m_3992l6s0v1.mp4',videoEnabled:true},
+{id:'catalog_109',title:'Jari Hati',coins:5,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_110',title:'Rosa',coins:10,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_111',title:'Bagus sekali!',coins:15,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/075e206d6da035f10ff5f8fecd82abcc.png~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_112',title:'Parfum',coins:20,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/20b8f61246c7b6032777bb81bf4ee055~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_113',title:'Donat',coins:30,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4e7ad6bdf0a1d860c538f38026d4e812~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_114',title:'Topi dan Kumis',coins:99,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/2f1e4f3f5c728ffbfa35705b480fdc92~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_115',title:'Kacamata hitam',coins:100,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/08af67ab13a8053269bf539fd27f3873.png~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_116',title:'Kalung emas',coins:200,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/21549ba24f76a01d00373cb8e35660ae.png~tplv-obj.webp',videoEnabled:false},
+{id:'catalog_117',title:'Money Gun',coins:500,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/e0589e95a2b41970f0f30f6202f5fce6~tplv-obj.webp',videoEnabled:false}
+];
+
 function resolveMediaUrl(u){
 if(!u)return'';
-const s=String(u);
-if(s.startsWith('/')&&MEDIA_HTTP_BASE)return MEDIA_HTTP_BASE+s;
+const s=String(u).trim();
+if(s.startsWith('media/'))return MEDIA_HTTP_BASE?`${MEDIA_HTTP_BASE}/${s}`:'/'+s;
+if(s.startsWith('/media/')&&MEDIA_HTTP_BASE)return MEDIA_HTTP_BASE+s;
 return s
 }
 
@@ -937,6 +969,7 @@ rules:[{minCoins:1,maxCoins:10,rewardId:'catalog_109'}]
 
 const giftComboGroups=new Map(),giftVideoQueue=[];
 let giftVideoQueueBusy=false,giftQueueTimer=null,giftVideoGeneration=0,activeFinishHandler=null;
+const recentPlayGiftByTransport=new Map();
 
 function buildSlotMarkup(i){
 return `
@@ -1430,12 +1463,17 @@ delete badgeTimers[slotNum]
 },duration)
 }
 
-function queueGiftVideo(src,rep=1){
-if(!src)return;
+function queueGiftVideo(src,rep=1,fallbacks=[]){
+if(!src&&(!Array.isArray(fallbacks)||!fallbacks.length))return;
+const list=[src,...(Array.isArray(fallbacks)?fallbacks:[])].filter(Boolean);
+if(!list.length)return;
+const primary=list[0];
+const rest=list.slice(1);
 giftVideoQueue.push({
-src,
+src:primary,
+fallbacks:rest,
 remaining:Math.max(1,Math.min(999,Number(rep)||1)),
-isBlob:src.startsWith('blob:'),
+isBlob:primary.startsWith('blob:'),
 delay:GIFT_DELAY
 });
 playNextGiftVideo()
@@ -1473,39 +1511,128 @@ giftVideoQueue.shift();
 if(item.isBlob){
 try{URL.revokeObjectURL(item.src)}catch(e){}
 }
+if(Array.isArray(item.fallbacks)){
+item.fallbacks.forEach(u=>{
+if(u&&u.startsWith('blob:')&&u!==item.src){
+try{URL.revokeObjectURL(u)}catch(e){}
+}
+});
+}
 giftVideoQueueBusy=false;
 playNextGiftVideo()
 }
-})
+},item.fallbacks)
 },item.delay)
 }
 
-async function resolveGiftVideo(data){
-if(data?.iconOnly===true||data?.showGiftVideo===false)return '';
-if(data.videoBlob instanceof Blob)return URL.createObjectURL(data.videoBlob);
-
-if(data.giftId){
-const mk='video_'+data.giftId;
-
-if(serverMediaMap[mk]){
-return resolveMediaUrl(`/media/${encodeURIComponent(mk)}?v=${serverMediaMap[mk].updatedAt||1}`)
-}
-
-const saved=await getSavedVideo(data.giftId);
-
-if(saved){
-const blob=saved instanceof Blob?saved:(saved.blob instanceof Blob?saved.blob:null);
+function extractSavedMediaSource(saved){
+if(!saved)return'';
+const blob=saved instanceof Blob?saved:(saved.blob instanceof Blob?saved.blob:(saved.videoBlob instanceof Blob?saved.videoBlob:(saved.file instanceof Blob?saved.file:null)));
 if(blob)return URL.createObjectURL(blob);
 if(typeof saved==='string')return resolveMediaUrl(saved);
-if(saved.src)return resolveMediaUrl(saved.src)
+const strSrc=saved.src||saved.url||saved.videoUrl||saved.video_url||saved.dataUrl||'';
+return strSrc?resolveMediaUrl(strSrc):''
+}
+
+function getAllKnownGifts(){
+let localCustom=[];
+try{
+const parsed=JSON.parse(localStorage.getItem('custom_tiktok_gifts')||'[]');
+if(Array.isArray(parsed))localCustom=parsed;
+}catch(e){}
+const serverCustom=Array.isArray(studioConfig.customGifts)?studioConfig.customGifts:[];
+return [...serverCustom,...localCustom,...BUILTIN_GIFTS]
+}
+
+function findMatchedGiftMeta(data,rawId){
+const all=getAllKnownGifts();
+if(rawId){
+const clean=rawId.replace(/^video_/,'');
+const byId=all.find(g=>g&&(g.id===rawId||g.id===clean));
+if(byId)return byId;
+}
+const title=String(data.giftTitle||data.giftName||data.title||data.name||'').trim().toLowerCase();
+const badge=String(data.badgeImg||data.giftImage||data.icon||'').trim();
+if(title){
+const byTitle=all.find(g=>g&&String(g.title||g.name||'').trim().toLowerCase()===title);
+if(byTitle)return byTitle;
+}
+if(badge){
+const byIcon=all.find(g=>g&&g.icon&&g.icon===badge);
+if(byIcon)return byIcon;
+}
+return null
+}
+
+async function resolveGiftCandidates(data){
+if(data?.iconOnly===true||data?.showGiftVideo===false)return[];
+
+const candidates=[];
+const addCandidate=u=>{
+if(!u)return;
+const s=String(u).trim();
+if(s&&!candidates.includes(s))candidates.push(s);
+};
+
+// 1. Blob langsung (dari BroadcastChannel)
+const rawBlob=data.videoBlob instanceof Blob?data.videoBlob:(data.blob instanceof Blob?data.blob:(data.file instanceof Blob?data.file:null));
+if(rawBlob)addCandidate(URL.createObjectURL(rawBlob));
+
+const rawDirect=String(data.src||data.videoUrl||data.video_url||data.videoSrc||data.video_src||data.mediaUrl||data.animationUrl||data.video||data.giftVideo||'').trim();
+const directSrc=resolveMediaUrl(rawDirect);
+const fallbackSrc=resolveMediaUrl(data.fallbackSrc||'');
+
+let rawId=String(data.giftId||data.gift_id||data.rewardId||data.mediaKey||data.id||'').trim();
+const matchedMeta=findMatchedGiftMeta(data,rawId);
+if(!rawId&&matchedMeta?.id)rawId=String(matchedMeta.id).trim();
+
+// 2. IndexedDB lokal
+if(rawId){
+const cleanId=rawId.replace(/^video_/,'');
+for(const idKey of [cleanId,rawId,`gift_${cleanId}`]){
+const saved=(await getSavedVideo(idKey))||(await getSavedAsset(idKey));
+const savedSrc=extractSavedMediaSource(saved);
+if(savedSrc)addCandidate(savedSrc);
 }
 }
 
-return resolveMediaUrl(data.src||null)
+// 3. URL dari payload langsung / metadata gift (termasuk link top4top.io)
+if(directSrc)addCandidate(directSrc);
+if(matchedMeta){
+const metaVideo=resolveMediaUrl(matchedMeta.videoUrl||matchedMeta.video_url||matchedMeta.src||matchedMeta.videoSrc||matchedMeta.video||matchedMeta.mediaUrl||'');
+if(metaVideo&&!metaVideo.startsWith('blob:'))addCandidate(metaVideo);
+}
+if(fallbackSrc)addCandidate(fallbackSrc);
+
+// 4. Server backend Railway (/media/...)
+if(rawId){
+const cleanId=rawId.replace(/^video_/,'');
+const mk='video_'+cleanId;
+for(const k of [mk,cleanId,`gift_${cleanId}`]){
+if(serverMediaMap[k]){
+addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(k)}?v=${serverMediaMap[k].updatedAt||1}`));
+}
+}
+if(MEDIA_HTTP_BASE||!IS_REMOTE_STATIC){
+addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(mk)}`));
+addCandidate(resolveMediaUrl(`/media/${encodeURIComponent(cleanId)}`));
+}
+}
+
+if(rawDirect&&rawDirect.startsWith('/')&&!rawDirect.startsWith('/media/')&&MEDIA_HTTP_BASE){
+addCandidate(MEDIA_HTTP_BASE+rawDirect);
+}
+
+return candidates
+}
+
+async function resolveGiftVideo(data){
+const list=await resolveGiftCandidates(data);
+return list[0]||''
 }
 
 function getGiftComboKey(d){
-return `${String(d.senderName||d.username||'user').toLowerCase()}::${String(d.giftId||d.giftTitle||'gift').toLowerCase()}`
+return `${String(d.senderName||d.username||'user').toLowerCase()}::${String(d.giftId||d.gift_id||d.rewardId||d.id||d.giftTitle||d.giftName||'gift').toLowerCase()}`
 }
 
 function receiveGiftForCombo(data){
@@ -1519,6 +1646,7 @@ grp={
 data:{...data},
 count:0,
 src:null,
+fallbacks:[],
 timer:null,
 revision:0,
 videoPromise:Promise.resolve()
@@ -1536,14 +1664,32 @@ grp.count=(Number.isFinite(cum)&&cum>0)
 clearTimeout(grp.timer);
 
 grp.videoPromise=grp.videoPromise.then(async()=>{
-const r=await resolveGiftVideo(data);
-if(!r)return;
+const list=await resolveGiftCandidates(data);
+if(!list.length)return;
 
-if(grp.src&&grp.src.startsWith('blob:')&&grp.src!==r){
-try{URL.revokeObjectURL(grp.src)}catch(e){}
+// Jangan timpa blob lokal yang sudah valid dengan URL non-blob dari echo WebSocket
+if(grp.src&&grp.src.startsWith('blob:')&&!list[0].startsWith('blob:')){
+const merged=[...grp.fallbacks];
+list.forEach(u=>{if(u&&u!==grp.src&&!merged.includes(u))merged.push(u);});
+grp.fallbacks=merged;
+return;
 }
 
-grp.src=r
+const nextSrc=list[0];
+const nextFallbacks=list.slice(1);
+if(grp.src&&grp.src.startsWith('blob:')&&grp.src!==nextSrc&&!nextFallbacks.includes(grp.src)){
+try{URL.revokeObjectURL(grp.src)}catch(e){}
+}
+if(Array.isArray(grp.fallbacks)){
+grp.fallbacks.forEach(u=>{
+if(u&&u.startsWith('blob:')&&u!==nextSrc&&!nextFallbacks.includes(u)){
+try{URL.revokeObjectURL(u)}catch(e){}
+}
+});
+}
+
+grp.src=nextSrc;
+grp.fallbacks=nextFallbacks
 }).catch(()=>{});
 
 async function finishCombo(){
@@ -1553,7 +1699,7 @@ await grp.videoPromise;
 if(giftComboGroups.get(key)!==grp||grp.revision!==rev)return;
 
 giftComboGroups.delete(key);
-if(grp.src)queueGiftVideo(grp.src,Math.max(1,grp.count))
+if(grp.src)queueGiftVideo(grp.src,Math.max(1,grp.count),grp.fallbacks)
 }
 
 const end=data.repeatEnd===true||data.repeat_end===true||data.comboEnd===true||data.combo_end===true;
@@ -1601,7 +1747,23 @@ return true
 return false
 }
 
-function handleIncomingMessage(data){
+function isDuplicateCrossTransportPlayGift(data,transport){
+if(!transport)return false;
+const now=Date.now();
+for(const [k,v] of recentPlayGiftByTransport){
+if(now-v.ts>700)recentPlayGiftByTransport.delete(k);
+}
+const sig=`${Number(data.targetSlot||0)}::${String(data.giftId||data.gift_id||data.id||data.giftTitle||data.giftName||'').toLowerCase()}::${Number(data.increment||0)}`;
+const prev=recentPlayGiftByTransport.get(sig);
+if(prev&&prev.transport!==transport&&(now-prev.ts)<550){
+recentPlayGiftByTransport.delete(sig);
+return true;
+}
+recentPlayGiftByTransport.set(sig,{transport,ts:now});
+return false;
+}
+
+function handleIncomingMessage(data,transport=''){
 if(!data)return;
 
 if(data.type==='SET_KOMAL_MODE'||data.type==='UPDATE_KOMAL_MODE'){
@@ -1714,6 +1876,8 @@ updateMicStatus(n,st)
 }
 
 }else if(data.type==='PLAY_GIFT'){
+if(isDuplicateCrossTransportPlayGift(data,transport))return;
+
 const t=Number(data.targetSlot);
 const ownerGenSnap=(t>=1&&t<=9)?slotOwnerGen[t]:0;
 
@@ -1738,7 +1902,7 @@ receiveGiftForCombo(data)
 }
 }
 
-channel.onmessage=e=>handleIncomingMessage(e.data);
+channel.onmessage=e=>handleIncomingMessage(e.data,'bc');
 channel.postMessage({type:'REQUEST_KOMAL_MODE'});
 
 let ws=null,reconnectTimer=null,reconnectDelay=1000,manuallyClosed=false;
@@ -1874,7 +2038,7 @@ if(manuallyClosed)return;
 if(ws&&(ws.readyState===WebSocket.CONNECTING||ws.readyState===WebSocket.OPEN))return;
 
 try{
-const proto=(IS_LOCAL_HOST&&(IS_REMOTE_STATIC||location.protocol==='http:'))?'ws:':(location.protocol==='https:'?'wss:':'ws:');
+const proto=(IS_LOCAL_HOST||(location.protocol==='http:'&&!SERVER_PARAM&&!IS_STATIC_HOST))?'ws:':'wss:';
 ws=new WebSocket(`${proto}//${TARGET_HOST}`);
 
 ws.onopen=()=>{
@@ -1931,7 +2095,12 @@ return
 }
 
 if(d.type==='STUDIO_EVENT'&&d.event){
-handleIncomingMessage(d.event);
+handleIncomingMessage(d.event,'ws');
+return
+}
+
+if(d.type==='PLAY_GIFT'){
+handleIncomingMessage(d,'ws');
 return
 }
 
@@ -2002,40 +2171,7 @@ iconOnly:false
 
 if(matchedRewardId){
 try{
-let custom=studioConfig.customGifts;
-
-if(!Array.isArray(custom)||!custom.length){
-custom=JSON.parse(localStorage.getItem('custom_tiktok_gifts')||'[]')
-}
-
-const builtins=[
-{id:'gift_1',title:'Naga Api',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_2',title:'Fire Phoenix',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_3',title:'Singa',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',videoEnabled:true},
-{id:'gift_4',title:'Pegasus',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_5',title:'Falcon',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',videoEnabled:true},
-{id:'gift_6',title:'Elang Petir',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_7',title:'Paus Antariksa',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_8',title:'Robot Mecha',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_9',title:'Gift #9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_10',title:'TikTok Universe',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',videoEnabled:true},
-{id:'gift_11',title:'Gift #11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_12',title:'Gift #12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_13',title:'Gift #13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_14',title:'Gift #14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',videoEnabled:true},
-{id:'gift_15',title:'Villainy Slain',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',videoEnabled:true},
-{id:'catalog_109',title:'Jari Hati',coins:5,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_110',title:'Rosa',coins:10,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_111',title:'Bagus sekali!',coins:15,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/075e206d6da035f10ff5f8fecd82abcc.png~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_112',title:'Parfum',coins:20,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/20b8f61246c7b6032777bb81bf4ee055~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_113',title:'Donat',coins:30,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4e7ad6bdf0a1d860c538f38026d4e812~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_114',title:'Topi dan Kumis',coins:99,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/2f1e4f3f5c728ffbfa35705b480fdc92~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_115',title:'Kacamata hitam',coins:100,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/08af67ab13a8053269bf539fd27f3873.png~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_116',title:'Kalung emas',coins:200,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/21549ba24f76a01d00373cb8e35660ae.png~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_117',title:'Money Gun',coins:500,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/e0589e95a2b41970f0f30f6202f5fce6~tplv-obj.webp',videoEnabled:false}
-];
-
-const reward=[...custom,...builtins].find(g=>g.id===matchedRewardId);
+const reward=getAllKnownGifts().find(g=>g.id===matchedRewardId);
 
 if(reward){
 let names=studioConfig.giftNames;
@@ -2049,7 +2185,7 @@ names={}
 }
 
 const rewardCoins=reward.coins!==undefined?Math.max(0,Number(reward.coins)):actualCoins;
-const isIconOnly=reward.videoEnabled===false||/^(?:catalog_|custom_)/i.test(String(reward.id||''));
+const isIconOnly=reward.videoEnabled===false||(/^catalog_/i.test(String(reward.id||''))&&reward.videoEnabled!==true);
 rewardData={
 giftId:reward.id,
 giftTitle:names[reward.id]||reward.name||reward.title||'Gift',
@@ -2135,7 +2271,7 @@ let uTopFadeLoc=null,uSideFadeLoc=null,uMasterAlphaLoc=null,uTexelLoc=null,uKeyM
 const giftCanvas=$('giftCanvas'),giftVideo=$('giftVideo'),giftOverlay=$('giftOverlayContainer');
 
 let renderActive=false,renderFrameId=null,lastVideoTime=-1,firstFrameShown=false,textureUploadedOnce=false;
-let activeKeyMode=2,activeBlackFloor=0.04,keyModeRechecked=false;
+let activeKeyMode=2,activeBlackFloor=0.04,keyModeRechecked=false,keyModeConfirmed=false;
 
 let sampleCanvas=null,sampleCtx=null;
 function detectGiftVideoMode(videoEl){
@@ -2156,17 +2292,19 @@ const pts=[
 [4,0],[4,7],[0,4],[7,4]
 ];
 
-let minAlpha=255,greenCount=0,minLuma=255;
+let minAlpha=255,maxAlpha=0,greenCount=0,minLuma=255;
 for(const [x,y] of pts){
 const idx=(y*8+x)*4;
 const r=d[idx],g=d[idx+1],b=d[idx+2],a=d[idx+3];
 if(a<minAlpha)minAlpha=a;
+if(a>maxAlpha)maxAlpha=a;
 const maxRB=Math.max(r,b);
 if(g>36&&(g-maxRB)>18)greenCount++;
 const luma=Math.max(r,g,b);
 if(luma<minLuma)minLuma=luma;
 }
 
+if(maxAlpha<16)return null;
 if(minAlpha<235)return{mode:0,blackFloor:0.02};
 if(greenCount>=4)return{mode:1,blackFloor:0.02};
 const bf=Math.min(0.12,Math.max(0.024,(minLuma/255)+0.014));
@@ -2177,7 +2315,7 @@ return null;
 }
 
 function initWebGL(canvas){
-if(glReady&&gl&&glProgram&&glTexture)return true;
+if(glReady&&gl&&glProgram&&glTexture&&!gl.isContextLost())return true;
 
 try{
 gl=canvas.getContext('webgl',{
@@ -2421,14 +2559,15 @@ masterAlpha*=smoothstepJS(0,fadeOutDur,rem)
 }
 }
 
-if(glReady&&gl){
+if(glReady&&gl&&!gl.isContextLost()){
 try{
-if(needsUpload&&!keyModeRechecked&&activeKeyMode===2&&v.currentTime>=0.25){
+if(needsUpload&&!keyModeRechecked&&(!keyModeConfirmed||activeKeyMode===2)&&v.currentTime>=0.25){
 keyModeRechecked=true;
 const det=detectGiftVideoMode(v);
 if(det){
 activeKeyMode=det.mode;
 activeBlackFloor=det.blackFloor;
+keyModeConfirmed=true;
 gl.uniform1f(uKeyModeLoc,activeKeyMode);
 gl.uniform1f(uBlackFloorLoc,activeBlackFloor);
 }
@@ -2442,13 +2581,10 @@ textureUploadedOnce=true
 }
 if(textureUploadedOnce)gl.drawArrays(gl.TRIANGLES,0,6)
 }catch(e){
-if(e&&e.name==='SecurityError'){
 stopGiftRenderer();
 giftOverlay.classList.add('video-fallback');
 giftOverlay.classList.add('visible');
 return
-}
-console.error('Render error:',e)
 }
 }else if(canvas2D&&needsUpload){
 try{
@@ -2456,6 +2592,11 @@ canvas2D.clearRect(0,0,giftCanvas.width,giftCanvas.height);
 canvas2D.drawImage(v,0,0,giftCanvas.width,giftCanvas.height);
 textureUploadedOnce=true
 }catch(e){}
+}else{
+stopGiftRenderer();
+giftOverlay.classList.add('video-fallback');
+giftOverlay.classList.add('visible');
+return
 }
 
 if(textureUploadedOnce&&!firstFrameShown){
@@ -2468,9 +2609,11 @@ giftOverlay.classList.add('visible')
 renderFrameId=requestAnimationFrame(renderGiftFrame)
 }
 
-function playGiftVideo(src,onFinished){
+function playGiftVideo(src,onFinished,fallbacks=[]){
 const v=giftVideo,c=giftCanvas,ov=giftOverlay,gen=++giftVideoGeneration;
-let finished=false,started=false,safetyTimer=null,loadTimer=null,canplayFallbackTimer=null;
+const fallbackQueue=Array.isArray(fallbacks)?fallbacks.slice():[];
+let resolvedSrc=resolveMediaUrl(src);
+let finished=false,started=false,triedNoCors=false,safetyTimer=null,loadTimer=null,canplayFallbackTimer=null;
 
 stopGiftRenderer();
 setHostVolume();
@@ -2480,6 +2623,7 @@ textureUploadedOnce=false;
 activeKeyMode=2;
 activeBlackFloor=0.04;
 keyModeRechecked=false;
+keyModeConfirmed=false;
 
 function cleanupListeners(){
 v.onended=null;
@@ -2520,7 +2664,7 @@ v.removeAttribute('src');
 v.load()
 }catch(e){}
 
-if(glReady&&gl){
+if(glReady&&gl&&!gl.isContextLost()){
 try{
 gl.clear(gl.COLOR_BUFFER_BIT)
 }catch(e){}
@@ -2537,6 +2681,59 @@ setHostVolume();
 if(typeof onFinished==='function')onFinished()
 
 },280)
+}
+
+function loadSource(nextUrl,forceFallback=false){
+resolvedSrc=resolveMediaUrl(nextUrl);
+started=false;
+triedNoCors=false;
+lastVideoTime=-1;
+firstFrameShown=false;
+textureUploadedOnce=false;
+activeKeyMode=2;
+activeBlackFloor=0.04;
+keyModeRechecked=false;
+keyModeConfirmed=false;
+clearTimeout(loadTimer);
+clearTimeout(canplayFallbackTimer);
+
+if(forceFallback){
+stopGiftRenderer();
+ov.classList.add('video-fallback');
+v.onplaying=()=>{
+if(!finished&&gen===giftVideoGeneration)ov.classList.add('visible')
+};
+v.removeAttribute('crossorigin');
+}else{
+ov.classList.remove('video-fallback');
+if(!glReady){
+ov.classList.add('video-fallback');
+v.onplaying=()=>{
+if(!finished&&gen===giftVideoGeneration)ov.classList.add('visible')
+};
+}else{
+v.onplaying=null;
+}
+if(resolvedSrc.startsWith('http://')||resolvedSrc.startsWith('https://')){
+v.crossOrigin='anonymous'
+}else{
+v.removeAttribute('crossorigin')
+}
+}
+
+loadTimer=setTimeout(()=>{
+if(finished||gen!==giftVideoGeneration)return;
+if(v.readyState<v.HAVE_CURRENT_DATA){
+if(fallbackQueue.length){
+loadSource(fallbackQueue.shift(),false);
+}else{
+finish();
+}
+}
+},GIFT_LOAD_TIMEOUT);
+
+v.src=resolvedSrc;
+v.load()
 }
 
 activeFinishHandler=finish;
@@ -2557,14 +2754,27 @@ v.playsInline=true;
 glReady=initWebGL(c);
 canvas2D=null;
 
-if(!glReady){
+v.onerror=()=>{
+if(finished||gen!==giftVideoGeneration)return;
+if(v.crossOrigin&&!triedNoCors&&(resolvedSrc.startsWith('http://')||resolvedSrc.startsWith('https://'))){
+triedNoCors=true;
+started=false;
+stopGiftRenderer();
 ov.classList.add('video-fallback');
 v.onplaying=()=>{
 if(!finished&&gen===giftVideoGeneration)ov.classList.add('visible')
+};
+v.removeAttribute('crossorigin');
+v.src=resolvedSrc;
+v.load();
+return
 }
+if(fallbackQueue.length){
+loadSource(fallbackQueue.shift(),false);
+return
 }
-
-v.onerror=()=>finish();
+finish()
+};
 v.onended=()=>finish();
 
 async function startPlayback(){
@@ -2575,11 +2785,12 @@ v.oncanplay=null;
 v.onloadeddata=null;
 
 try{
-if(glReady&&gl&&v.readyState>=v.HAVE_CURRENT_DATA){
+if(glReady&&gl&&!gl.isContextLost()&&!ov.classList.contains('video-fallback')&&v.readyState>=v.HAVE_CURRENT_DATA){
 const det=detectGiftVideoMode(v);
 if(det){
 activeKeyMode=det.mode;
 activeBlackFloor=det.blackFloor;
+keyModeConfirmed=true;
 gl.uniform1f(uKeyModeLoc,activeKeyMode);
 gl.uniform1f(uBlackFloorLoc,activeBlackFloor);
 }
@@ -2591,10 +2802,8 @@ lastVideoTime=v.currentTime;
 textureUploadedOnce=true;
 }
 }catch(e){
-if(e&&e.name==='SecurityError'){
 stopGiftRenderer();
 ov.classList.add('video-fallback');
-}
 }
 
 try{
@@ -2603,30 +2812,32 @@ v.muted=false;
 v.volume=1;
 await v.play()
 }catch(pe){
-if(pe&&(pe.name==='NotAllowedError'||pe.name==='NotSupportedError')){
 v.muted=true;
 v.volume=0;
 await v.play()
-}else{
-throw pe
-}
 }
 
 if(finished||gen!==giftVideoGeneration)return;
 
-if(glReady&&gl&&!ov.classList.contains('video-fallback')){
+if(glReady&&gl&&!gl.isContextLost()&&!ov.classList.contains('video-fallback')){
 renderActive=true;
 renderGiftFrame()
 }else{
+ov.classList.add('video-fallback');
 ov.classList.add('visible')
 }
 
+clearTimeout(safetyTimer);
 safetyTimer=setTimeout(()=>{
 if(!finished)finish()
 },(v.duration&&Number.isFinite(v.duration))?(v.duration*1000+5000):120000)
 
 }catch(e){
 console.error('Video playback error:',e);
+if(fallbackQueue.length){
+loadSource(fallbackQueue.shift(),false);
+return
+}
 finish()
 }
 }
@@ -2652,7 +2863,7 @@ c.style.height='100%';
 c.style.objectFit=useCover?'cover':'contain';
 c.style.objectPosition='center bottom';
 
-if(glReady&&gl){
+if(glReady&&gl&&!gl.isContextLost()){
 gl.viewport(0,0,rw,rh);
 gl.useProgram(glProgram);
 gl.uniform1f(uTopFadeLoc,useCover?0.04:0.08);
@@ -2696,18 +2907,7 @@ canplayFallbackTimer=setTimeout(startPlayback,350)
 
 v.oncanplay=()=>startPlayback();
 
-loadTimer=setTimeout(()=>{
-if(!finished&&v.readyState<v.HAVE_CURRENT_DATA)finish()
-},GIFT_LOAD_TIMEOUT);
-
-const resolvedSrc=resolveMediaUrl(src);
-if(resolvedSrc.startsWith('http://')||resolvedSrc.startsWith('https://')){
-v.crossOrigin='anonymous'
-}else{
-v.removeAttribute('crossorigin')
-}
-v.src=resolvedSrc;
-v.load()
+loadSource(resolvedSrc,!glReady);
 }
 
 window.addEventListener('pagehide',()=>{
@@ -2731,6 +2931,13 @@ clearTimeout(g.timer);
 if(g.src&&g.src.startsWith('blob:')){
 try{URL.revokeObjectURL(g.src)}catch(e){}
 }
+if(Array.isArray(g.fallbacks)){
+g.fallbacks.forEach(u=>{
+if(u&&u.startsWith('blob:')){
+try{URL.revokeObjectURL(u)}catch(e){}
+}
+});
+}
 }
 
 giftComboGroups.clear();
@@ -2738,6 +2945,13 @@ giftComboGroups.clear();
 giftVideoQueue.forEach(i=>{
 if(i.isBlob){
 try{URL.revokeObjectURL(i.src)}catch(e){}
+}
+if(Array.isArray(i.fallbacks)){
+i.fallbacks.forEach(u=>{
+if(u&&u.startsWith('blob:')){
+try{URL.revokeObjectURL(u)}catch(e){}
+}
+});
 }
 });
 
