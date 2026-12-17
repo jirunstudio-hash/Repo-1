@@ -32,6 +32,7 @@ button.soft{background:#e2e8f0;color:#0f172a}
 #loginMsg,#msg{font-size:.82rem;color:#b91c1c;margin-top:8px;min-height:16px}
 #msg.ok{color:#047857}
 .member-list{display:flex;flex-direction:column;gap:12px}
+.member-card.is-error{border-color:rgba(239,68,68,.75);background:linear-gradient(180deg,rgba(239,68,68,.09),rgba(255,255,255,.02))}
 .member-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .member-name{font-size:.98rem;font-weight:800;color:#0f172a;word-break:break-word}
@@ -42,6 +43,17 @@ button.soft{background:#e2e8f0;color:#0f172a}
 .pill.off{background:#fee2e2;color:#991b1b}
 .pill.wait{background:#fef3c7;color:#92400e}
 .pill.idle{background:#e2e8f0;color:#475569}
+.live-box{margin:10px 0 12px;padding:10px 11px;border-radius:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.28)}
+.live-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.live-ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#1f2937;border:1.5px solid #10b981;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#6ee7b7}
+.live-meta{min-width:0;flex:1}
+.live-nick{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-user{font-size:12px;color:#6ee7b7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.live-stat{background:rgba(0,0,0,.28);border-radius:8px;padding:6px 4px;text-align:center}
+.live-stat-val{font-size:13px;font-weight:800;color:#fff;line-height:1.2}
+.live-stat-lbl{font-size:10px;color:#9ca3af;margin-top:2px}
+.live-viewer{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);padding:3px 7px;border-radius:999px;flex-shrink:0}
 .ov-box{background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:9px 10px}
 .ov-label{font-size:.7rem;font-weight:700;color:#475569;margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
 .ov-link{display:block;font-size:.76rem;color:#2563eb;word-break:break-all;text-decoration:underline}
@@ -155,24 +167,110 @@ function showPanel(){
   startLiveMonitor();
 }
 
-async function fetchRoomHealth(roomId,el){
+function fmtNum(v){
+  if(v===null||v===undefined||v==='')return '-';
+  const n=Number(v);
+  if(!Number.isFinite(n))return '-';
+  if(n>=1000000)return (n/1000000).toFixed(1).replace(/\.0$/,'')+'jt';
+  if(n>=1000)return (n/1000).toFixed(1).replace(/\.0$/,'')+'rb';
+  return n.toLocaleString('id-ID');
+}
+
+function renderLiveProfile(box,connected,username,profile){
+  if(!box)return;
+  if(!connected){
+    box.classList.add('hidden');
+    return;
+  }
+  const pf=profile&&typeof profile==='object'?profile:{};
+  const uid=pf.uniqueId||username||'-';
+  const nick=pf.nickname||uid;
+  const ava=pf.avatar||'';
+  box.innerHTML='';
+
+  const head=document.createElement('div');
+  head.className='live-head';
+  if(ava){
+    const img=document.createElement('img');
+    img.className='live-ava';
+    img.src=ava;
+    img.alt=nick;
+    img.referrerPolicy='no-referrer';
+    img.onerror=()=>{
+      const fb=document.createElement('div');
+      fb.className='live-ava';
+      fb.textContent=String(nick||'?').slice(0,1).toUpperCase();
+      img.replaceWith(fb);
+    };
+    head.append(img);
+  }else{
+    const fb=document.createElement('div');
+    fb.className='live-ava';
+    fb.textContent=String(nick||'?').slice(0,1).toUpperCase();
+    head.append(fb);
+  }
+
+  const meta=document.createElement('div');
+  meta.className='live-meta';
+  const nk=document.createElement('div');
+  nk.className='live-nick';
+  nk.textContent=nick;
+  const us=document.createElement('div');
+  us.className='live-user';
+  us.textContent='@'+String(uid).replace(/^@/,'');
+  meta.append(nk,us);
+  head.append(meta);
+
+  if(pf.viewerCount!==null&&pf.viewerCount!==undefined){
+    const vw=document.createElement('div');
+    vw.className='live-viewer';
+    vw.textContent=fmtNum(pf.viewerCount)+' nonton';
+    head.append(vw);
+  }
+
+  const stats=document.createElement('div');
+  stats.className='live-stats';
+  [['Pengikut',pf.followers],['Mengikuti',pf.following],['Likes',pf.likes]].forEach(([lbl,val])=>{
+    const s=document.createElement('div');
+    s.className='live-stat';
+    const sv=document.createElement('div');
+    sv.className='live-stat-val';
+    sv.textContent=fmtNum(val);
+    const sl=document.createElement('div');
+    sl.className='live-stat-lbl';
+    sl.textContent=lbl;
+    s.append(sv,sl);
+    stats.append(s);
+  });
+
+  box.append(head,stats);
+  box.classList.remove('hidden');
+}
+
+async function fetchRoomHealth(roomId,el,profileBox){
   try{
     const r=await fetch(`${BACKEND_URL}/health?room=${encodeURIComponent(roomId)}`,{cache:'no-store'});
     if(!r.ok)throw Error();
     const d=await r.json();
+    const pb=profileBox||el.closest('.member-card')?.querySelector('[data-room-profile]');
     if(d.connected){
       el.className='pill on';
       el.textContent='LIVE: @'+(d.username||'-');
+      renderLiveProfile(pb,true,d.username,d.profile);
     }else if(d.connecting){
       el.className='pill wait';
       el.textContent='Menghubungkan…';
+      renderLiveProfile(pb,false);
     }else{
       el.className='pill idle';
       el.textContent='Offline';
+      renderLiveProfile(pb,false);
     }
   }catch(e){
     el.className='pill idle';
     el.textContent='Tidak terpantau';
+    const pb=profileBox||el.closest('.member-card')?.querySelector('[data-room-profile]');
+    renderLiveProfile(pb,false);
   }
 }
 
@@ -195,7 +293,7 @@ async function load(){
     const autoOn=m.autoJoinEnabled!==false;
     const manualOn=m.manualJoinEnabled!==false;
     const card=document.createElement('div');
-    card.className='member-card';
+    card.className='member-card'+((!autoOn||!manualOn)?' is-error':'');
 
     const top=document.createElement('div');
     top.className='member-top';
@@ -212,15 +310,19 @@ async function load(){
     const pills=document.createElement('div');
     pills.className='pills';
     const stPill=document.createElement('span');
-    stPill.className='pill '+(m.active?'on':'off');
-    stPill.textContent=m.active?'Aktif':'Nonaktif';
+    const isErr=!m.active||!autoOn||!manualOn;
+    stPill.className='pill '+(isErr?'off':'on');
+    stPill.textContent=!m.active?'Nonaktif':(isErr?'ERROR':'Normal');
     const monPill=document.createElement('span');
     monPill.className='pill idle';
     monPill.dataset.roomHealth=m.roomId||'';
     monPill.textContent='Cek…';
     pills.append(stPill,monPill);
     top.append(info,pills);
-    if(m.roomId)fetchRoomHealth(m.roomId,monPill);
+    const liveBox=document.createElement('div');
+    liveBox.className='live-box hidden';
+    liveBox.dataset.roomProfile=m.roomId||'';
+    if(m.roomId)fetchRoomHealth(m.roomId,monPill,liveBox);
 
     const ovBox=document.createElement('div');
     ovBox.className='ov-box';
@@ -255,20 +357,28 @@ async function load(){
     const autoBtn=document.createElement('button');
     autoBtn.type='button';
     autoBtn.className=(autoOn?'green':'danger')+' btn-sm';
-    autoBtn.textContent='Otomatis: '+(autoOn?'ON':'OFF');
+    autoBtn.textContent='Otomatis: '+(autoOn?'ON (Normal)':'OFF (ERROR)');
     autoBtn.onclick=async()=>{
       autoBtn.disabled=true;
-      try{await api('/api/admin',{action:'toggle_auto',id:m.id});await load();}
-      catch(e){showMsg(e.message);autoBtn.disabled=false;}
+      try{
+        const res=await api('/api/admin',{action:'toggle_auto',id:m.id});
+        const nowOn=res.member?.autoJoinEnabled!==false;
+        await load();
+        showMsg(nowOn?'Otomatis: ON — Website & overlay member kembali normal.':'Otomatis: OFF — Website & overlay member sekarang ERROR.',nowOn);
+      }catch(e){showMsg(e.message);autoBtn.disabled=false;}
     };
     const manualBtn=document.createElement('button');
     manualBtn.type='button';
     manualBtn.className=(manualOn?'green':'danger')+' btn-sm';
-    manualBtn.textContent='Manual: '+(manualOn?'ON':'OFF');
+    manualBtn.textContent='Manual: '+(manualOn?'ON (Normal)':'OFF (ERROR)');
     manualBtn.onclick=async()=>{
       manualBtn.disabled=true;
-      try{await api('/api/admin',{action:'toggle_manual',id:m.id});await load();}
-      catch(e){showMsg(e.message);manualBtn.disabled=false;}
+      try{
+        const res=await api('/api/admin',{action:'toggle_manual',id:m.id});
+        const nowOn=res.member?.manualJoinEnabled!==false;
+        await load();
+        showMsg(nowOn?'Manual: ON — Website & overlay member kembali normal.':'Manual: OFF — Website & overlay member sekarang ERROR.',nowOn);
+      }catch(e){showMsg(e.message);manualBtn.disabled=false;}
     };
     permRow.append(autoBtn,manualBtn);
 
@@ -296,7 +406,7 @@ async function load(){
     };
     actRow.append(toggle,del);
 
-    card.append(top,ovBox,linkRow,permRow,actRow);
+    card.append(top,liveBox,ovBox,linkRow,permRow,actRow);
     list.append(card);
   });
 }
@@ -308,7 +418,7 @@ function startLiveMonitor(){
       const r=el.dataset.roomHealth;
       if(r)fetchRoomHealth(r,el);
     });
-  },10000);
+  },5000);
 }
 
 $('openAdminAuction').onclick=()=>{window.open('/auction.html?room=admin_studio','_blank','noopener');};
