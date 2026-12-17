@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
 <title>Display Studio - TikTok Live</title>
 
 <style>
@@ -135,9 +136,9 @@ body{display:flex;justify-content:center;align-items:center}
 .gift-overlay.visible{opacity:1}
 .gift-overlay.fading-out{opacity:0;transition:opacity .28s ease-out}
 .gift-bottom-backdrop{display:none!important}
-#giftVideo{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;z-index:-1}
+#giftVideo{display:none}
 #giftCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center bottom;pointer-events:none;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;z-index:2}
-.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;opacity:1;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%)}
+.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%)}
 .gift-overlay.video-fallback #giftCanvas{display:none}
 
 /* ==========================================
@@ -480,7 +481,7 @@ body{display:flex;justify-content:center;align-items:center}
 
 <div class="gift-overlay" id="giftOverlayContainer">
 <div class="gift-bottom-backdrop"></div>
-<video id="giftVideo" playsinline webkit-playsinline preload="auto"></video>
+<video id="giftVideo" playsinline webkit-playsinline preload="auto" referrerpolicy="no-referrer"></video>
 <canvas id="giftCanvas"></canvas>
 </div>
 
@@ -542,7 +543,19 @@ const slotPoints={},slotUsernames={},badgeTimers={},slotMuteStates={},slotOwnerG
 const profileColorCache=new Map();
 let slotJoinOrder=[],hostMediaObjectURL=null,currentHostVideoSrc='',hostLoopActive=false,hostGuardTimer=null,serverMediaMap={};
 let hostImageObjectURL=null,currentHostImageSrc='',hostImageFromServer=false;
-let currentKomalMode='mode1',urlModeExplicit='';
+let currentKomalMode='mode1',urlModeExplicit='',giftErrorToastTimer=null;
+
+function showGiftDiagnostic(msg){
+const hint=$('unmuteHint');
+if(!hint)return;
+clearTimeout(giftErrorToastTimer);
+hint.textContent=msg;
+hint.style.display='block';
+giftErrorToastTimer=setTimeout(()=>{
+hint.style.display='none';
+hint.textContent='';
+},4500);
+}
 
 /* ==========================================
    ICON BINTANG FULL PUTIH DI LINGKARAN BIRU (HD 256px)
@@ -1665,9 +1678,11 @@ clearTimeout(grp.timer);
 
 grp.videoPromise=grp.videoPromise.then(async()=>{
 const list=await resolveGiftCandidates(data);
-if(!list.length)return;
+if(!list.length){
+showGiftDiagnostic('⚠️ Link video gift kosong');
+return;
+}
 
-// Jangan timpa blob lokal yang sudah valid dengan URL non-blob dari echo WebSocket
 if(grp.src&&grp.src.startsWith('blob:')&&!list[0].startsWith('blob:')){
 const merged=[...grp.fallbacks];
 list.forEach(u=>{if(u&&u!==grp.src&&!merged.includes(u))merged.push(u);});
@@ -2721,16 +2736,18 @@ v.removeAttribute('crossorigin')
 }
 }
 
+const waitMs=fallbackQueue.length?6000:GIFT_LOAD_TIMEOUT;
 loadTimer=setTimeout(()=>{
 if(finished||gen!==giftVideoGeneration)return;
 if(v.readyState<v.HAVE_CURRENT_DATA){
 if(fallbackQueue.length){
 loadSource(fallbackQueue.shift(),false);
 }else{
+showGiftDiagnostic('⚠️ Timeout video gift: '+resolvedSrc.slice(0,45));
 finish();
 }
 }
-},GIFT_LOAD_TIMEOUT);
+},waitMs);
 
 v.src=resolvedSrc;
 v.load()
@@ -2773,6 +2790,7 @@ if(fallbackQueue.length){
 loadSource(fallbackQueue.shift(),false);
 return
 }
+showGiftDiagnostic('⚠️ Video gift gagal ('+(v.error?v.error.code:'load')+')');
 finish()
 };
 v.onended=()=>finish();
@@ -2838,6 +2856,7 @@ if(fallbackQueue.length){
 loadSource(fallbackQueue.shift(),false);
 return
 }
+showGiftDiagnostic('⚠️ Video gagal diputar: '+(e?.message||'error'));
 finish()
 }
 }
@@ -2915,6 +2934,7 @@ giftVideoGeneration++;
 clearTimeout(giftQueueTimer);
 clearTimeout(reconnectTimer);
 clearTimeout(slotSaveTimer);
+clearTimeout(giftErrorToastTimer);
 stopGiftRenderer();
 stopHostSeamlessLoop();
 manuallyClosed=true;
