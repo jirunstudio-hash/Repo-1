@@ -1,8 +1,0 @@
-{
-  "functions": {
-    "api/auction.js": { "includeFiles": "private/auction.html" }
-  },
-  "rewrites": [
-    { "source": "/auction.html", "destination": "/api/auction" }
-  ]
-}
