@@ -285,6 +285,74 @@ const HOST_BOTTOM_NAME_KEY='display_host_bottom_name';
 let liveSocket=null,liveSocketRetry=null,liveManuallyDisconnected=false,liveDesiredUsername='';
 let serverMediaMap={},studioBridgeSupported=false,lastMediaUploadError='';
 let activeKomalMode='mode1',userTouchedKomalMode=false;
+let MEMBER_PERMISSIONS={autoJoinEnabled:true,manualJoinEnabled:true};
+let permissionPollTimer=null;
+
+function ensureAdminErrorOverlay(){
+let el=document.getElementById('adminErrorOverlay');
+if(el)return el;
+el=document.createElement('div');
+el.id='adminErrorOverlay';
+el.setAttribute('role','alert');
+el.style.cssText='display:none;position:fixed;inset:0;z-index:999999;background:rgba(10,10,15,0.96);backdrop-filter:blur(8px);padding:20px;box-sizing:border-box;align-items:center;justify-content:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;';
+el.innerHTML=`<div style="width:100%;max-width:420px;background:#1b1114;border:1.5px solid #ef4444;border-radius:18px;padding:24px 20px;text-align:center;box-shadow:0 20px 60px rgba(239,68,68,0.28);color:#fff;">
+<div style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(239,68,68,0.18);border:1px solid #ef4444;color:#fca5a5;font-size:12px;font-weight:800;letter-spacing:0.6px;margin-bottom:14px;">ERROR 403 • AKSES DIHENTIKAN</div>
+<div style="font-size:22px;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.25;">Website Member Error</div>
+<div id="adminErrorReason" style="font-size:14px;color:#fecaca;line-height:1.55;margin-bottom:16px;"></div>
+<div style="font-size:12px;color:#9ca3af;margin-bottom:18px;">Halaman akan normal kembali otomatis saat Admin mengubah status menjadi <b>ON</b>.</div>
+<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+<button type="button" onclick="refreshMemberPermissions(false)" style="padding:11px 16px;border:none;border-radius:10px;background:#ef4444;color:#fff;font-size:13px;font-weight:700;cursor:pointer;">Cek Status Ulang</button>
+<button type="button" onclick="location.href='/login.html'" style="padding:11px 16px;border:1px solid rgba(255,255,255,0.22);border-radius:10px;background:transparent;color:#e5e7eb;font-size:13px;font-weight:600;cursor:pointer;">Ke Login</button>
+</div>
+</div>`;
+if(document.body)document.body.appendChild(el);
+return el;
+}
+
+function applyMemberPermissionsUI(){
+const autoOk=MEMBER_PERMISSIONS.autoJoinEnabled!==false;
+const manualOk=MEMBER_PERMISSIONS.manualJoinEnabled!==false;
+
+const liveIn=document.getElementById('liveConnectUsername');
+const liveBtn=document.getElementById('liveConnectButton');
+const liveDiscBtn=document.getElementById('liveDisconnectButton');
+if(liveIn)liveIn.disabled=!autoOk;
+if(liveBtn)liveBtn.disabled=!autoOk;
+if(liveDiscBtn)liveDiscBtn.disabled=!autoOk;
+if(!autoOk){
+setLiveConnectionStatus('ERROR: Fitur penonton naik otomatis dinonaktifkan (OFF) oleh Admin.','#f87171');
+if(liveSocket&&liveSocket.readyState===WebSocket.OPEN&&(liveDesiredUsername||!liveManuallyDisconnected)){
+try{liveSocket.send(JSON.stringify({type:'disconnectTikTok',room:ACTIVE_ROOM_ID}));}catch(e){}
+}
+}
+
+const manIn=document.getElementById('tiktokUsernameInput');
+const manBtn=document.getElementById('btnDetectTikTok');
+if(manIn)manIn.disabled=!manualOk;
+if(manBtn)manBtn.disabled=!manualOk;
+if(!manualOk){
+hideTikTokPreview();
+setTikTokSearchStatus('ERROR: Fitur naikkan penonton manual dinonaktifkan (OFF) oleh Admin.','#f87171');
+}
+
+const overlay=ensureAdminErrorOverlay();
+const reasonEl=document.getElementById('adminErrorReason');
+if(!autoOk||!manualOk){
+const lines=[];
+if(!autoOk)lines.push('• <b>Otomatis: OFF</b> — Penonton naik otomatis dihentikan oleh Admin.');
+if(!manualOk)lines.push('• <b>Manual: OFF</b> — Naikkan penonton manual dihentikan oleh Admin.');
+if(reasonEl)reasonEl.innerHTML=lines.join('<br>');
+overlay.style.display='flex';
+if(document.body)document.body.style.overflow='hidden';
+}else{
+overlay.style.display='none';
+if(document.body)document.body.style.overflow='';
+}
+}
+
+function syncPermissionsToServer(){
+sendStudioAction({action:'SYNC_PERMISSIONS',permissions:MEMBER_PERMISSIONS});
+}
 
 function normalizeKomalMode(mode){
 const s=String(mode||'').toLowerCase().trim();
@@ -430,6 +498,23 @@ applyServerStudioState(data.state);
 if(data.media)serverMediaMap[data.key]=data.media;
 else delete serverMediaMap[data.key];
 refreshMediaStatusUI();
+}else if(data.type==='STUDIO_CONFIG_UPDATED'){
+if(data.permissions&&typeof data.permissions==='object'){
+if(data.permissions.active===false){
+alert('Akses akun Anda telah dinonaktifkan oleh Admin.');
+location.href='/login.html';
+return;
+}
+MEMBER_PERMISSIONS={
+autoJoinEnabled:data.permissions.autoJoinEnabled!==false,
+manualJoinEnabled:data.permissions.manualJoinEnabled!==false
+};
+applyMemberPermissionsUI();
+}
+}else if(data.type==='FORCE_LOGOUT'){
+alert(data.reason||'Akses akun Anda dihentikan oleh Admin.');
+location.href='/login.html';
+return;
 }else if(data.type==='STUDIO_EVENT'&&data.event){
 handleServerStudioEvent(data.event);
 }
@@ -449,6 +534,10 @@ setLiveConnectionStatus('🔴 '+error.message,'#f87171');
 }
 
 function connectTikTokLiveUI(){
+if(MEMBER_PERMISSIONS.autoJoinEnabled===false){
+setLiveConnectionStatus('🔒 Fitur penonton naik otomatis dinonaktifkan oleh Admin.','#f87171');
+return;
+}
 if(!HAS_BACKEND_URL){
 setLiveConnectionStatus('⚠️ URL backend Node.js belum diatur.','#fbbf24');
 return;
@@ -520,6 +609,11 @@ refreshMediaStatusUI();
 
 function handleServerStudioEvent(ev){
 if(!ev)return;
+if(ev.type==='FORCE_LOGOUT'){
+alert(ev.reason||'Akses akun Anda dihentikan oleh Admin.');
+location.href='/login.html';
+return;
+}
 if(ev.type==='SET_KOMAL_MODE'||ev.type==='UPDATE_KOMAL_MODE'){
 const m=normalizeKomalMode(ev.mode||ev.komalMode);
 activeKomalMode=m;
@@ -867,7 +961,7 @@ function syncConfigToServer(){
 const m=getKomalMode();
 const rule=readAutoGiftRule();
 rule.komalMode=m;
-sendStudioAction({action:'SYNC_CONFIG',customGifts:getAllGifts(),giftNames:{__komalMode:m},autoGiftRule:rule,komalMode:m});
+sendStudioAction({action:'SYNC_CONFIG',customGifts:getAllGifts(),giftNames:{__komalMode:m},autoGiftRule:rule,komalMode:m,permissions:MEMBER_PERMISSIONS});
 }
 
 function toggleManualGiftPanel(){
@@ -1389,6 +1483,11 @@ return true;
 
 async function detectTikTokUser(){
 clearTimeout(tiktokSearchTimer);
+if(MEMBER_PERMISSIONS.manualJoinEnabled===false){
+hideTikTokPreview();
+setTikTokSearchStatus('🔒 Fitur naikkan penonton manual dinonaktifkan oleh Admin.','#f87171');
+return;
+}
 const input=document.getElementById('tiktokUsernameInput');
 const button=document.getElementById('btnDetectTikTok');
 const username=cleanTikTokUsername(input.value);
@@ -1428,6 +1527,7 @@ button.innerHTML='🔍';
 
 document.getElementById('tiktokUsernameInput').addEventListener('input',function(){
 clearTimeout(tiktokSearchTimer);
+if(MEMBER_PERMISSIONS.manualJoinEnabled===false)return;
 tiktokSearchRequest++;
 currentDetectedProfile=null;
 hideTikTokPreview();
@@ -1492,18 +1592,32 @@ renderSlotList();
 setTikTokSearchStatus('Semua kotak berhasil dikosongkan.','#10b981');
 }
 
-async function resolveActiveMemberRoom(){
+async function refreshMemberPermissions(syncServer=true){
 let meUser='',meRole='';
 try{
-const r=await fetch('/api/me');
+const r=await fetch('/api/me',{cache:'no-store'});
+if(r.status===401){
+location.href='/login.html';
+return false;
+}
 if(r.ok){
 const d=await r.json();
 meUser=d.username||'';
 meRole=d.role||'';
 if(d.role==='member'&&d.roomId){
-ACTIVE_ROOM_ID=sanitizeRoomId(d.roomId);
+const nextRoom=sanitizeRoomId(d.roomId);
+if(nextRoom&&nextRoom!==ACTIVE_ROOM_ID){
+ACTIVE_ROOM_ID=nextRoom;
+setupBroadcastChannel();
+}
 }else if(d.role==='admin'){
 ACTIVE_ROOM_ID=sanitizeRoomId(URL_ROOM_PARAM||d.roomId||'admin_studio');
+}
+if(d.permissions&&typeof d.permissions==='object'){
+MEMBER_PERMISSIONS={
+autoJoinEnabled:d.permissions.autoJoinEnabled!==false,
+manualJoinEnabled:d.permissions.manualJoinEnabled!==false
+};
 }
 }
 }catch(e){}
@@ -1515,6 +1629,13 @@ history.replaceState(null,'',u.pathname+u.search);
 }
 }catch(e){}
 renderRoomBanner(meUser,meRole);
+applyMemberPermissionsUI();
+if(syncServer)syncPermissionsToServer();
+return true;
+}
+
+async function resolveActiveMemberRoom(){
+return await refreshMemberPermissions(false);
 }
 
 window.onload=async()=>{
@@ -1535,6 +1656,9 @@ liveManuallyDisconnected=false;
 }
 }catch(e){}
 ensureLiveSocket();
+syncPermissionsToServer();
+clearInterval(permissionPollTimer);
+permissionPollTimer=setInterval(()=>refreshMemberPermissions(true),15000);
 await renderGiftsUI();
 renderAutoGiftRule();
 syncConfigToServer();
