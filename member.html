@@ -15,7 +15,9 @@ a.btn{display:block;padding:18px;border-radius:12px;background:#315efb;color:whi
 .link-text-box{margin-top:14px;padding:12px 14px;border-radius:10px;background:#f4f6fb;border:1px solid #e4e8f0;word-break:break-all;font-size:13px}
 .link-text-box a{color:#315efb;font-weight:600;text-decoration:underline}
 .muted{color:#667085}
-button{padding:10px 15px;border:0;border-radius:9px;background:#667085;color:white;cursor:pointer;margin-top:10px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{padding:10px 15px;border:0;border-radius:9px;background:#667085;color:white;cursor:pointer;font-weight:600}
+button.primary{background:#059669}
 </style>
 </head>
 <body>
@@ -24,26 +26,47 @@ button{padding:10px 15px;border:0;border-radius:9px;background:#667085;color:whi
     <h1>JIRUN KOMAL</h1>
     <p class="muted" id="who">Memeriksa sesi member…</p>
     <div class="links">
-      <a class="btn" href="/auction.html">Buka Auction Member</a>
+      <a class="btn" id="btnAuction" href="/auction.html">Buka Auction Member</a>
     </div>
     <div class="link-text-box">
-      Link Overlay: <a href="https://jirunstudio-hash.github.io/overlay/overlay.html" target="_blank" rel="noopener">https://jirunstudio-hash.github.io/overlay/overlay.html</a>
+      Link Overlay Khusus Anda: <a id="overlayLink" href="https://jirunstudio-hash.github.io/overlay/overlay.html" target="_blank" rel="noopener">Memuat link overlay…</a>
     </div>
-    <p class="muted">Link Overlay memakai alamat GitHub Pages yang sudah kamu tentukan.</p>
-    <button id="out">Keluar</button>
+    <p class="muted" id="roomHint">Link overlay ini khusus untuk akun Anda agar tidak bertabrakan dengan member lain.</p>
+    <div class="btn-row">
+      <button type="button" class="primary" id="copyOverlayBtn">Salin Link Overlay</button>
+      <button id="out">Keluar</button>
+    </div>
   </section>
 </main>
 <script>
+const OVERLAY_BASE='https://jirunstudio-hash.github.io/overlay/overlay.html';
+let currentOverlayUrl=OVERLAY_BASE;
 (async()=>{
   try{
     const r=await fetch('/api/me');
     if(!r.ok)throw Error();
     const d=await r.json();
-    document.getElementById('who').textContent='Login sebagai: '+d.username+' — Member aktif.';
+    const roomId=String(d.roomId||d.username||'default').trim();
+    currentOverlayUrl=`${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
+    document.getElementById('who').textContent=`Login sebagai: ${d.username} — Room aktif: ${roomId}`;
+    document.getElementById('btnAuction').href=`/auction.html?room=${encodeURIComponent(roomId)}`;
+    const linkEl=document.getElementById('overlayLink');
+    linkEl.href=currentOverlayUrl;
+    linkEl.textContent=currentOverlayUrl;
   }catch(e){
     location.href='/login.html';
   }
 })();
+document.getElementById('copyOverlayBtn').onclick=async()=>{
+  const btn=document.getElementById('copyOverlayBtn');
+  try{
+    await navigator.clipboard.writeText(currentOverlayUrl);
+    btn.textContent='Tersalin!';
+    setTimeout(()=>btn.textContent='Salin Link Overlay',1500);
+  }catch(e){
+    prompt('Salin link overlay Anda:',currentOverlayUrl);
+  }
+};
 document.getElementById('out').onclick=async()=>{
   await fetch('/api/logout',{method:'POST'});
   location.href='/login.html';
