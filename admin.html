@@ -1,241 +1,565 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin - JIRUN KOMAL</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10172a">
+<title>JIRUN KOMAL — Admin Dashboard</title>
 
 <style>
 * {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-html {
-  min-height: 100%;
-  background: #f4f6fb;
+:root {
+  --bg: #f2f5fb;
+  --white: #ffffff;
+  --dark: #10172a;
+  --blue: #4169ff;
+  --blue-light: #edf1ff;
+  --green: #079669;
+  --red: #dc3545;
+  --muted: #8791a5;
+  --border: #e9edf5;
 }
 
 body {
-  margin: 0;
   min-height: 100vh;
-  background: #f4f6fb;
+  background: var(--bg);
   color: #172033;
-  font: 14px system-ui, sans-serif;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  font-size: 14px;
 }
 
-.wrap {
-  width: min(100%, 1100px);
-  min-height: 100vh;
-  margin: 0 auto;
-  padding: 24px 16px;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #e4e8f0;
-  border-radius: 16px;
-  padding: 20px;
-  margin: 14px 0;
-  box-shadow: 0 8px 28px #17203308;
-}
-
-h1 {
-  margin: 0;
-  font-size: clamp(20px, 4vw, 28px);
-}
-
-h3 {
-  margin-top: 0;
-}
-
-input, button {
+button, input {
   font: inherit;
-  padding: 11px;
-  border: 1px solid #d7dce5;
-  border-radius: 9px;
-}
-
-input {
-  max-width: 100%;
-  min-width: 0;
 }
 
 button {
-  background: #315efb;
-  color: #fff;
-  border: 0;
   cursor: pointer;
-  font-weight: 650;
-}
-
-button.danger {
-  background: #d92d20;
-}
-
-button.gray {
-  background: #667085;
-}
-
-button.green {
-  background: #059669;
-}
-
-.row {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.row input {
-  flex: 1;
-  min-width: 150px;
-}
-
-.muted {
-  color: #667085;
+  border: 0;
 }
 
 .hidden {
-  display: none;
+  display: none !important;
+}
+
+/* LOGIN */
+
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  background:
+    radial-gradient(circle at 20% 20%, #4169ff35, transparent 35%),
+    linear-gradient(145deg, #10172a, #192747);
+}
+
+.login-box {
+  width: 100%;
+  max-width: 390px;
+  padding: 32px 26px;
+  border-radius: 24px;
+  background: white;
+  box-shadow: 0 25px 80px #0004;
+}
+
+.logo {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #4169ff, #7a8fff);
+  border-radius: 18px;
+  color: white;
+  font-size: 25px;
+  font-weight: 900;
+  margin-bottom: 22px;
+}
+
+.login-box h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.login-box p {
+  color: var(--muted);
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.input-label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.login-input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+  margin-bottom: 15px;
+  background: #f9faff;
+}
+
+.login-input:focus {
+  border-color: var(--blue);
+}
+
+.login-button {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--blue);
+  color: white;
+  font-weight: 800;
+}
+
+.login-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+/* MAIN DASHBOARD */
+
+.app {
+  min-height: 100vh;
+}
+
+.topbar {
+  background: var(--dark);
+  color: white;
+  padding: 22px 24px;
+}
+
+.topbar-inner {
+  max-width: 1150px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #4169ff, #8298ff);
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.brand h2 {
+  font-size: 17px;
+  letter-spacing: .5px;
+}
+
+.brand small {
+  display: block;
+  color: #aeb9d2;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.admin-badge {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #ffffff12;
+  border: 1px solid #ffffff20;
+  border-radius: 30px;
+  padding: 9px 13px;
+  font-size: 11px;
+  color: #dce5ff;
+}
+
+.online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #24d69b;
+  box-shadow: 0 0 10px #24d69b;
+}
+
+/* CONTENT */
+
+.container {
+  width: 100%;
+  max-width: 1150px;
+  margin: auto;
+  padding: 27px 22px 50px;
+}
+
+.welcome {
+  margin-bottom: 23px;
+}
+
+.welcome h1 {
+  font-size: clamp(23px, 4vw, 30px);
+  font-weight: 850;
+  letter-spacing: -.8px;
+}
+
+.welcome p {
+  color: var(--muted);
+  margin-top: 7px;
+  line-height: 1.5;
+}
+
+/* STAT CARD */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 19px;
+  box-shadow: 0 5px 20px #17203306;
+}
+
+.stat-icon {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--blue-light);
+  font-size: 18px;
+  margin-bottom: 13px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 26px;
+  font-weight: 850;
+}
+
+.stat-card small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* CARDS */
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 22px #17203306;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 19px;
+}
+
+.card-header h3 {
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.card-header p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* BUTTONS */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 15px;
+  border-radius: 10px;
+  color: white;
+  background: var(--blue);
+  font-weight: 750;
+  font-size: 12px;
+  transition: .2s;
+}
+
+.btn:hover {
+  filter: brightness(.95);
+}
+
+.btn-green {
+  background: var(--green);
+}
+
+.btn-gray {
+  background: #64748b;
+}
+
+.btn-red {
+  background: var(--red);
+}
+
+.btn-small {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  margin: 2px;
+}
+
+/* ADD MEMBER */
+
+.add-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 10px;
+}
+
+.form-input {
+  width: 100%;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #e2e7f0;
+  background: #f9faff;
+  border-radius: 11px;
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--blue);
+  background: white;
+}
+
+/* MEMBER TABLE */
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
 }
 
 table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
-  margin-top: 14px;
+}
+
+th {
+  background: #f7f8fc;
+  color: #69758b;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .5px;
 }
 
 td, th {
+  padding: 15px 12px;
   text-align: left;
-  padding: 11px;
-  border-bottom: 1px solid #edf0f5;
+  border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
 
-small {
-  color: #667085;
+tbody tr:last-child td {
+  border-bottom: 0;
 }
 
-#msg {
-  margin: 12px 0;
-  color: #b42318;
+tbody tr:hover {
+  background: #fafbff;
 }
 
-.pill {
-  padding: 4px 8px;
-  border-radius: 99px;
-  background: #ecfdf3;
-  color: #027a48;
+.member-name {
+  font-weight: 800;
+  color: #172033;
 }
 
-.off {
-  background: #fef3f2;
-  color: #b42318;
+.room-name {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 30px;
+  background: #e8faf2;
+  color: #07845c;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.status.off {
+  background: #fff0f0;
+  color: #d92d40;
 }
 
 .ov-link {
   display: block;
-  max-width: 340px;
-  font-size: 12px;
-  color: #315efb;
+  max-width: 250px;
   word-break: break-all;
-  margin-bottom: 6px;
-  text-decoration: underline;
+  color: var(--blue);
+  font-size: 11px;
+  margin-bottom: 8px;
 }
 
-.btn-sm {
-  padding: 6px 10px;
+/* FOOTER */
+
+.footer {
+  text-align: center;
+  color: #9ba4b5;
+  font-size: 11px;
+  padding: 15px;
+}
+
+#msg {
+  color: #d92d40;
+  margin-top: 13px;
   font-size: 12px;
-  border-radius: 7px;
+  font-weight: 650;
 }
 
-/* MODE POTRET 9:16 */
+#msg.success {
+  color: var(--green);
+}
+
+/* POTRET */
+
 @media (orientation: portrait) {
-  .wrap {
-    width: 100%;
-    max-width: 700px;
-    min-height: 100dvh;
-    padding: 16px 12px;
+  .container {
+    max-width: 720px;
+  }
+}
+
+/* HP */
+
+@media (max-width: 600px) {
+  .topbar {
+    padding: 17px 14px;
+  }
+
+  .brand h2 {
+    font-size: 14px;
+  }
+
+  .brand-icon {
+    width: 39px;
+    height: 39px;
+  }
+
+  .admin-badge {
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .container {
+    padding: 22px 12px 35px;
+  }
+
+  .welcome {
+    margin-bottom: 19px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 14px;
+    border-radius: 14px;
+  }
+
+  .stat-card strong {
+    font-size: 23px;
+  }
+
+  .stat-card:last-child {
+    grid-column: span 2;
   }
 
   .card {
     padding: 15px;
-    border-radius: 13px;
-  }
-}
-
-/* MODE HP */
-@media (max-width: 600px) {
-  .wrap {
-    padding: 12px 9px;
+    border-radius: 15px;
   }
 
-  .card {
+  .card-header {
+    align-items: flex-start;
+  }
+
+  .add-form {
+    grid-template-columns: 1fr;
+  }
+
+  .add-form .btn {
+    width: 100%;
     padding: 13px;
-    margin: 10px 0;
   }
 
-  h1 {
-    font-size: 21px;
-  }
-
-  .row {
-    gap: 8px;
-  }
-
-  .row input {
-    flex: 1 1 100%;
+  .toolbar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     width: 100%;
   }
 
-  .row button {
-    flex: 1 1 auto;
+  .toolbar .btn {
+    width: 100%;
   }
 
-  #panel .card:first-child .row > div {
-    flex: 1 1 100% !important;
+  .toolbar .btn:first-child {
+    grid-column: span 2;
   }
 
-  table {
-    min-width: 680px;
+  .card-header h3 {
+    font-size: 15px;
   }
 
   td, th {
-    padding: 9px;
+    padding: 12px 9px;
+  }
+}
+
+@media (max-width: 360px) {
+  .container {
+    padding-left: 9px;
+    padding-right: 9px;
+  }
+
+  .brand h2 {
     font-size: 12px;
   }
 
-  .btn-sm {
-    padding: 8px;
+  .admin-badge {
+    font-size: 9px;
   }
 
-  .ov-link {
-    max-width: 220px;
-  }
-}
-
-/* HP KECIL */
-@media (max-width: 360px) {
-  h1 {
-    font-size: 19px;
-  }
-
-  .card {
-    padding: 10px;
-  }
-
-  button, input {
-    font-size: 13px;
-  }
-}
-
-/* LAPTOP / LANDSCAPE */
-@media (orientation: landscape) and (min-width: 700px) {
-  .wrap {
-    max-width: 1100px;
-    padding: 28px 20px;
+  .stat-card strong {
+    font-size: 20px;
   }
 }
 </style>
@@ -243,103 +567,206 @@ small {
 
 <body>
 
-<main class="wrap">
+<!-- LOGIN -->
 
-<h1>JIRUN KOMAL — Dashboard Admin</h1>
+<section class="login-screen" id="login">
 
-<p class="muted">
-Kelola akun member, pembagian link Overlay unik per member, dan akses Auction.
-</p>
+  <div class="login-box">
 
-<section class="card" id="login">
+    <div class="logo">JK</div>
 
-<h3>Login Admin</h3>
+    <h2>Admin Login</h2>
 
-<div class="row">
-<input id="adminPass" type="password" placeholder="Password admin">
-<button id="loginBtn">Masuk</button>
-</div>
+    <p>
+      Selamat datang di JIRUN KOMAL Dashboard.
+      Silakan login untuk mengelola member.
+    </p>
 
-</section>
+    <label class="input-label">Password Admin</label>
 
-<div id="panel" class="hidden">
+    <input
+      id="adminPass"
+      class="login-input"
+      type="password"
+      placeholder="Masukkan password admin"
+      autocomplete="current-password"
+    >
 
-<section class="card">
+    <button class="login-button" id="loginBtn">
+      Masuk Dashboard
+    </button>
 
-<div class="row">
+    <div id="loginMsg"></div>
 
-<div style="flex:1">
-<h3>Tambah Member</h3>
-<small>
-Setiap member otomatis mendapat link Overlay unik agar tidak tabrakan.
-</small>
-</div>
-
-<button class="green" id="openAdminAuction">
-Buka Auction Admin
-</button>
-
-<button class="gray" id="refresh">
-Muat ulang
-</button>
-
-<button class="danger" id="logout">
-Keluar
-</button>
-
-</div>
-
-<div class="row" style="margin-top:14px">
-
-<input id="newUser" placeholder="Username">
-
-<input id="newPass" type="password" placeholder="Password awal">
-
-<button id="add">
-Tambah Member
-</button>
-
-</div>
-
-<div id="msg"></div>
+  </div>
 
 </section>
 
-<section class="card">
+<!-- DASHBOARD -->
 
-<h3>Daftar Member &amp; Pembagian Link Overlay</h3>
+<div class="app hidden" id="panel">
 
-<div style="overflow:auto">
+  <header class="topbar">
 
-<table>
+    <div class="topbar-inner">
 
-<thead>
-<tr>
-<th>Username</th>
-<th>Status</th>
-<th>Link Overlay Khusus</th>
-<th>Dibuat</th>
-<th>Aksi</th>
-</tr>
-</thead>
+      <div class="brand">
 
-<tbody id="members">
+        <div class="brand-icon">JK</div>
 
-<tr>
-<td colspan="5">Memuat…</td>
-</tr>
+        <div>
+          <h2>JIRUN KOMAL</h2>
+          <small>ADMIN CONTROL PANEL</small>
+        </div>
 
-</tbody>
+      </div>
 
-</table>
+      <div class="admin-badge">
+        <span class="online-dot"></span>
+        ADMIN ONLINE
+      </div>
+
+    </div>
+
+  </header>
+
+  <main class="container">
+
+    <section class="welcome">
+
+      <h1>Dashboard Admin</h1>
+
+      <p>
+        Kelola akun member, link Overlay unik,
+        dan sistem Auction dalam satu dashboard.
+      </p>
+
+    </section>
+
+    <!-- STATISTIK -->
+
+    <section class="stats">
+
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <strong id="totalMembers">0</strong>
+        <small>Total Member</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🟢</div>
+        <strong id="activeMembers">0</strong>
+        <small>Member Aktif</small>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon">🔴</div>
+        <strong id="inactiveMembers">0</strong>
+        <small>Member Nonaktif</small>
+      </div>
+
+    </section>
+
+    <!-- TAMBAH MEMBER -->
+
+    <section class="card">
+
+      <div class="card-header">
+
+        <div>
+          <h3>Tambah Member</h3>
+          <p>Tambahkan akun member baru.</p>
+        </div>
+
+      </div>
+
+      <div class="add-form">
+
+        <input
+          id="newUser"
+          class="form-input"
+          placeholder="Username"
+        >
+
+        <input
+          id="newPass"
+          class="form-input"
+          type="password"
+          placeholder="Password awal"
+        >
+
+        <button class="btn" id="add">
+          + Tambah Member
+        </button>
+
+      </div>
+
+      <div id="msg"></div>
+
+    </section>
+
+    <!-- DAFTAR MEMBER -->
+
+    <section class="card">
+
+      <div class="card-header">
+
+        <div>
+          <h3>Daftar Member</h3>
+          <p>Kelola akun dan pembagian link Overlay.</p>
+        </div>
+
+        <div class="toolbar">
+
+          <button class="btn btn-green" id="openAdminAuction">
+            🎬 Auction Admin
+          </button>
+
+          <button class="btn btn-gray" id="refresh">
+            ↻ Refresh
+          </button>
+
+          <button class="btn btn-red" id="logout">
+            Keluar
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="table-wrap">
+
+        <table>
+
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Status</th>
+              <th>Link Overlay</th>
+              <th>Dibuat</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+
+          <tbody id="members">
+            <tr>
+              <td colspan="5">Memuat data member...</td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+
+    <div class="footer">
+      JIRUN KOMAL ADMIN PANEL · ALL RIGHTS RESERVED
+    </div>
+
+  </main>
 
 </div>
-
-</section>
-
-</div>
-
-</main>
 
 <script>
 
@@ -348,32 +775,20 @@ const OVERLAY_BASE =
 
 const $ = id => document.getElementById(id);
 
+let membersData = [];
+
 function makeOverlayUrl(roomId) {
   return `${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
 }
 
-async function copyText(text, btn) {
-  try {
-    await navigator.clipboard.writeText(text);
-
-    if (btn) {
-      const old = btn.textContent;
-      btn.textContent = 'Tersalin!';
-
-      setTimeout(() => {
-        btn.textContent = old;
-      }, 1400);
-    }
-
-  } catch (e) {
-    prompt('Salin link ini:', text);
-  }
-}
+/* API */
 
 async function api(path, body) {
 
   const r = await fetch(path, {
     method: body ? 'POST' : 'GET',
+
+    credentials: 'same-origin',
 
     headers: body
       ? {'Content-Type': 'application/json'}
@@ -393,31 +808,115 @@ async function api(path, body) {
   return d;
 }
 
+/* COPY LINK */
+
+async function copyText(text, btn) {
+
+  try {
+
+    await navigator.clipboard.writeText(text);
+
+    if (btn) {
+
+      const old = btn.textContent;
+
+      btn.textContent = 'Tersalin!';
+
+      setTimeout(() => {
+        btn.textContent = old;
+      }, 1400);
+
+    }
+
+  } catch(e) {
+
+    prompt('Salin link ini:', text);
+
+  }
+
+}
+
+/* TAMPILAN LOGIN / DASHBOARD */
+
+function showDashboard() {
+
+  $('login').classList.add('hidden');
+
+  $('panel').classList.remove('hidden');
+
+}
+
+function showLogin() {
+
+  $('panel').classList.add('hidden');
+
+  $('login').classList.remove('hidden');
+
+}
+
+/* STATISTIK */
+
+function updateStats(members) {
+
+  const total = members.length;
+
+  const active = members.filter(m => m.active).length;
+
+  const inactive = total - active;
+
+  $('totalMembers').textContent = total;
+
+  $('activeMembers').textContent = active;
+
+  $('inactiveMembers').textContent = inactive;
+
+}
+
+/* LOAD MEMBER */
+
 async function load() {
 
   const d = await api('/api/admin');
 
+  membersData = d.members || [];
+
   $('members').innerHTML = '';
 
-  (d.members || []).forEach(m => {
+  updateStats(membersData);
+
+  membersData.forEach(m => {
 
     const tr = document.createElement('tr');
 
+    /* USERNAME */
+
     const name = document.createElement('td');
 
-    name.innerHTML =
-      '<b>' + m.username + '</b><br><small>Room: ' +
-      (m.roomId || '-') + '</small>';
+    const username = document.createElement('div');
+
+    username.className = 'member-name';
+    username.textContent = m.username;
+
+    const room = document.createElement('small');
+
+    room.className = 'room-name';
+    room.textContent = 'Room: ' + (m.roomId || '-');
+
+    name.append(username, room);
+
+    /* STATUS */
 
     const st = document.createElement('td');
 
     const pill = document.createElement('span');
 
-    pill.className = 'pill ' + (m.active ? '' : 'off');
+    pill.className = 'status ' + (m.active ? '' : 'off');
 
     pill.textContent = m.active ? 'Aktif' : 'Nonaktif';
 
     st.append(pill);
+
+    /* OVERLAY */
 
     const ov = document.createElement('td');
 
@@ -433,15 +932,14 @@ async function load() {
 
     const cp = document.createElement('button');
 
-    cp.className = 'btn-sm';
+    cp.className = 'btn btn-small';
     cp.textContent = 'Salin Link';
 
     cp.onclick = () => copyText(url, cp);
 
     const rg = document.createElement('button');
 
-    rg.className = 'gray btn-sm';
-    rg.style.marginLeft = '6px';
+    rg.className = 'btn btn-gray btn-small';
     rg.textContent = 'Ganti Link';
 
     rg.onclick = async () => {
@@ -452,26 +950,40 @@ async function load() {
         '? Link lama tidak akan dipakai lagi.'
       )) {
 
-        await api('/api/admin', {
-          action: 'regen_room',
-          id: m.id
-        });
+        try {
 
-        load();
+          await api('/api/admin', {
+            action: 'regen_room',
+            id: m.id
+          });
+
+          await load();
+
+        } catch(e) {
+
+          alert(e.message);
+
+        }
+
       }
+
     };
 
     ov.append(a, cp, rg);
+
+    /* TANGGAL */
 
     const dt = document.createElement('td');
 
     dt.textContent = m.createdAt || '-';
 
+    /* AKSI */
+
     const act = document.createElement('td');
 
     const toggle = document.createElement('button');
 
-    toggle.className = 'gray btn-sm';
+    toggle.className = 'btn btn-gray btn-small';
 
     toggle.textContent = m.active
       ? 'Nonaktifkan'
@@ -479,31 +991,50 @@ async function load() {
 
     toggle.onclick = async () => {
 
-      await api('/api/admin', {
-        action: 'toggle',
-        id: m.id
-      });
+      try {
 
-      load();
+        await api('/api/admin', {
+          action: 'toggle',
+          id: m.id
+        });
+
+        await load();
+
+      } catch(e) {
+
+        alert(e.message);
+
+      }
+
     };
 
     const del = document.createElement('button');
 
-    del.className = 'danger btn-sm';
-    del.style.marginLeft = '6px';
+    del.className = 'btn btn-red btn-small';
+
     del.textContent = 'Hapus';
 
     del.onclick = async () => {
 
       if (confirm('Hapus member ' + m.username + '?')) {
 
-        await api('/api/admin', {
-          action: 'delete',
-          id: m.id
-        });
+        try {
 
-        load();
+          await api('/api/admin', {
+            action: 'delete',
+            id: m.id
+          });
+
+          await load();
+
+        } catch(e) {
+
+          alert(e.message);
+
+        }
+
       }
+
     };
 
     act.append(toggle, del);
@@ -514,51 +1045,74 @@ async function load() {
 
   });
 
-  if (!d.members?.length) {
+  if (!membersData.length) {
 
     $('members').innerHTML =
       '<tr><td colspan="5">Belum ada member.</td></tr>';
 
   }
+
 }
 
-$('openAdminAuction').onclick = () => {
-
-  window.open(
-    '/auction.html?room=admin_studio',
-    '_blank',
-    'noopener'
-  );
-
-};
+/* LOGIN ADMIN */
 
 $('loginBtn').onclick = async () => {
 
+  const btn = $('loginBtn');
+
   try {
+
+    btn.disabled = true;
+
+    btn.textContent = 'Memproses...';
+
+    $('loginMsg').textContent = '';
 
     await api('/api/admin-login', {
       password: $('adminPass').value
     });
 
-    $('login').classList.add('hidden');
-
-    $('panel').classList.remove('hidden');
-
-    $('msg').textContent = '';
-
     await load();
 
-  } catch (e) {
+    showDashboard();
 
-    $('msg').textContent = e.message;
+    $('adminPass').value = '';
+
+  } catch(e) {
+
+    $('loginMsg').textContent = e.message;
+
+  } finally {
+
+    btn.disabled = false;
+
+    btn.textContent = 'Masuk Dashboard';
 
   }
 
 };
 
+/* ENTER UNTUK LOGIN */
+
+$('adminPass').addEventListener('keydown', e => {
+
+  if (e.key === 'Enter') {
+    $('loginBtn').click();
+  }
+
+});
+
+/* TAMBAH MEMBER */
+
 $('add').onclick = async () => {
 
+  const btn = $('add');
+
   try {
+
+    btn.disabled = true;
+
+    btn.textContent = 'Menambahkan...';
 
     await api('/api/admin', {
       action: 'add',
@@ -571,28 +1125,117 @@ $('add').onclick = async () => {
 
     $('msg').textContent = 'Member berhasil ditambahkan.';
 
+    $('msg').className = 'success';
+
     await load();
 
-  } catch (e) {
+  } catch(e) {
 
     $('msg').textContent = e.message;
+
+    $('msg').className = '';
+
+  } finally {
+
+    btn.disabled = false;
+
+    btn.textContent = '+ Tambah Member';
 
   }
 
 };
 
-$('refresh').onclick = () =>
-  load().catch(e => $('msg').textContent = e.message);
+/* AUCTION ADMIN */
+
+$('openAdminAuction').onclick = () => {
+
+  window.open(
+    '/auction.html?room=admin_studio',
+    '_blank',
+    'noopener'
+  );
+
+};
+
+/* REFRESH */
+
+$('refresh').onclick = async () => {
+
+  const btn = $('refresh');
+
+  try {
+
+    btn.disabled = true;
+
+    await load();
+
+  } catch(e) {
+
+    $('msg').textContent = e.message;
+
+  } finally {
+
+    btn.disabled = false;
+
+  }
+
+};
+
+/* LOGOUT */
 
 $('logout').onclick = async () => {
 
-  await fetch('/api/logout', {
-    method: 'POST'
-  });
+  if (!confirm('Yakin ingin keluar dari Dashboard Admin?')) {
+    return;
+  }
 
-  location.reload();
+  try {
+
+    await fetch('/api/logout', {
+      method: 'POST',
+      credentials: 'same-origin'
+    });
+
+  } finally {
+
+    showLogin();
+
+    $('adminPass').value = '';
+
+    $('loginMsg').textContent = '';
+
+    $('members').innerHTML =
+      '<tr><td colspan="5">Silakan login kembali.</td></tr>';
+
+  }
 
 };
+
+/* AUTO LOGIN / CEK SESI */
+
+async function initDashboard() {
+
+  try {
+
+    // Periksa sesi login yang masih tersimpan di backend.
+    // Tidak meminta password lagi jika sesi masih aktif.
+
+    await load();
+
+    showDashboard();
+
+  } catch(e) {
+
+    // Jika belum login atau sesi sudah berakhir,
+    // tampilkan halaman login.
+
+    showLogin();
+
+  }
+
+}
+
+initDashboard();
 
 </script>
 
