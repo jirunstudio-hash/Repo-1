@@ -43,17 +43,17 @@ button.soft{background:#e2e8f0;color:#0f172a}
 .pill.off{background:#fee2e2;color:#991b1b}
 .pill.wait{background:#fef3c7;color:#92400e}
 .pill.idle{background:#e2e8f0;color:#475569}
-.live-box{margin:10px 0 12px;padding:10px 11px;border-radius:12px;background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.28)}
+.live-box{margin:2px 0;padding:11px;border-radius:12px;background:#ecfdf5;border:1px solid #6ee7b7}
 .live-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
-.live-ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#1f2937;border:1.5px solid #10b981;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#6ee7b7}
+.live-ava{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#065f46;border:2px solid #10b981;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;color:#fff}
 .live-meta{min-width:0;flex:1}
-.live-nick{font-size:14px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.live-user{font-size:12px;color:#6ee7b7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-nick{font-size:14px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-user{font-size:12px;font-weight:600;color:#047857;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.live-stat{background:rgba(0,0,0,.28);border-radius:8px;padding:6px 4px;text-align:center}
-.live-stat-val{font-size:13px;font-weight:800;color:#fff;line-height:1.2}
-.live-stat-lbl{font-size:10px;color:#9ca3af;margin-top:2px}
-.live-viewer{font-size:11px;font-weight:700;color:#fde68a;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);padding:3px 7px;border-radius:999px;flex-shrink:0}
+.live-stat{background:#fff;border:1px solid #a7f3d0;border-radius:8px;padding:6px 4px;text-align:center}
+.live-stat-val{font-size:13px;font-weight:800;color:#0f172a;line-height:1.2}
+.live-stat-lbl{font-size:10px;font-weight:600;color:#475569;margin-top:2px}
+.live-viewer{font-size:11px;font-weight:700;color:#92400e;background:#fef3c7;border:1px solid #fcd34d;padding:3px 8px;border-radius:999px;flex-shrink:0}
 .ov-box{background:#fff;border:1px solid #dbeafe;border-radius:10px;padding:9px 10px}
 .ov-label{font-size:.7rem;font-weight:700;color:#475569;margin-bottom:4px;text-transform:uppercase;letter-spacing:.03em}
 .ov-link{display:block;font-size:.76rem;color:#2563eb;word-break:break-all;text-decoration:underline}
@@ -442,11 +442,21 @@ $('loginForm').addEventListener('submit',async e=>{
 
 $('addForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  const u=String($('newUser').value||'').trim();
+  const pw=String($('newPass').value||'');
+  if(!/^[a-zA-Z0-9._-]{3,30}$/.test(u)){
+    showMsg('Username 3–30 karakter, tanpa spasi (huruf/angka/._-).');
+    return;
+  }
+  if(pw.length<8){
+    showMsg('Password minimal 8 karakter.');
+    return;
+  }
   const btn=$('add');
   btn.disabled=true;
   showMsg('');
   try{
-    await api('/api/admin',{action:'add',username:$('newUser').value,password:$('newPass').value});
+    await api('/api/admin',{action:'add',username:u,password:pw});
     $('newUser').value='';
     $('newPass').value='';
     await load();
