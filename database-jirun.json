@@ -1,0 +1,17 @@
+{
+  "app": "JIRUN KOMAL",
+  "schemaVersion": 1,
+  "settings": {
+    "maintenance": false,
+    "memberRegistration": false,
+    "auctionEnabled": true,
+    "overlayEnabled": true,
+    "announcement": "Selamat datang di JIRUN KOMAL"
+  },
+  "members": [],
+  "activityLogs": [],
+  "links": {
+    "auction": "/auction.html",
+    "overlay": "https://jirunstudio-hash.github.io/overlay/overlay.html"
+  }
+}
