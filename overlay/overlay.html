@@ -12,69 +12,6 @@ body{display:flex;justify-content:center;align-items:center}
 .phone-screen{width:min(100vw,56.25vh);width:min(100vw,56.25dvh);height:min(100vh,177.7778vw);height:min(100dvh,177.7778vw);min-width:0;min-height:0;aspect-ratio:9/16;position:relative;overflow:hidden;background:#000;padding:max(40px,4.8dvh) 1% 0;flex:none;isolation:isolate;container-type:inline-size}
 
 /* ==========================================
-   WIDGET ROTATOR GIFT ATAS KANAN
-========================================== */
-.top-gift-rotator{
-    position:absolute;
-    top:clamp(4px,0.7dvh,10px);
-    right:2%;
-    z-index:25;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:0;
-    background:transparent;
-    border:none;
-    box-shadow:none;
-    pointer-events:none;
-    mix-blend-mode:screen;
-}
-.top-gift-track{
-    display:inline-flex;
-    align-items:center;
-    gap:clamp(4px,0.6dvh,8px);
-    transition:opacity .24s ease,transform .24s cubic-bezier(.22,1,.36,1);
-    will-change:opacity,transform;
-}
-.top-gift-track.is-switching{
-    opacity:0;
-    transform:translateY(4px) scale(.92);
-}
-.top-gift-icon{
-    width:clamp(24px,3.1dvh,46px);
-    height:clamp(24px,3.1dvh,46px);
-    object-fit:contain;
-    display:block;
-    flex-shrink:0;
-}
-.top-gift-arrow-wrap{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    flex-shrink:0;
-    animation:arrowNudge 1.4s ease-in-out infinite;
-}
-@keyframes arrowNudge{
-    0%,100%{transform:translateX(0)}
-    50%{transform:translateX(2.5px)}
-}
-.top-gift-arrow-img{
-    width:clamp(24px,3.1dvh,46px);
-    height:clamp(24px,3.1dvh,46px);
-    object-fit:contain;
-    display:block;
-}
-.top-gift-arrow-img.key-white-to-black{
-    filter:brightness(1.06) contrast(1.18) invert(1) hue-rotate(180deg) brightness(5.6) saturate(1.15);
-}
-.top-gift-arrow-fallback{
-    display:none;
-    width:clamp(24px,3.1dvh,46px);
-    height:clamp(24px,3.1dvh,46px);
-    color:#ffe600;
-}
-
-/* ==========================================
    MODE 1 KOMAL (DEFAULT): KIRI HOST, KANAN 2x4
 ========================================== */
 .display-grid{
@@ -88,9 +25,11 @@ body{display:flex;justify-content:center;align-items:center}
     position:relative;
     z-index:2;
     flex:none;
+    transform:translateZ(0);
+    contain:layout style;
 }
 
-.host-fullscreen{position:relative;width:100%;height:100%;min-width:0;min-height:0;z-index:2;background:#202020;border:0;border-radius:clamp(10px,2.8cqw,16px);overflow:hidden;cursor:pointer;display:flex;justify-content:center;align-items:center}
+.host-fullscreen{position:relative;width:100%;height:100%;min-width:0;min-height:0;z-index:2;background:#1c1c1e;border:0;border-radius:clamp(10px,2.8cqw,16px);overflow:hidden;cursor:pointer;display:flex;justify-content:center;align-items:center;contain:layout style paint}
 .host-fullscreen::before,
 .host-fullscreen::after{
     content:'';
@@ -100,14 +39,13 @@ body{display:flex;justify-content:center;align-items:center}
     pointer-events:none;
     box-shadow:none;
     transform:translateZ(0);
-    backface-visibility:hidden;
 }
 .host-fullscreen::before{
-    border:clamp(3px,0.8cqw,18px) solid rgba(0,162,255,.22);
+    border:clamp(2.5px,0.7cqw,5px) solid rgba(0,162,255,.24);
     z-index:13;
 }
 .host-fullscreen::after{
-    border:clamp(3px,0.8cqw,18px) solid #00a2ff;
+    border:clamp(2.5px,0.7cqw,5px) solid #00a2ff;
     z-index:14;
     animation:hostSpeakingBlue 1.8s ease-in-out infinite;
     will-change:opacity;
@@ -131,37 +69,36 @@ body{display:flex;justify-content:center;align-items:center}
     z-index:15;
     display:inline-flex;
     align-items:center;
-    gap:clamp(4px,1.05cqw,7px);
+    gap:clamp(3.5px,0.9cqw,6px);
     max-width:calc(100% - clamp(16px,4.4cqw,48px));
-    padding:clamp(3px,0.8cqw,5.5px) clamp(9px,2.4cqw,14px) clamp(3px,0.8cqw,5.5px) clamp(6.5px,1.7cqw,10.5px);
-    background:linear-gradient(180deg,#ffe57f 0%,#ffd34e 100%);
+    padding:clamp(2.5px,0.65cqw,4.5px) clamp(8.5px,2.2cqw,13px) clamp(2.5px,0.65cqw,4.5px) clamp(6px,1.5cqw,9.5px);
+    background:linear-gradient(180deg,#ffe36a 0%,#ffd247 100%);
     border:none;
     border-radius:999px;
-    color:#663a00;
-    font-size:clamp(10.5px,2.65cqw,16px);
-    font-weight:600;
+    color:#5a3200;
+    font-size:clamp(10.5px,2.6cqw,15.5px);
+    font-weight:500;
     line-height:1.15;
     letter-spacing:-0.01em;
     white-space:nowrap;
     overflow:hidden;
-    box-shadow:0 2px 6px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 0.75px rgba(180,120,0,.22);
+    box-shadow:0 1px 4px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 0.85px rgba(135,82,0,.28);
     pointer-events:none;
-    transform:translateZ(0);
 }
 .host-badge-icon{
-    width:clamp(14px,3.5cqw,22px);
-    height:clamp(14px,3.5cqw,22px);
+    width:clamp(13px,3.2cqw,20px);
+    height:clamp(13px,3.2cqw,20px);
     display:block;
     flex-shrink:0;
-    color:#663a00;
+    color:#5a3200;
 }
 .host-label-text{
     display:block;
     overflow:hidden;
     text-overflow:ellipsis;
     white-space:nowrap;
-    color:#663a00;
-    font-weight:600;
+    color:#5a3200;
+    font-weight:500;
 }
 
 /* TEKS NAMA KIRI BAWAH KOTAK HOST (TEBAL & PUTIH BERSIH) */
@@ -181,54 +118,30 @@ body{display:flex;justify-content:center;align-items:center}
     font-weight:700;
     letter-spacing:0.01em;
     line-height:1.2;
-    text-shadow:0 1px 3px rgba(0,0,0,.92),0 0 8px rgba(0,0,0,.55);
+    text-shadow:0 1px 3px rgba(0,0,0,.94),0 0 8px rgba(0,0,0,.6);
     white-space:nowrap;
     overflow:hidden;
     text-overflow:ellipsis;
     pointer-events:none;
 }
 
-.host-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;display:none;backface-visibility:hidden;transition:opacity .22s ease-in-out}
-.host-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:2;display:none;pointer-events:none;backface-visibility:hidden;transition:opacity .22s ease-in-out;image-rendering:high-quality}
+.host-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:2;display:none;transition:opacity .22s ease-in-out}
+.host-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;z-index:2;display:none;pointer-events:none;transition:opacity .22s ease-in-out}
 .host-placeholder{display:none}
-.unmute-hint{position:absolute;bottom:10px;right:10px;z-index:30;background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;display:none;pointer-events:none}
-
-/* ==========================================
-   ASAP BIRU BAWAH (35% DARI BAWAH, MENUTUPI ANIMASI GIFT)
-========================================== */
-.bottom-smoke-layer{
-    position:absolute;
-    left:0;
-    right:0;
-    bottom:0;
-    height:35%;
-    z-index:22;
-    pointer-events:none;
-    overflow:hidden;
-    background:transparent;
-    -webkit-mask-image:linear-gradient(to top,#000 0%,#000 72%,transparent 100%);
-    mask-image:linear-gradient(to top,#000 0%,#000 72%,transparent 100%);
-    transform:translateZ(0);
-}
-#bottomSmokeCanvas{
-    width:100%;
-    height:100%;
-    display:block;
-    pointer-events:none;
-}
+.unmute-hint{position:absolute;bottom:10px;right:10px;z-index:30;background:rgba(0,0,0,.78);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;display:none;pointer-events:none}
 
 /* GIFT OVERLAY */
-.gift-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;display:none;opacity:0;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;overflow:hidden;transition:opacity .22s cubic-bezier(.22,1,.36,1);will-change:opacity}
+.gift-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none;display:none;opacity:0;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;overflow:hidden;transform:translateZ(0);contain:layout style;transition:opacity .20s cubic-bezier(.22,1,.36,1);will-change:opacity}
 .gift-overlay.visible{opacity:1}
-.gift-overlay.fading-out{opacity:0;transition:opacity .30s ease-out}
+.gift-overlay.fading-out{opacity:0;transition:opacity .28s ease-out}
 .gift-bottom-backdrop{display:none!important}
 #giftVideo{display:none}
-#giftCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center bottom;pointer-events:none;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;transform:translate3d(0,0,0);backface-visibility:hidden;z-index:2}
-.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 22%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 22%,#000 100%)}
+#giftCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover;object-position:center bottom;pointer-events:none;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;z-index:2}
+.gift-overlay.video-fallback #giftVideo{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;border:0!important;outline:0!important;z-index:3;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 100%)}
 .gift-overlay.video-fallback #giftCanvas{display:none}
 
 /* ==========================================
-   KARTU TARGET / PESERTA KOMAL (HD 8K STYLE)
+   KARTU TARGET / PESERTA KOMAL (HD TAJAM & RINGAN)
 ========================================== */
 .live-layout{position:relative;z-index:10;width:100%;height:100%;min-width:0;min-height:0;padding:0;grid-column:2;grid-row:1;pointer-events:none}
 .komal-grid{width:100%;height:100%;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(4px,1.2cqw,8px);pointer-events:auto}
@@ -238,7 +151,7 @@ body{display:flex;justify-content:center;align-items:center}
     height:100%;
     min-width:0;
     min-height:0;
-    background:#242424;
+    background:#7e828a;
     border:0;
     border-radius:clamp(10px,2.4cqw,16px);
     position:relative;
@@ -251,29 +164,44 @@ body{display:flex;justify-content:center;align-items:center}
     contain:layout style paint;
     box-shadow:none;
     pointer-events:auto;
-    transition:background .2s ease;
-    transform:translateZ(0);
 }
 #slot-9{display:none}
 
 .slot-box.has-photo{
-    background:linear-gradient(180deg,#434346 0%,#3a3a3d 100%);
+    background:linear-gradient(180deg,#444448 0%,#38383c 100%);
     border:none;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
-}
-.slot-bg-blur,
-.slot-bg-overlay{
-    display:none!important;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);
 }
 
-/* ICON + & TEKS REQUEST (TEBAL & ABU AGAK PEKAT) */
-.slot-plus-svg{width:clamp(20px,24cqmin,96px);height:clamp(20px,24cqmin,96px);stroke:#7e828c;stroke-width:3;stroke-linecap:round;z-index:3;margin-bottom:4%}
-.slot-req{color:#7e828c;font-size:clamp(10px,11.5cqmin,42px);font-weight:700;letter-spacing:.15px;z-index:3}
+/* Fallback warna adaptif saat foto profil diblokir CORS untuk pembacaan piksel */
+.slot-bg-blur{
+    display:none;
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    object-position:center center;
+    filter:blur(8px) brightness(0.56) saturate(1.15);
+    transform:scale(1.12) translateZ(0);
+    pointer-events:none;
+    z-index:1;
+}
+.slot-bg-overlay{
+    display:none;
+    position:absolute;
+    inset:0;
+    background:linear-gradient(180deg,rgba(0,0,0,.08) 0%,rgba(0,0,0,.32) 100%);
+    pointer-events:none;
+    z-index:2;
+}
+
+/* ICON + & TEKS REQUEST (ABU LEBIH GELAP DI ATAS KOTAK ABU) */
+.slot-plus-svg{width:clamp(20px,24cqmin,96px);height:clamp(20px,24cqmin,96px);stroke:#464950;stroke-width:3;stroke-linecap:round;z-index:3;margin-bottom:4%}
+.slot-req{color:#464950;font-size:clamp(10px,11.5cqmin,42px);font-weight:700;letter-spacing:.15px;z-index:3}
 
 /* Foto profil bulat HD di tengah */
 .slot-circle-img{
-    width:52px;
-    height:52px;
     width:49cqmin;
     height:49cqmin;
     border-radius:50%;
@@ -283,13 +211,10 @@ body{display:flex;justify-content:center;align-items:center}
     position:absolute;
     top:47%;
     left:50%;
-    transform:translate(-50%,-50%) translateZ(0);
+    transform:translate(-50%,-50%);
     z-index:4;
     border:none!important;
-    box-shadow:0 2px 10px rgba(0,0,0,.28);
-    image-rendering:high-quality;
-    -webkit-backface-visibility:hidden;
-    backface-visibility:hidden;
+    box-shadow:0 2px 10px rgba(0,0,0,.32),0 0 0 1px rgba(255,255,255,.16);
 }
 .slot-box.has-photo .slot-circle-img{
     display:block;
@@ -303,14 +228,12 @@ body{display:flex;justify-content:center;align-items:center}
     display:flex;
     align-items:center;
     gap:clamp(3px,4cqmin,7px);
-    background:rgba(16,16,18,.56);
-    -webkit-backdrop-filter:blur(6px);
-    backdrop-filter:blur(6px);
+    background:rgba(14,14,18,.74);
     border:none;
     padding:clamp(2px,2cqmin,4px) clamp(6px,6.2cqmin,11px) clamp(2px,2cqmin,4px) clamp(2px,2cqmin,4px);
     border-radius:999px;
     z-index:7;
-    box-shadow:0 1px 4px rgba(0,0,0,.24);
+    box-shadow:0 1px 4px rgba(0,0,0,.28),inset 0 0 0 0.5px rgba(255,255,255,.10);
 }
 .cyan-diamond-circle{
     position:relative;
@@ -369,13 +292,12 @@ body{display:flex;justify-content:center;align-items:center}
     height:clamp(20px,22cqmin,38px);
     display:none;
     object-fit:contain;
-    filter:drop-shadow(0 2px 5px rgba(0,0,0,.75));
     pointer-events:none;
     animation:popGiftBadge .3s ease-out;
 }
 @keyframes popGiftBadge{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 
-/* Pil nama + tombol plus kiri bawah */
+/* Pil nama + tombol plus kiri bawah (tajam & ringan) */
 .slot-name-pill{
     position:absolute;
     bottom:clamp(4px,5.2cqmin,9px);
@@ -386,14 +308,12 @@ body{display:flex;justify-content:center;align-items:center}
     justify-content:space-between;
     gap:clamp(4px,4.5cqmin,8px);
     z-index:7;
-    background:rgba(0,0,0,.34);
-    -webkit-backdrop-filter:blur(6px);
-    backdrop-filter:blur(6px);
+    background:rgba(0,0,0,.52);
     border:none;
     padding:clamp(2px,2.5cqmin,4px) clamp(2px,2.5cqmin,4px) clamp(2px,2.5cqmin,4px) clamp(7px,7.2cqmin,13px);
     border-radius:999px;
     min-height:clamp(18px,19.5cqmin,32px);
-    box-shadow:0 1px 4px rgba(0,0,0,.20);
+    box-shadow:0 1px 4px rgba(0,0,0,.24),inset 0 0 0 0.5px rgba(255,255,255,.08);
 }
 .slot-name-text{
     color:#fff;
@@ -410,7 +330,7 @@ body{display:flex;justify-content:center;align-items:center}
     width:clamp(13px,14.5cqmin,24px);
     height:clamp(13px,14.5cqmin,24px);
     border-radius:50%;
-    background:rgba(255,255,255,.16);
+    background:rgba(255,255,255,.18);
     display:flex;
     align-items:center;
     justify-content:center;
@@ -445,7 +365,6 @@ body{display:flex;justify-content:center;align-items:center}
     width:clamp(14px,15cqmin,24px);
     height:clamp(14px,15cqmin,24px);
     display:block;
-    filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));
 }
 .mic-icon-svg .mic-capsule{fill:#fff}
 .mic-icon-svg .mic-cradle{stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
@@ -456,7 +375,7 @@ body{display:flex;justify-content:center;align-items:center}
 .mic-container.is-muted{background:transparent!important;border:none!important;box-shadow:none!important}
 
 /* ==========================================
-   MODE 2 KOMAL: ATAS 2 KOTAK BESAR, BAWAH 2x4
+   MODE 2 KOMAL: ATAS 2 KOTAK BESAR, BAWAH 2x4 (9 KOTAK PENONTON)
 ========================================== */
 .phone-screen.mode-2 .display-grid{
     grid-template-columns:repeat(4,minmax(0,1fr));
@@ -474,11 +393,11 @@ body{display:flex;justify-content:center;align-items:center}
     grid-row:auto;
 }
 .phone-screen.mode-2 .slot-box{
-    background:#161616;
+    background:#7e828a;
     border-radius:clamp(8px,2.1cqw,14px);
 }
 .phone-screen.mode-2 .slot-box.has-photo{
-    background:linear-gradient(180deg,#434346 0%,#3a3a3d 100%);
+    background:linear-gradient(180deg,#444448 0%,#38383c 100%);
 }
 .phone-screen.mode-2 #slot-1{grid-column:3 / span 2;grid-row:1 / span 2;border-radius:clamp(10px,2.5cqw,16px)}
 .phone-screen.mode-2 #slot-2{grid-column:1;grid-row:3}
@@ -509,11 +428,11 @@ body{display:flex;justify-content:center;align-items:center}
     grid-row:auto;
 }
 .phone-screen.mode-3 .slot-box{
-    background:#161616;
+    background:#7e828a;
     border-radius:clamp(8px,2.1cqw,14px);
 }
 .phone-screen.mode-3 .slot-box.has-photo{
-    background:linear-gradient(180deg,#434346 0%,#3a3a3d 100%);
+    background:linear-gradient(180deg,#444448 0%,#38383c 100%);
 }
 .phone-screen.mode-3 #slot-1{grid-column:1;grid-row:3}
 .phone-screen.mode-3 #slot-2{grid-column:2;grid-row:3}
@@ -535,48 +454,28 @@ body{display:flex;justify-content:center;align-items:center}
 <body>
 <div class="phone-screen" id="displayContainer">
 
-<!-- WIDGET GIFT ATAS KANAN -->
-<div class="top-gift-rotator" id="topGiftRotator" aria-hidden="true">
-  <div class="top-gift-track" id="topGiftTrack">
-    <img id="topGiftFrom" class="top-gift-icon" alt="Gift Asal" referrerpolicy="no-referrer">
-    <span class="top-gift-arrow-wrap">
-      <img id="topGiftArrow" class="top-gift-arrow-img key-white-to-black" alt="Panah" referrerpolicy="no-referrer">
-      <svg id="topGiftArrowFallback" class="top-gift-arrow-fallback" viewBox="0 0 24 24" fill="none">
-        <path d="M5 12h14m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </span>
-    <img id="topGiftTo" class="top-gift-icon" alt="Gift Tujuan" referrerpolicy="no-referrer">
-  </div>
-</div>
-
 <div class="display-grid">
 
 <div class="host-fullscreen" id="hostBox" onclick="handleHostBoxClick()">
 <div class="host-label" id="hostNameLabel">
-  <svg class="host-badge-icon" viewBox="0 0 48 48" fill="currentColor" shape-rendering="geometricPrecision" aria-hidden="true">
-    <path d="M12.5 3.5H19.5V11.4C17.0 12.1 14.6 13.3 12.5 14.9Z"/>
-    <path d="M28.5 3.5H35.5V14.9C33.4 13.3 31.0 12.1 28.5 11.4Z"/>
-    <path fill-rule="evenodd" d="M36.94 32.47Q37.68 36.90 33.48 38.48Q31.90 42.68 27.47 41.94Q24.00 44.80 20.53 41.94Q16.10 42.68 14.52 38.48Q10.32 36.90 11.06 32.47Q8.20 29.00 11.06 25.53Q10.32 21.10 14.52 19.52Q16.10 15.32 20.53 16.06Q24.00 13.20 27.47 16.06Q31.90 15.32 33.48 19.52Q37.68 21.10 36.94 25.53Q39.80 29.00 36.94 32.47ZM24 20.3A4.1 4.1 0 1 0 24 28.5A4.1 4.1 0 1 0 24 20.3ZM15.6 36.4C15.6 32.7 19.2 30.8 24 30.8C28.8 30.8 32.4 32.7 32.4 36.4C30.4 38.6 27.4 39.7 24 39.7C20.6 39.7 17.6 38.6 15.6 36.4Z"/>
+  <svg class="host-badge-icon" viewBox="0 0 48 48" shape-rendering="geometricPrecision" aria-hidden="true">
+    <path d="M6.33 19.26 A19.5 19.5 0 0 1 14.25 10.61" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    <path d="M33.75 10.61 A19.5 19.5 0 0 1 41.67 19.26" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" fill="none"/>
+    <path fill="currentColor" fill-rule="evenodd" d="M24 12.7 A14.8 14.8 0 1 0 24 42.3 A14.8 14.8 0 1 0 24 12.7 Z M24 18.8 A4.2 4.2 0 1 0 24 27.2 A4.2 4.2 0 1 0 24 18.8 Z M24 29.8 C29.4 29.8 33.0 32.3 33.0 35.4 C33.0 37.6 30.0 39.0 24 39.0 C18.0 39.0 15.0 37.6 15.0 35.4 C15.0 32.3 18.6 29.8 24 29.8 Z"/>
   </svg>
   <span class="host-label-text" id="hostNameText">Host</span>
 </div>
 <div class="host-bottom-text" id="hostBottomText">Enigma INVKER</div>
 <div id="unmuteHint" class="unmute-hint"></div>
 <div id="hostPlaceholder" class="host-placeholder"></div>
-<img id="hostImage" class="host-image" alt="Host" referrerpolicy="no-referrer">
+<img id="hostImage" class="host-image" alt="Host" decoding="async" referrerpolicy="no-referrer">
 <video id="hostVideo" class="host-video" autoplay loop playsinline muted preload="auto"></video>
-<video id="hostVideo2" class="host-video" playsinline muted preload="auto" style="display:none!important"></video>
 </div>
 
 <div class="live-layout">
 <div class="komal-grid" id="komalGrid"></div>
 </div>
 
-</div>
-
-<!-- ASAP BIRU BAWAH (35% DARI BAWAH, MENUTUPI ANIMASI GIFT) -->
-<div class="bottom-smoke-layer" id="bottomSmokeLayer" aria-hidden="true">
-  <canvas id="bottomSmokeCanvas"></canvas>
 </div>
 
 <div class="gift-overlay" id="giftOverlayContainer">
@@ -592,37 +491,29 @@ body{display:flex;justify-content:center;align-items:center}
 
 const channel=new BroadcastChannel('tiktok_live_channel');
 const ICON_DELAY=3000,GIFT_DELAY=5000,COMBO_DELAY=900,GIFT_LOAD_TIMEOUT=20000;
-const OVERLAY_QUERY=new URLSearchParams(location.search);
-const OVERLAY_SERVER_PARAM=OVERLAY_QUERY.get('server')||'';
-const OVERLAY_ACCESS_TOKEN=OVERLAY_QUERY.get('access')||'';
-const OVERLAY_IS_LOCAL=['localhost','127.0.0.1','::1'].includes(location.hostname);
-let MEDIA_HTTP_BASE=OVERLAY_SERVER_PARAM;
-if(!MEDIA_HTTP_BASE){
-  MEDIA_HTTP_BASE=OVERLAY_IS_LOCAL&&location.origin!=='null'
-    ?location.origin
-    :(location.protocol==='file:'?'http://localhost:8081':'');
-}
-MEDIA_HTTP_BASE=String(MEDIA_HTTP_BASE||'').replace(/\/$/,'');
+const SERVER_PARAM=new URLSearchParams(location.search).get('server');
+const IS_LOCAL_HOST=!SERVER_PARAM||/^(localhost|127\.0\.0\.1)(:\d+)?$/i.test(SERVER_PARAM);
+const IS_REMOTE_STATIC=location.protocol==='file:'||!location.host||location.hostname.endsWith('github.io');
+const TARGET_HOST=SERVER_PARAM||(IS_REMOTE_STATIC?'localhost:8081':location.host);
+const MEDIA_HTTP_BASE=(SERVER_PARAM||IS_REMOTE_STATIC)?`${IS_LOCAL_HOST?'http:':'https:'}//${TARGET_HOST}`:'';
 const KOMAL_MODE_KEY='jirun_komal_mode_v1';
 
 function resolveMediaUrl(u){
 if(!u)return'';
 const s=String(u);
-if(!s.startsWith('/')||!MEDIA_HTTP_BASE)return s;
-try{
-const target=new URL(s,MEDIA_HTTP_BASE);
-if(OVERLAY_ACCESS_TOKEN)target.searchParams.set('access',OVERLAY_ACCESS_TOKEN);
-return target.href;
-}catch(e){return s}
+if(s.startsWith('/')&&MEDIA_HTTP_BASE)return MEDIA_HTTP_BASE+s;
+return s
 }
 
 const $=id=>document.getElementById(id),komalGrid=$('komalGrid');
 const slotPoints={},slotUsernames={},badgeTimers={},slotMuteStates={},slotOwnerGen={};
+const profileColorCache=new Map();
 let slotJoinOrder=[],hostMediaObjectURL=null,currentHostVideoSrc='',hostLoopActive=false,hostGuardTimer=null,serverMediaMap={};
 let hostImageObjectURL=null,currentHostImageSrc='',hostImageFromServer=false;
+let currentKomalMode='mode1',urlModeExplicit='';
 
 /* ==========================================
-   ICON BINTANG FULL PUTIH DI LINGKARAN BIRU (AMBIL BINTANGNYA SAJA, TENGAH DI 3 MODE)
+   ICON BINTANG FULL PUTIH DI LINGKARAN BIRU (HD 256px)
 ========================================== */
 const STAR_ICON_URL='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9t4EFwfyZefhAujc0pK4bvdgImN1ZPs1H18jmVtBqkw&s=10';
 let resolvedStarIconSrc='';
@@ -816,7 +707,7 @@ if(y>maxY)maxY=y;
 if(maxX<minX||maxY<minY){cb(null);return}
 
 const cropW=maxX-minX+1,cropH=maxY-minY+1;
-const outSize=128;
+const outSize=256;
 const outCanvas=document.createElement('canvas');
 outCanvas.width=outSize;
 outCanvas.height=outSize;
@@ -855,421 +746,107 @@ applyStarIconToAllSlots();
 }
 
 /* ==========================================
-   ROTATOR ICON GIFT ATAS KANAN (JEDA 3 DETIK)
+   WARNA BACKGROUND KOTAK ADAPTIF DARI FOTO PROFIL (RINGAN & HD)
 ========================================== */
-const TOP_GIFT_ARROW_URL='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ2xBtPxtcyJE9WXEMhgEADeFLeAZbZyFSlWVIr3dQ&usqp=CAE&s';
-let resolvedArrowSrc=TOP_GIFT_ARROW_URL;
-let arrowNeedsCssKey=true;
-
-const TOP_GIFT_ROTATION_PAIRS=[
-{
-from:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',
-to:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp'
-},
-{
-from:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',
-to:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp'
-},
-{
-from:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4e7ad6bdf0a1d860c538f38026d4e812~tplv-obj.webp',
-to:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp'
-},
-{
-from:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/374dfe46d5b09ce1db19be06202d34f5.png~tplv-obj.webp',
-to:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp'
-}
-];
-
-let topGiftIndex=0,topGiftInterval=null,topGiftSwapTimeout=null;
-
-function tryCanvasRemoveWhiteBg(src,cb){
-const img=new Image();
-img.crossOrigin='anonymous';
-img.referrerPolicy='no-referrer';
-img.onload=()=>{
+let colorProbeCanvas=null,colorProbeCtx=null;
+function computeAdaptiveGradient(imgEl){
 try{
-const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
-if(!w||!h){cb(null);return}
-const canvas=document.createElement('canvas');
-canvas.width=w;
-canvas.height=h;
-const ctx=canvas.getContext('2d');
-if(!ctx){cb(null);return}
-ctx.drawImage(img,0,0,w,h);
-const imgData=ctx.getImageData(0,0,w,h);
-const d=imgData.data;
+if(!colorProbeCanvas){
+colorProbeCanvas=document.createElement('canvas');
+colorProbeCanvas.width=8;
+colorProbeCanvas.height=8;
+colorProbeCtx=colorProbeCanvas.getContext('2d',{willReadFrequently:true});
+}
+if(!colorProbeCtx)return null;
+colorProbeCtx.clearRect(0,0,8,8);
+colorProbeCtx.drawImage(imgEl,0,0,8,8);
+const d=colorProbeCtx.getImageData(0,0,8,8).data;
+
+let sumR=0,sumG=0,sumB=0,sumW=0;
 for(let i=0;i<d.length;i+=4){
+const a=d[i+3];
+if(a<64)continue;
 const r=d[i],g=d[i+1],b=d[i+2];
-const minC=Math.min(r,g,b);
-const maxC=Math.max(r,g,b);
-const sat=maxC-minC;
-if(minC>=200&&sat<=55){
-d[i+3]=0;
-}else if(minC>=130&&sat<=85){
-const t=Math.max(0,Math.min(1,(200-minC)/70));
-d[i+3]=Math.round(t*255);
-}else if(maxC<=22){
-d[i+3]=0;
+const maxC=Math.max(r,g,b),minC=Math.min(r,g,b);
+const sat=(maxC-minC)/255;
+const lum=(0.299*r+0.587*g+0.114*b)/255;
+let w=0.25+sat*2.2;
+if(lum<0.08||lum>0.94)w*=0.35;
+sumR+=r*w;sumG+=g*w;sumB+=b*w;sumW+=w;
 }
-}
-ctx.putImageData(imgData,0,0);
-cb(canvas.toDataURL('image/png'));
+if(sumW<=0)return null;
+
+let ar=sumR/sumW,ag=sumG/sumW,ab=sumB/sumW;
+const mid=(ar+ag+ab)/3;
+ar=Math.max(0,Math.min(255,mid+(ar-mid)*1.18));
+ag=Math.max(0,Math.min(255,mid+(ag-mid)*1.18));
+ab=Math.max(0,Math.min(255,mid+(ab-mid)*1.18));
+
+const curLum=Math.max(0.06,(0.299*ar+0.587*ag+0.114*ab)/255);
+const targetTop=Math.min(0.35,Math.max(0.20,curLum*0.82));
+const targetBot=Math.max(0.12,targetTop*0.64);
+const sTop=targetTop/curLum,sBot=targetBot/curLum;
+
+const clampC=v=>Math.max(18,Math.min(225,Math.round(v)));
+const top=`rgb(${clampC(ar*sTop)},${clampC(ag*sTop)},${clampC(ab*sTop)})`;
+const bottom=`rgb(${clampC(ar*sBot)},${clampC(ag*sBot)},${clampC(ab*sBot)})`;
+return `linear-gradient(180deg,${top} 0%,${bottom} 100%)`;
 }catch(e){
-cb(null);
-}
-};
-img.onerror=()=>cb(null);
-img.src=src;
-}
-
-function applyTopGiftSlide(idx){
-const pair=TOP_GIFT_ROTATION_PAIRS[idx%TOP_GIFT_ROTATION_PAIRS.length];
-const fromEl=$('topGiftFrom'),arrowEl=$('topGiftArrow'),arrowFb=$('topGiftArrowFallback'),toEl=$('topGiftTo');
-if(!pair||!fromEl||!arrowEl||!toEl)return;
-
-fromEl.src=pair.from;
-toEl.src=pair.to;
-
-arrowEl.classList.toggle('key-white-to-black',arrowNeedsCssKey);
-arrowEl.onload=()=>{
-arrowEl.style.display='block';
-if(arrowFb)arrowFb.style.display='none';
-};
-arrowEl.onerror=()=>{
-arrowEl.style.display='none';
-if(arrowFb)arrowFb.style.display='block';
-};
-arrowEl.src=resolvedArrowSrc;
-}
-
-function initTopGiftRotator(){
-const track=$('topGiftTrack');
-if(!track||!TOP_GIFT_ROTATION_PAIRS.length)return;
-
-const seen=new Set();
-TOP_GIFT_ROTATION_PAIRS.forEach(p=>{
-[p.from,p.to].forEach(url=>{
-if(url&&!seen.has(url)){
-seen.add(url);
-const img=new Image();
-img.referrerPolicy='no-referrer';
-img.src=url;
-}
-});
-});
-
-applyTopGiftSlide(0);
-
-tryCanvasRemoveWhiteBg(TOP_GIFT_ARROW_URL,pngUrl=>{
-if(pngUrl){
-resolvedArrowSrc=pngUrl;
-arrowNeedsCssKey=false;
-const arrowEl=$('topGiftArrow');
-if(arrowEl){
-arrowEl.classList.remove('key-white-to-black');
-arrowEl.src=resolvedArrowSrc;
-}
-}
-});
-
-clearInterval(topGiftInterval);
-clearTimeout(topGiftSwapTimeout);
-
-topGiftInterval=setInterval(()=>{
-track.classList.add('is-switching');
-clearTimeout(topGiftSwapTimeout);
-topGiftSwapTimeout=setTimeout(()=>{
-topGiftIndex=(topGiftIndex+1)%TOP_GIFT_ROTATION_PAIRS.length;
-applyTopGiftSlide(topGiftIndex);
-track.classList.remove('is-switching');
-},240);
-},3000);
-}
-
-initTopGiftRotator();
-
-/* ==========================================
-   SISTEM ASAP BIRU SILKY VOLUMETRIK BAWAH 35% (3D SIMPLEX FLUID SHADER)
-========================================== */
-let smokeRafId=null,smokeResizeObserver=null;
-
-function initBottomBlueSmoke(){
-const layer=$('bottomSmokeLayer'),canvas=$('bottomSmokeCanvas');
-if(!layer||!canvas)return;
-
-let sGl=null,sProg=null,sTimeLoc=null,sResLoc=null,sVbo=null;
-let fallbackCtx=null,fallbackBlobs=null;
-let startTime=performance.now();
-
-function resizeSmokeCanvas(){
-const rect=layer.getBoundingClientRect();
-if(!rect.width||!rect.height)return;
-const targetW=Math.max(240,Math.min(640,Math.round(rect.width)));
-const targetH=Math.max(120,Math.round(targetW*(rect.height/rect.width)));
-if(canvas.width!==targetW||canvas.height!==targetH){
-canvas.width=targetW;
-canvas.height=targetH;
-if(sGl)sGl.viewport(0,0,targetW,targetH);
-}
-}
-
-function setupWebGLSmoke(){
-try{
-sGl=canvas.getContext('webgl',{
-alpha:true,
-premultipliedAlpha:true,
-antialias:false,
-depth:false,
-stencil:false,
-preserveDrawingBuffer:false,
-powerPreference:'high-performance'
-});
-if(!sGl)return false;
-
-const vs=`attribute vec2 a_pos;varying vec2 v_uv;void main(){v_uv=a_pos*0.5+0.5;gl_Position=vec4(a_pos,0.0,1.0);}`;
-
-const fs=`precision highp float;
-uniform float u_time;
-uniform vec2 u_res;
-varying vec2 v_uv;
-
-vec4 permute4(vec4 x){return mod(((x*34.0)+1.0)*x,289.0);}
-vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
-
-float snoise(vec3 v){
-    const vec2 C=vec2(1.0/6.0,1.0/3.0);
-    const vec4 D=vec4(0.0,0.5,1.0,2.0);
-
-    vec3 i=floor(v+dot(v,C.yyy));
-    vec3 x0=v-i+dot(i,C.xxx);
-
-    vec3 g=step(x0.yzx,x0.xyz);
-    vec3 l=1.0-g;
-    vec3 i1=min(g.xyz,l.zxy);
-    vec3 i2=max(g.xyz,l.zxy);
-
-    vec3 x1=x0-i1+C.xxx;
-    vec3 x2=x0-i2+C.yyy;
-    vec3 x3=x0-D.yyy;
-
-    i=mod(i,289.0);
-    vec4 p=permute4(permute4(permute4(
-        i.z+vec4(0.0,i1.z,i2.z,1.0))
-        +i.y+vec4(0.0,i1.y,i2.y,1.0))
-        +i.x+vec4(0.0,i1.x,i2.x,1.0));
-
-    float n_=1.0/7.0;
-    vec3 ns=n_*D.wyz-D.xzx;
-
-    vec4 j=p-49.0*floor(p*ns.z*ns.z);
-
-    vec4 x_=floor(j*ns.z);
-    vec4 y_=floor(j-7.0*x_);
-
-    vec4 x=x_*ns.x+ns.yyyy;
-    vec4 y=y_*ns.x+ns.yyyy;
-    vec4 h=1.0-abs(x)-abs(y);
-
-    vec4 b0=vec4(x.xy,y.xy);
-    vec4 b1=vec4(x.zw,y.zw);
-
-    vec4 s0=floor(b0)*2.0+1.0;
-    vec4 s1=floor(b1)*2.0+1.0;
-    vec4 sh=-step(h,vec4(0.0));
-
-    vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;
-    vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
-
-    vec3 p0=vec3(a0.xy,h.x);
-    vec3 p1=vec3(a0.zw,h.y);
-    vec3 p2=vec3(a1.xy,h.z);
-    vec3 p3=vec3(a1.zw,h.w);
-
-    vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
-    p0*=norm.x;
-    p1*=norm.y;
-    p2*=norm.z;
-    p3*=norm.w;
-
-    vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);
-    m=m*m;
-    return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
-}
-
-float fbm3(vec3 p){
-    float v=0.0;
-    float a=0.52;
-    mat2 rot=mat2(0.80,-0.60,0.60,0.80);
-    for(int i=0;i<4;i++){
-        v+=a*snoise(p);
-        p.xy=rot*p.xy*2.02+vec2(11.3,7.7);
-        p.z=p.z*1.85+3.1;
-        a*=0.48;
-    }
-    return v;
-}
-
-void main(){
-    float t=u_time;
-    float aspect=u_res.x/max(u_res.y,1.0);
-    vec2 uv=vec2((v_uv.x-0.5)*aspect*1.32,v_uv.y*1.25);
-
-    vec2 flow=vec2(sin(t*0.16)*0.15,t*0.18);
-    vec2 p=uv-flow;
-
-    vec2 q=vec2(
-        fbm3(vec3(p*0.85,t*0.13)),
-        fbm3(vec3(p*0.85+vec2(4.3,1.7),t*0.13+5.2))
-    );
-
-    vec2 curl=vec2(q.y,-q.x);
-    vec2 r=vec2(
-        fbm3(vec3(p*1.10+0.92*q+0.64*curl,t*0.16+8.1)),
-        fbm3(vec3(p*1.10+0.92*q-0.64*curl,t*0.16+2.4))
-    );
-
-    vec2 warped=p*1.18+1.12*r+0.36*curl;
-    float f=fbm3(vec3(warped,t*0.15));
-    float fLight=fbm3(vec3(warped-vec2(0.06,0.08),t*0.15));
-
-    float rim=clamp((f-fLight)*2.3+0.30,0.0,1.0);
-
-    float yNorm=v_uv.y;
-    float plumeMask=smoothstep(-0.36,0.56,f+(0.42-yNorm*0.95));
-    float bottomGlow=(1.0-smoothstep(0.0,0.52,yNorm))*0.30;
-    float topFade=1.0-smoothstep(0.55,0.98,yNorm);
-
-    float density=clamp((plumeMask*0.92+bottomGlow)*topFade,0.0,1.0);
-    density=smoothstep(0.02,0.95,density);
-
-    float light=clamp(rim*0.72+density*0.48,0.0,1.0);
-
-    vec3 cShadow=vec3(0.002,0.025,0.10);
-    vec3 cDeep  =vec3(0.010,0.16,0.52);
-    vec3 cBlue  =vec3(0.04,0.46,0.88);
-    vec3 cCyan  =vec3(0.26,0.76,0.98);
-    vec3 cBright=vec3(0.60,0.92,1.00);
-
-    vec3 col=mix(cShadow,cDeep,smoothstep(0.05,0.35,density));
-    col=mix(col,cBlue,smoothstep(0.28,0.68,density*0.75+light*0.35));
-    col=mix(col,cCyan,smoothstep(0.48,0.85,light*density*1.35));
-    col=mix(col,cBright,smoothstep(0.76,0.98,light*density*1.45));
-
-    float alpha=clamp(pow(density,1.04)*0.94,0.0,1.0);
-    gl_FragColor=vec4(col*alpha,alpha);
-}`;
-
-function mkShader(type,src){
-const sh=sGl.createShader(type);
-sGl.shaderSource(sh,src);
-sGl.compileShader(sh);
-if(!sGl.getShaderParameter(sh,sGl.COMPILE_STATUS)){
-console.error('Smoke shader compile:',sGl.getShaderInfoLog(sh));
-sGl.deleteShader(sh);
 return null;
 }
-return sh;
 }
 
-const vsSh=mkShader(sGl.VERTEX_SHADER,vs),fsSh=mkShader(sGl.FRAGMENT_SHADER,fs);
-if(!vsSh||!fsSh)return false;
-
-sProg=sGl.createProgram();
-sGl.attachShader(sProg,vsSh);
-sGl.attachShader(sProg,fsSh);
-sGl.linkProgram(sProg);
-sGl.deleteShader(vsSh);
-sGl.deleteShader(fsSh);
-if(!sGl.getProgramParameter(sProg,sGl.LINK_STATUS))return false;
-
-sVbo=sGl.createBuffer();
-sGl.bindBuffer(sGl.ARRAY_BUFFER,sVbo);
-sGl.bufferData(sGl.ARRAY_BUFFER,new Float32Array([
--1,-1,1,-1,-1,1,
--1,1,1,-1,1,1
-]),sGl.STATIC_DRAW);
-
-sGl.useProgram(sProg);
-const posLoc=sGl.getAttribLocation(sProg,'a_pos');
-sGl.enableVertexAttribArray(posLoc);
-sGl.vertexAttribPointer(posLoc,2,sGl.FLOAT,false,0,0);
-
-sTimeLoc=sGl.getUniformLocation(sProg,'u_time');
-sResLoc=sGl.getUniformLocation(sProg,'u_res');
-sGl.enable(sGl.BLEND);
-sGl.blendFunc(sGl.ONE,sGl.ONE_MINUS_SRC_ALPHA);
-return true;
-}catch(e){
-sGl=null;
-return false;
-}
+function applyAdaptiveFallbackBg(n,profileImg){
+const box=$(`slot-${n}`),bg=$(`bg-slot-${n}`),ov=$(`overlay-slot-${n}`);
+if(!box||!bg||!ov)return;
+box.style.background='';
+if(bg.getAttribute('src')!==profileImg)bg.src=profileImg;
+bg.style.display='block';
+ov.style.display='block';
 }
 
-function setupFallbackSmoke2D(){
-fallbackCtx=canvas.getContext('2d');
-if(!fallbackCtx)return false;
-fallbackBlobs=Array.from({length:16},(_,i)=>({
-x:(i/16)+0.03,
-y:0.55+(i%4)*0.12,
-r:0.22+(i%3)*0.08,
-speed:0.04+(i%5)*0.012,
-phase:i*0.9,
-hue:198+(i%4)*6
-}));
-return true;
-}
+function applySlotAdaptiveBg(n,profileImg,ownerGen){
+const box=$(`slot-${n}`),bg=$(`bg-slot-${n}`),ov=$(`overlay-slot-${n}`);
+if(!box||!profileImg)return;
 
-resizeSmokeCanvas();
-
-const useGl=setupWebGLSmoke();
-if(!useGl)setupFallbackSmoke2D();
-
-if(typeof ResizeObserver!=='undefined'){
-smokeResizeObserver=new ResizeObserver(resizeSmokeCanvas);
-smokeResizeObserver.observe(layer);
+const cached=profileColorCache.get(profileImg);
+if(cached){
+if(cached==='cors-fallback'){
+applyAdaptiveFallbackBg(n,profileImg);
 }else{
-window.addEventListener('resize',resizeSmokeCanvas);
+box.style.background=cached;
+if(bg){bg.style.display='none';bg.removeAttribute('src');}
+if(ov)ov.style.display='none';
+}
+return;
 }
 
-function tickSmoke(now){
-smokeRafId=requestAnimationFrame(tickSmoke);
-if(document.hidden)return;
-
-const t=(now-startTime)*0.001;
-
-if(sGl&&sProg){
-sGl.viewport(0,0,canvas.width,canvas.height);
-sGl.clearColor(0,0,0,0);
-sGl.clear(sGl.COLOR_BUFFER_BIT);
-sGl.uniform1f(sTimeLoc,t);
-sGl.uniform2f(sResLoc,canvas.width,canvas.height);
-sGl.drawArrays(sGl.TRIANGLES,0,6);
-}else if(fallbackCtx&&fallbackBlobs){
-const w=canvas.width,h=canvas.height;
-fallbackCtx.clearRect(0,0,w,h);
-fallbackCtx.globalCompositeOperation='screen';
-for(const b of fallbackBlobs){
-const cy=((b.y-t*b.speed)%1.1+1.1)%1.1;
-const cx=b.x+Math.sin(t*0.55+b.phase)*0.10;
-const rad=b.r*Math.max(w,h);
-const px=cx*w,py=cy*h;
-const g=fallbackCtx.createRadialGradient(px,py,rad*0.05,px,py,rad);
-g.addColorStop(0,`hsla(${b.hue},96%,64%,0.24)`);
-g.addColorStop(0.5,`hsla(${b.hue+6},92%,44%,0.12)`);
-g.addColorStop(1,`hsla(${b.hue+10},90%,20%,0)`);
-fallbackCtx.fillStyle=g;
-fallbackCtx.beginPath();
-fallbackCtx.arc(px,py,rad,0,Math.PI*2);
-fallbackCtx.fill();
+const probe=new Image();
+probe.crossOrigin='anonymous';
+probe.referrerPolicy='no-referrer';
+probe.onload=()=>{
+if(slotOwnerGen[n]!==ownerGen)return;
+const grad=computeAdaptiveGradient(probe);
+if(grad){
+if(profileColorCache.size>120)profileColorCache.clear();
+profileColorCache.set(profileImg,grad);
+box.style.background=grad;
+if(bg){bg.style.display='none';bg.removeAttribute('src');}
+if(ov)ov.style.display='none';
+}else{
+if(profileColorCache.size>120)profileColorCache.clear();
+profileColorCache.set(profileImg,'cors-fallback');
+applyAdaptiveFallbackBg(n,profileImg);
 }
-fallbackCtx.globalCompositeOperation='source-over';
+};
+probe.onerror=()=>{
+if(slotOwnerGen[n]!==ownerGen)return;
+if(profileColorCache.size>120)profileColorCache.clear();
+profileColorCache.set(profileImg,'cors-fallback');
+applyAdaptiveFallbackBg(n,profileImg);
+};
+probe.src=profileImg;
 }
-}
-
-smokeRafId=requestAnimationFrame(tickSmoke);
-}
-
-initBottomBlueSmoke();
 
 /* ==========================================
    SISTEM MODE TAMPILAN KOMAL (MODE 1 / 2 / 3)
@@ -1281,8 +858,13 @@ if(s==='mode3'||s==='3')return'mode3';
 return'mode1';
 }
 
+function getMaxKomalSlots(){
+return currentKomalMode==='mode2'?9:8;
+}
+
 function applyKomalMode(mode){
 const m=normalizeKomalMode(mode);
+currentKomalMode=m;
 const container=$('displayContainer');
 if(container){
 container.classList.toggle('mode-2',m==='mode2');
@@ -1295,7 +877,8 @@ localStorage.setItem(KOMAL_MODE_KEY,m);
 
 try{
 const urlMode=new URLSearchParams(location.search).get('mode');
-applyKomalMode(urlMode||localStorage.getItem(KOMAL_MODE_KEY)||'mode1');
+if(urlMode)urlModeExplicit=normalizeKomalMode(urlMode);
+applyKomalMode(urlModeExplicit||localStorage.getItem(KOMAL_MODE_KEY)||'mode1');
 }catch(e){}
 
 /* ==========================================
@@ -1358,7 +941,7 @@ let giftVideoQueueBusy=false,giftQueueTimer=null,giftVideoGeneration=0,activeFin
 function buildSlotMarkup(i){
 return `
 <div class="slot-box" id="slot-${i}">
-<img id="bg-slot-${i}" class="slot-bg-blur" referrerpolicy="no-referrer">
+<img id="bg-slot-${i}" class="slot-bg-blur" alt="" decoding="async" referrerpolicy="no-referrer">
 <div class="slot-bg-overlay" id="overlay-slot-${i}"></div>
 
 <div class="slot-coin-badge" id="coin-badge-${i}" style="display:none">
@@ -1378,8 +961,8 @@ return `
 <line x1="5" y1="12" x2="19" y2="12"></line>
 </svg>
 
-<span class="slot-req" id="req-${i}">Request</span>
-<img id="img-slot-${i}" class="slot-circle-img" alt="Profil" referrerpolicy="no-referrer">
+<span class="slot-req" id="req-${i}">Permintaan</span>
+<img id="img-slot-${i}" class="slot-circle-img" alt="Profil" decoding="async" referrerpolicy="no-referrer">
 
 <div class="slot-name-pill" id="namepill-slot-${i}" style="display:none">
 <span class="slot-name-text" id="nametext-slot-${i}">Slot ${i}</span>
@@ -1409,12 +992,11 @@ return `
 </div>`;
 }
 
-for(let i=1;i<=8;i++){
+for(let i=1;i<=9;i++){
 slotPoints[i]=0;
 slotOwnerGen[i]=0;
 komalGrid.insertAdjacentHTML('beforeend',buildSlotMarkup(i));
 }
-komalGrid.insertAdjacentHTML('beforeend',buildSlotMarkup(9));
 initBadgeStarIcon();
 
 function setHostVolume(){
@@ -1596,8 +1178,8 @@ tryPlay();
 
 clearInterval(hostGuardTimer);
 hostGuardTimer=setInterval(()=>{
-if(hostLoopActive&&v1.paused&&v1.readyState>=2)tryPlay()
-},1200)
+if(!document.hidden&&hostLoopActive&&v1.paused&&v1.readyState>=2)tryPlay()
+},3000)
 }
 
 function stopHostSeamlessLoop(keepElement=false){
@@ -1721,7 +1303,7 @@ clearTimeout(slotSaveTimer);
 slotSaveTimer=setTimeout(()=>{
 try{
 const out={};
-for(let i=1;i<=8;i++){
+for(let i=1;i<=9;i++){
 if(slotUsernames[i])out[i]={
 slotNum:i,
 nameInput:$(`nametext-slot-${i}`)?.innerText||slotUsernames[i],
@@ -1737,15 +1319,19 @@ localStorage.setItem('jirun_auto_slots_v1',JSON.stringify(out))
 
 function updateSlotDisplay(data){
 const{slotNum,nameInput,initialPoin,profileImg,username,action}=data,n=Number(slotNum);
+if(!Number.isInteger(n)||n<1||n>9)return;
 
+let isNewOwner=!username;
 if(action==='clear_slot'){
 delete slotUsernames[n];
 slotJoinOrder=slotJoinOrder.filter(x=>x!==n);
-slotOwnerGen[n]=(slotOwnerGen[n]||0)+1
+slotOwnerGen[n]=(slotOwnerGen[n]||0)+1;
+isNewOwner=true;
 }
 else if(username){
 const clean=String(username).replace(/^@/,'').toLowerCase();
-if(slotUsernames[n]!==clean){
+isNewOwner=slotUsernames[n]!==clean;
+if(isNewOwner){
 slotOwnerGen[n]=(slotOwnerGen[n]||0)+1;
 slotPoints[n]=0
 }
@@ -1764,6 +1350,7 @@ const cb=$(`coin-badge-${n}`),cc=$(`coincount-slot-${n}`),np=$(`namepill-slot-${
 if(action==='clear_slot'){
 box.classList.remove('has-photo');
 box.style.background='';
+delete box.dataset.bgSrc;
 img.style.display='none';
 img.removeAttribute('src');
 bg.style.display='none';
@@ -1788,7 +1375,9 @@ slotPoints[n]=0;
 return
 }
 
-if(initialPoin!==undefined)slotPoints[n]=Number(initialPoin||0);
+if(initialPoin!==undefined&&(isNewOwner||Number(initialPoin)>0||slotPoints[n]===0)){
+slotPoints[n]=Number(initialPoin||0);
+}
 cc.innerText=formatPoin(slotPoints[n]);
 cb.style.display='flex';
 
@@ -1805,22 +1394,24 @@ else updateMicStatus(n,true)
 if(profileImg){
 ic.style.display='none';
 rq.style.display='none';
-box.style.background='';
+box.classList.add('has-photo');
 
-const activatePhotoCard=()=>{
+if(img.getAttribute('src')!==profileImg){
+img.onload=()=>{
+box.classList.add('has-photo');
+img.style.display='block';
+};
+img.onerror=()=>{
+img.style.display='none';
 box.classList.add('has-photo');
 };
-
-img.onload=activatePhotoCard;
-img.onerror=()=>box.classList.remove('has-photo');
-
 img.src=profileImg;
+}
 img.style.display='block';
-bg.style.display='none';
-ov.style.display='none';
 
-if(img.complete&&img.naturalWidth>0){
-activatePhotoCard()
+if(box.dataset.bgSrc!==profileImg){
+box.dataset.bgSrc=profileImg;
+applySlotAdaptiveBg(n,profileImg,slotOwnerGen[n]);
 }
 }
 }
@@ -2014,6 +1605,7 @@ function handleIncomingMessage(data){
 if(!data)return;
 
 if(data.type==='SET_KOMAL_MODE'||data.type==='UPDATE_KOMAL_MODE'){
+urlModeExplicit='';
 applyKomalMode(data.mode||data.komalMode);
 return
 }
@@ -2031,7 +1623,7 @@ return
 if(data.type==='AUTO_GIFT_RULE_UPDATED'){
 if(data.rule&&typeof data.rule==='object'){
 studioConfig.autoGiftRule=data.rule;
-if(data.rule.komalMode!==undefined)applyKomalMode(data.rule.komalMode);
+if(data.rule.komalMode!==undefined&&!urlModeExplicit)applyKomalMode(data.rule.komalMode);
 }
 return
 }
@@ -2105,11 +1697,11 @@ $('hostPlaceholder').style.display='none'
 updateSlotDisplay(data)
 
 }else if(data.type==='CLEAR_ALL_SLOTS'){
-for(let i=1;i<=8;i++)updateSlotDisplay({slotNum:i,action:'clear_slot'})
+for(let i=1;i<=9;i++)updateSlotDisplay({slotNum:i,action:'clear_slot'})
 
 }else if(data.type==='UPDATE_SLOT_MUTE'||data.type==='SLOT_MUTE_UPDATE'){
 const n=Number(data.slotNum);
-if(n>=1&&n<=8){
+if(n>=1&&n<=9){
 const st=getMuteStatus(data);
 if(st!==null){
 slotMuteStates[n]=st;
@@ -2123,12 +1715,12 @@ updateMicStatus(n,st)
 
 }else if(data.type==='PLAY_GIFT'){
 const t=Number(data.targetSlot);
-const ownerGenSnap=(t>=1&&t<=8)?slotOwnerGen[t]:0;
+const ownerGenSnap=(t>=1&&t<=9)?slotOwnerGen[t]:0;
 
 setTimeout(()=>{
-if(t>=1&&t<=8&&slotOwnerGen[t]!==ownerGenSnap)return;
+if(t>=1&&t<=9&&slotOwnerGen[t]!==ownerGenSnap)return;
 
-if(t>=1&&t<=8){
+if(t>=1&&t<=9){
 slotPoints[t]+=Number(data.increment||0);
 $(`coincount-slot-${t}`).innerText=formatPoin(slotPoints[t]);
 $(`coin-badge-${t}`).style.display='flex';
@@ -2170,8 +1762,13 @@ if(Array.isArray(state.customGifts))studioConfig.customGifts=state.customGifts;
 if(state.giftNames&&typeof state.giftNames==='object')studioConfig.giftNames=state.giftNames;
 if(state.autoGiftRule&&typeof state.autoGiftRule==='object')studioConfig.autoGiftRule=state.autoGiftRule;
 
-const syncedMode=state.komalMode??state.giftNames?.__komalMode??state.autoGiftRule?.komalMode;
-if(syncedMode!==undefined)applyKomalMode(syncedMode);
+const hasSlot9=!!(state.slots&&state.slots[9]&&(state.slots[9].username||state.slots[9].nameInput));
+const syncedMode=hasSlot9?'mode2':(state.komalMode??state.giftNames?.__komalMode??state.autoGiftRule?.komalMode);
+if(urlModeExplicit){
+applyKomalMode(urlModeExplicit);
+}else if(syncedMode!==undefined){
+applyKomalMode(syncedMode);
+}
 
 if(state.hostBottomName!==undefined){
 updateHostBottomName(state.hostBottomName);
@@ -2182,7 +1779,7 @@ updateHostName(state.hostName);
 }
 
 if(state.slots){
-for(let i=1;i<=8;i++){
+for(let i=1;i<=9;i++){
 const s=state.slots[i];
 
 if(s&&(s.username||s.nameInput)){
@@ -2199,7 +1796,7 @@ updateSlotDisplay({slotNum:i,action:'clear_slot'})
 }
 
 if(Array.isArray(state.slotOrder)&&state.slotOrder.length){
-slotJoinOrder=state.slotOrder.map(Number).filter(n=>n>=1&&n<=8&&slotUsernames[n])
+slotJoinOrder=state.slotOrder.map(Number).filter(n=>n>=1&&n<=9&&slotUsernames[n])
 }
 }
 
@@ -2275,16 +1872,10 @@ return hit&&hit.rewardId
 function connectWebSocket(){
 if(manuallyClosed)return;
 if(ws&&(ws.readyState===WebSocket.CONNECTING||ws.readyState===WebSocket.OPEN))return;
-if(!MEDIA_HTTP_BASE){
-console.error('Overlay belum dikonfigurasi: tambahkan parameter ?server=https://alamat-tunnel&access=TOKEN pada URL overlay.');
-return;
-}
 
 try{
-const backend=new URL(MEDIA_HTTP_BASE);
-backend.protocol=backend.protocol==='https:'?'wss:':'ws:';
-if(OVERLAY_ACCESS_TOKEN)backend.searchParams.set('access',OVERLAY_ACCESS_TOKEN);
-ws=new WebSocket(backend.href);
+const proto=(IS_LOCAL_HOST&&(IS_REMOTE_STATIC||location.protocol==='http:'))?'ws:':(location.protocol==='https:'?'wss:':'ws:');
+ws=new WebSocket(`${proto}//${TARGET_HOST}`);
 
 ws.onopen=()=>{
 reconnectDelay=1000
@@ -2335,7 +1926,7 @@ if(Array.isArray(d.customGifts))studioConfig.customGifts=d.customGifts;
 if(d.giftNames&&typeof d.giftNames==='object')studioConfig.giftNames=d.giftNames;
 if(d.autoGiftRule&&typeof d.autoGiftRule==='object')studioConfig.autoGiftRule=d.autoGiftRule;
 const updatedMode=d.komalMode??d.giftNames?.__komalMode??d.autoGiftRule?.komalMode;
-if(updatedMode!==undefined)applyKomalMode(updatedMode);
+if(updatedMode!==undefined&&!urlModeExplicit)applyKomalMode(updatedMode);
 return
 }
 
@@ -2360,10 +1951,11 @@ if(!res.matched)return;
 matchedRewardId=res.rewardId
 }
 
-let assignedSlot=Object.keys(slotUsernames).find(k=>slotUsernames[k]===senderKey);
+const maxSlots=getMaxKomalSlots();
+let assignedSlot=Object.keys(slotUsernames).find(k=>Number(k)>=1&&Number(k)<=maxSlots&&slotUsernames[k]===senderKey);
 
 if(!assignedSlot){
-for(let i=1;i<=8;i++){
+for(let i=1;i<=maxSlots;i++){
 if(!slotUsernames[i]){
 assignedSlot=String(i);
 break
@@ -2371,7 +1963,7 @@ break
 }
 
 if(!assignedSlot){
-const evictNum=Number(slotJoinOrder[0]||1);
+const evictNum=Number(slotJoinOrder.find(x=>Number(x)>=1&&Number(x)<=maxSlots)||1);
 updateSlotDisplay({slotNum:evictNum,action:'clear_slot'});
 assignedSlot=String(evictNum)
 }
@@ -2510,7 +2102,7 @@ reconnectTimer=setTimeout(connectWebSocket,reconnectDelay)
 
 try{
 const ss=JSON.parse(localStorage.getItem('jirun_auto_slots_v1')||'{}');
-for(let i=1;i<=8;i++)if(ss[i])updateSlotDisplay(ss[i])
+for(let i=1;i<=9;i++)if(ss[i])updateSlotDisplay(ss[i])
 }catch(e){}
 
 (async()=>{
@@ -2535,11 +2127,54 @@ if(lsPhoto)setupHostImage(lsPhoto,false)
 
 connectWebSocket();
 
+/* ==========================================
+   WEBGL GIFT RENDERER (NYATU, SINKRON SUARA & VIDEO, RINGAN & HD)
+========================================== */
 let gl=null,glProgram=null,glTexture=null,glBuffers={},glReady=false,canvas2D=null;
-let uTopFadeLoc=null,uSideFadeLoc=null,uMasterAlphaLoc=null;
+let uTopFadeLoc=null,uSideFadeLoc=null,uMasterAlphaLoc=null,uTexelLoc=null,uKeyModeLoc=null,uBlackFloorLoc=null;
 const giftCanvas=$('giftCanvas'),giftVideo=$('giftVideo'),giftOverlay=$('giftOverlayContainer');
 
 let renderActive=false,renderFrameId=null,lastVideoTime=-1,firstFrameShown=false,textureUploadedOnce=false;
+let activeKeyMode=2,activeBlackFloor=0.04,keyModeRechecked=false;
+
+let sampleCanvas=null,sampleCtx=null;
+function detectGiftVideoMode(videoEl){
+try{
+if(!sampleCanvas){
+sampleCanvas=document.createElement('canvas');
+sampleCanvas.width=8;
+sampleCanvas.height=8;
+sampleCtx=sampleCanvas.getContext('2d',{willReadFrequently:true});
+}
+if(!sampleCtx)return null;
+sampleCtx.clearRect(0,0,8,8);
+sampleCtx.drawImage(videoEl,0,0,8,8);
+const d=sampleCtx.getImageData(0,0,8,8).data;
+
+const pts=[
+[0,0],[7,0],[0,7],[7,7],
+[4,0],[4,7],[0,4],[7,4]
+];
+
+let minAlpha=255,greenCount=0,minLuma=255;
+for(const [x,y] of pts){
+const idx=(y*8+x)*4;
+const r=d[idx],g=d[idx+1],b=d[idx+2],a=d[idx+3];
+if(a<minAlpha)minAlpha=a;
+const maxRB=Math.max(r,b);
+if(g>36&&(g-maxRB)>18)greenCount++;
+const luma=Math.max(r,g,b);
+if(luma<minLuma)minLuma=luma;
+}
+
+if(minAlpha<235)return{mode:0,blackFloor:0.02};
+if(greenCount>=4)return{mode:1,blackFloor:0.02};
+const bf=Math.min(0.12,Math.max(0.024,(minLuma/255)+0.014));
+return{mode:2,blackFloor:bf};
+}catch(e){
+return null;
+}
+}
 
 function initWebGL(canvas){
 if(glReady&&gl&&glProgram&&glTexture)return true;
@@ -2548,7 +2183,7 @@ try{
 gl=canvas.getContext('webgl',{
 alpha:true,
 premultipliedAlpha:true,
-antialias:true,
+antialias:false,
 depth:false,
 stencil:false,
 preserveDrawingBuffer:false,
@@ -2564,100 +2199,109 @@ uniform sampler2D u_tex;
 uniform float u_topFade;
 uniform float u_sideFade;
 uniform float u_masterAlpha;
+uniform vec2 u_texel;
+uniform float u_keyMode;
+uniform float u_blackFloor;
 varying vec2 v_tex;
 
-float getGreenScore(vec3 col) {
-  float maxRB = max(col.r, col.b);
-  float diff = col.g - maxRB;
-  return smoothstep(0.06, 0.22, diff) * smoothstep(0.14, 0.34, col.g);
+vec3 sampleSharp(vec3 centerRgb, float strength) {
+  vec3 n = texture2D(u_tex, v_tex + vec2(0.0, -u_texel.y)).rgb;
+  vec3 s = texture2D(u_tex, v_tex + vec2(0.0,  u_texel.y)).rgb;
+  vec3 e = texture2D(u_tex, v_tex + vec2( u_texel.x, 0.0)).rgb;
+  vec3 w = texture2D(u_tex, v_tex + vec2(-u_texel.x, 0.0)).rgb;
+  vec3 detail = centerRgb * 4.0 - (n + s + e + w);
+  return clamp(centerRgb + detail * strength, 0.0, 1.0);
 }
 
 void main() {
   vec4 c = texture2D(u_tex, v_tex);
 
-  vec4 s1 = texture2D(u_tex, vec2(0.05, 0.05));
-  vec4 s2 = texture2D(u_tex, vec2(0.95, 0.05));
-  vec4 s3 = texture2D(u_tex, vec2(0.05, 0.95));
-  vec4 s4 = texture2D(u_tex, vec2(0.95, 0.95));
-  vec4 s5 = texture2D(u_tex, vec2(0.50, 0.04));
-  vec4 s6 = texture2D(u_tex, vec2(0.50, 0.96));
-  vec4 s7 = texture2D(u_tex, vec2(0.04, 0.50));
-  vec4 s8 = texture2D(u_tex, vec2(0.96, 0.50));
-
-  float topMask = pow(smoothstep(0.0, max(u_topFade, 0.01), v_tex.y), 1.3);
+  float topMask = smoothstep(0.0, max(u_topFade, 0.01), v_tex.y);
   float sideMask = (u_sideFade > 0.001)
     ? (smoothstep(0.0, u_sideFade, v_tex.x) * (1.0 - smoothstep(1.0 - u_sideFade, 1.0, v_tex.x)))
     : 1.0;
   float frameFeather = topMask * sideMask * clamp(u_masterAlpha, 0.0, 1.0);
 
-  float minCornerAlpha = min(min(min(s1.a, s2.a), min(s3.a, s4.a)), min(min(s5.a, s6.a), min(s7.a, s8.a)));
-  if (minCornerAlpha < 0.92) {
-    float a = clamp(c.a, 0.0, 1.0) * frameFeather;
-    float luma = dot(c.rgb, vec3(0.299, 0.587, 0.114));
-    vec3 vivid = clamp(mix(vec3(luma), c.rgb, 1.06), 0.0, 1.0);
-    gl_FragColor = vec4(vivid * a, a);
+  if (frameFeather <= 0.002) {
+    gl_FragColor = vec4(0.0);
     return;
   }
 
-  float greenScoreCount =
-    step(0.45, getGreenScore(s1.rgb)) +
-    step(0.45, getGreenScore(s2.rgb)) +
-    step(0.45, getGreenScore(s3.rgb)) +
-    step(0.45, getGreenScore(s4.rgb)) +
-    step(0.45, getGreenScore(s5.rgb)) +
-    step(0.45, getGreenScore(s6.rgb)) +
-    step(0.45, getGreenScore(s7.rgb)) +
-    step(0.45, getGreenScore(s8.rgb));
+  if (u_keyMode < 0.5) {
+    if (c.a <= 0.004) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
+    float a = clamp(c.a, 0.0, 1.0) * frameFeather;
+    vec3 rgb = (c.a > 0.30) ? mix(c.rgb, sampleSharp(c.rgb, 0.18), smoothstep(0.30, 0.85, c.a)) : c.rgb;
+    float luma = dot(rgb, vec3(0.299, 0.587, 0.114));
+    rgb = clamp(mix(vec3(luma), rgb, 1.06), 0.0, 1.0);
+    gl_FragColor = vec4(rgb * a, a);
+    return;
+  }
 
-  if (greenScoreCount >= 4.0) {
+  if (u_keyMode < 1.5) {
     float maxRB = max(c.r, c.b);
     float greenDiff = c.g - maxRB;
-    float keyMask = smoothstep(0.03, 0.18, greenDiff) * smoothstep(0.10, 0.25, c.g);
-    float alpha = (1.0 - keyMask) * frameFeather;
+    float keyMask = smoothstep(0.035, 0.17, greenDiff) * smoothstep(0.11, 0.25, c.g);
+    float fgMask = 1.0 - keyMask;
+    float alpha = fgMask * frameFeather;
+    if (alpha <= 0.004) {
+      gl_FragColor = vec4(0.0);
+      return;
+    }
+
+    vec3 cleanRgb = (fgMask > 0.35) ? mix(c.rgb, sampleSharp(c.rgb, 0.18), smoothstep(0.35, 0.90, fgMask)) : c.rgb;
 
     float spill = smoothstep(0.01, 0.14, greenDiff);
-    vec3 cleanRgb = c.rgb;
-    cleanRgb.g = mix(c.g, min(c.g, maxRB * 1.02 + 0.012), spill);
-    cleanRgb += vec3(0.025) * spill * (1.0 - keyMask);
+    float cMaxRB = max(cleanRgb.r, cleanRgb.b);
+    cleanRgb.g = mix(cleanRgb.g, min(cleanRgb.g, cMaxRB * 1.02 + 0.010), spill);
+    cleanRgb += vec3(0.020) * spill * fgMask;
 
     float luma = dot(cleanRgb, vec3(0.299, 0.587, 0.114));
-    cleanRgb = clamp(mix(vec3(luma), cleanRgb, 1.08), 0.0, 1.0);
+    cleanRgb = clamp(mix(vec3(luma), cleanRgb, 1.07), 0.0, 1.0);
 
     gl_FragColor = vec4(cleanRgb * alpha, alpha);
     return;
   }
 
-  float l1 = max(s1.r, max(s1.g, s1.b));
-  float l2 = max(s2.r, max(s2.g, s2.b));
-  float l3 = max(s3.r, max(s3.g, s3.b));
-  float l4 = max(s4.r, max(s4.g, s4.b));
-  float l5 = max(s5.r, max(s5.g, s5.b));
-  float l6 = max(s6.r, max(s6.g, s6.b));
-  float l7 = max(s7.r, max(s7.g, s7.b));
-  float l8 = max(s8.r, max(s8.g, s8.b));
+  float maxRaw = max(c.r, max(c.g, c.b));
+  if (maxRaw <= u_blackFloor + 0.008) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
 
-  float bgLevel = min(min(min(l1, l2), min(l3, l4)), min(min(l5, l6), min(l7, l8)));
-  float blackFloor = clamp(bgLevel + 0.016, 0.020, 0.14);
+  float invRange = 1.0 / max(1.0 - u_blackFloor, 0.001);
+  vec3 baseRgb = max(c.rgb - vec3(u_blackFloor), vec3(0.0)) * invRange;
 
-  vec3 cleanRgb = max(c.rgb - vec3(blackFloor), vec3(0.0)) / max(1.0 - blackFloor, 0.001);
-  float maxC = max(cleanRgb.r, max(cleanRgb.g, cleanRgb.b));
-  float minC = min(cleanRgb.r, min(cleanRgb.g, cleanRgb.b));
+  float maxC = max(baseRgb.r, max(baseRgb.g, baseRgb.b));
+  float minC = min(baseRgb.r, min(baseRgb.g, baseRgb.b));
   float sat = maxC - minC;
 
-  float gate = smoothstep(0.008, 0.055, maxC);
-  float screenAlpha = maxC;
-  float satMask = smoothstep(0.14, 0.48, sat);
-  float solidAlpha = clamp(maxC * 1.18 + sat * 0.42, 0.0, 1.0);
-  float alpha = mix(screenAlpha, solidAlpha, satMask);
+  float gate = smoothstep(0.010, 0.062, maxC);
+  if (gate <= 0.004) {
+    gl_FragColor = vec4(0.0);
+    return;
+  }
 
-  float luma = dot(cleanRgb, vec3(0.299, 0.587, 0.114));
-  cleanRgb = clamp(mix(vec3(luma), cleanRgb, 1.10), 0.0, 1.0);
+  float screenAlpha = pow(maxC, 0.84);
+  float solidAlpha = smoothstep(0.02, 0.52, maxC + sat * 0.28);
+  float alpha = mix(screenAlpha, solidAlpha, smoothstep(0.08, 0.40, maxC + sat * 0.35));
+
+  vec3 finalRgb = baseRgb;
+  if (alpha > 0.18) {
+    vec3 cleanSharp = max(sampleSharp(c.rgb, 0.18) - vec3(u_blackFloor), vec3(0.0)) * invRange;
+    finalRgb = mix(baseRgb, cleanSharp, smoothstep(0.18, 0.72, alpha));
+  }
+
+  float luma = dot(finalRgb, vec3(0.299, 0.587, 0.114));
+  finalRgb = clamp(mix(vec3(luma), finalRgb, 1.08), 0.0, 1.0);
 
   alpha = clamp(alpha * gate * frameFeather, 0.0, 1.0);
-  cleanRgb *= gate * frameFeather;
-  cleanRgb = min(cleanRgb, vec3(alpha));
+  finalRgb *= gate * frameFeather;
+  finalRgb = min(finalRgb, vec3(alpha));
 
-  gl_FragColor = vec4(cleanRgb, alpha);
+  gl_FragColor = vec4(finalRgb, alpha);
 }`;
 
 function cs(t,s){
@@ -2709,14 +2353,22 @@ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+gl.clearColor(0,0,0,0);
 gl.useProgram(glProgram);
 gl.uniform1i(gl.getUniformLocation(glProgram,'u_tex'),0);
 uTopFadeLoc=gl.getUniformLocation(glProgram,'u_topFade');
 uSideFadeLoc=gl.getUniformLocation(glProgram,'u_sideFade');
 uMasterAlphaLoc=gl.getUniformLocation(glProgram,'u_masterAlpha');
-gl.uniform1f(uTopFadeLoc,0.06);
+uTexelLoc=gl.getUniformLocation(glProgram,'u_texel');
+uKeyModeLoc=gl.getUniformLocation(glProgram,'u_keyMode');
+uBlackFloorLoc=gl.getUniformLocation(glProgram,'u_blackFloor');
+gl.uniform1f(uTopFadeLoc,0.04);
 gl.uniform1f(uSideFadeLoc,0.0);
 gl.uniform1f(uMasterAlphaLoc,1.0);
+gl.uniform2f(uTexelLoc,1/720,1/1280);
+gl.uniform1f(uKeyModeLoc,2.0);
+gl.uniform1f(uBlackFloorLoc,0.04);
 gl.enable(gl.BLEND);
 gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
 glReady=true;
@@ -2758,11 +2410,11 @@ const needsUpload=!textureUploadedOnce||v.currentTime!==lastVideoTime;
 if(needsUpload)lastVideoTime=v.currentTime;
 
 let masterAlpha=1.0;
-if(v.currentTime<0.10){
-masterAlpha*=smoothstepJS(0,0.10,v.currentTime)
+if(v.currentTime<0.08){
+masterAlpha*=smoothstepJS(0,0.08,v.currentTime)
 }
 if(v.duration&&Number.isFinite(v.duration)&&v.duration>0.45){
-const fadeOutDur=Math.min(0.38,v.duration*0.30);
+const fadeOutDur=Math.min(0.32,v.duration*0.26);
 const rem=v.duration-v.currentTime;
 if(rem<fadeOutDur){
 masterAlpha*=smoothstepJS(0,fadeOutDur,rem)
@@ -2771,12 +2423,20 @@ masterAlpha*=smoothstepJS(0,fadeOutDur,rem)
 
 if(glReady&&gl){
 try{
+if(needsUpload&&!keyModeRechecked&&activeKeyMode===2&&v.currentTime>=0.25){
+keyModeRechecked=true;
+const det=detectGiftVideoMode(v);
+if(det){
+activeKeyMode=det.mode;
+activeBlackFloor=det.blackFloor;
+gl.uniform1f(uKeyModeLoc,activeKeyMode);
+gl.uniform1f(uBlackFloorLoc,activeBlackFloor);
+}
+}
+
 gl.uniform1f(uMasterAlphaLoc,masterAlpha);
-gl.clearColor(0,0,0,0);
 gl.clear(gl.COLOR_BUFFER_BIT);
-gl.bindTexture(gl.TEXTURE_2D,glTexture);
 if(needsUpload){
-gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
 textureUploadedOnce=true
 }
@@ -2810,13 +2470,25 @@ renderFrameId=requestAnimationFrame(renderGiftFrame)
 
 function playGiftVideo(src,onFinished){
 const v=giftVideo,c=giftCanvas,ov=giftOverlay,gen=++giftVideoGeneration;
-let finished=false,safetyTimer=null,loadTimer=null;
+let finished=false,started=false,safetyTimer=null,loadTimer=null,canplayFallbackTimer=null;
 
 stopGiftRenderer();
 setHostVolume();
 lastVideoTime=-1;
 firstFrameShown=false;
 textureUploadedOnce=false;
+activeKeyMode=2;
+activeBlackFloor=0.04;
+keyModeRechecked=false;
+
+function cleanupListeners(){
+v.onended=null;
+v.onerror=null;
+v.onloadedmetadata=null;
+v.onloadeddata=null;
+v.oncanplay=null;
+v.onplaying=null;
+}
 
 function finish(){
 if(finished)return;
@@ -2824,6 +2496,7 @@ finished=true;
 
 clearTimeout(safetyTimer);
 clearTimeout(loadTimer);
+clearTimeout(canplayFallbackTimer);
 
 if(gen!==giftVideoGeneration)return;
 
@@ -2837,11 +2510,7 @@ if(gen!==giftVideoGeneration)return;
 stopGiftRenderer();
 ov.style.display='none';
 ov.classList.remove('video-fallback','fading-out');
-
-v.onended=null;
-v.onerror=null;
-v.onloadedmetadata=null;
-v.onplaying=null;
+cleanupListeners();
 
 try{
 v.pause();
@@ -2853,7 +2522,6 @@ v.load()
 
 if(glReady&&gl){
 try{
-gl.clearColor(0,0,0,0);
 gl.clear(gl.COLOR_BUFFER_BIT)
 }catch(e){}
 }
@@ -2868,12 +2536,13 @@ setHostVolume();
 
 if(typeof onFinished==='function')onFinished()
 
-},300)
+},280)
 }
 
 activeFinishHandler=finish;
 ov.style.display='block';
 ov.classList.remove('visible','video-fallback','fading-out');
+cleanupListeners();
 
 try{
 v.pause();
@@ -2893,50 +2562,39 @@ ov.classList.add('video-fallback');
 v.onplaying=()=>{
 if(!finished&&gen===giftVideoGeneration)ov.classList.add('visible')
 }
-}else{
-v.onplaying=null
 }
 
 v.onerror=()=>finish();
 v.onended=()=>finish();
 
-v.onloadedmetadata=async()=>{
-if(finished||gen!==giftVideoGeneration)return;
+async function startPlayback(){
+if(started||finished||gen!==giftVideoGeneration)return;
+started=true;
+clearTimeout(canplayFallbackTimer);
+v.oncanplay=null;
+v.onloadeddata=null;
 
-const ow=v.videoWidth||720,oh=v.videoHeight||1280;
-const sc=Math.min(1,1080/ow,1920/oh);
-const rw=Math.max(1,Math.round(ow*sc)),rh=Math.max(1,Math.round(oh*sc));
-const videoAspect=ow/oh;
-const useCover=videoAspect<0.85;
-
-c.width=rw;
-c.height=rh;
-c.style.width='100%';
-c.style.height='100%';
-c.style.objectFit=useCover?'cover':'contain';
-c.style.objectPosition='center bottom';
-
-if(glReady&&gl){
-gl.viewport(0,0,rw,rh);
-gl.useProgram(glProgram);
-gl.uniform1f(uTopFadeLoc,useCover?0.06:0.24);
-gl.uniform1f(uSideFadeLoc,useCover?0.0:0.06);
-gl.uniform1f(uMasterAlphaLoc,0.0);
-
-const pl=gl.getAttribLocation(glProgram,'a_pos');
-gl.bindBuffer(gl.ARRAY_BUFFER,glBuffers.pos);
-gl.enableVertexAttribArray(pl);
-gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
-
-const tl=gl.getAttribLocation(glProgram,'a_tex');
-gl.bindBuffer(gl.ARRAY_BUFFER,glBuffers.tex);
-gl.enableVertexAttribArray(tl);
-gl.vertexAttribPointer(tl,2,gl.FLOAT,false,0,0);
-
-gl.activeTexture(gl.TEXTURE0);
-gl.bindTexture(gl.TEXTURE_2D,glTexture);
-gl.clearColor(0,0,0,0);
-gl.clear(gl.COLOR_BUFFER_BIT)
+try{
+if(glReady&&gl&&v.readyState>=v.HAVE_CURRENT_DATA){
+const det=detectGiftVideoMode(v);
+if(det){
+activeKeyMode=det.mode;
+activeBlackFloor=det.blackFloor;
+gl.uniform1f(uKeyModeLoc,activeKeyMode);
+gl.uniform1f(uBlackFloorLoc,activeBlackFloor);
+}
+gl.uniform1f(uMasterAlphaLoc,1.0);
+gl.clear(gl.COLOR_BUFFER_BIT);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);
+gl.drawArrays(gl.TRIANGLES,0,6);
+lastVideoTime=v.currentTime;
+textureUploadedOnce=true;
+}
+}catch(e){
+if(e&&e.name==='SecurityError'){
+stopGiftRenderer();
+ov.classList.add('video-fallback');
+}
 }
 
 try{
@@ -2956,7 +2614,7 @@ throw pe
 
 if(finished||gen!==giftVideoGeneration)return;
 
-if(glReady&&gl){
+if(glReady&&gl&&!ov.classList.contains('video-fallback')){
 renderActive=true;
 renderGiftFrame()
 }else{
@@ -2971,7 +2629,72 @@ if(!finished)finish()
 console.error('Video playback error:',e);
 finish()
 }
+}
+
+v.onloadedmetadata=()=>{
+if(finished||gen!==giftVideoGeneration)return;
+
+const ow=v.videoWidth||720,oh=v.videoHeight||1280;
+const rect=ov.getBoundingClientRect();
+const dpr=Math.min(window.devicePixelRatio||1,2);
+const displayMaxW=Math.round((rect.width||540)*dpr);
+const minCrispW=ow>=960?Math.round(ow*0.5):Math.min(ow,540);
+const targetMaxW=Math.min(1080,Math.max(displayMaxW,minCrispW));
+const sc=Math.min(1.0,targetMaxW/ow,1920/oh);
+const rw=Math.max(1,Math.round(ow*sc)),rh=Math.max(1,Math.round(oh*sc));
+const videoAspect=ow/oh;
+const useCover=videoAspect<0.85;
+
+c.width=rw;
+c.height=rh;
+c.style.width='100%';
+c.style.height='100%';
+c.style.objectFit=useCover?'cover':'contain';
+c.style.objectPosition='center bottom';
+
+if(glReady&&gl){
+gl.viewport(0,0,rw,rh);
+gl.useProgram(glProgram);
+gl.uniform1f(uTopFadeLoc,useCover?0.04:0.08);
+gl.uniform1f(uSideFadeLoc,useCover?0.0:0.03);
+gl.uniform1f(uMasterAlphaLoc,0.0);
+gl.uniform2f(uTexelLoc,1/ow,1/oh);
+gl.uniform1f(uKeyModeLoc,2.0);
+gl.uniform1f(uBlackFloorLoc,0.04);
+
+const pl=gl.getAttribLocation(glProgram,'a_pos');
+gl.bindBuffer(gl.ARRAY_BUFFER,glBuffers.pos);
+gl.enableVertexAttribArray(pl);
+gl.vertexAttribPointer(pl,2,gl.FLOAT,false,0,0);
+
+const tl=gl.getAttribLocation(glProgram,'a_tex');
+gl.bindBuffer(gl.ARRAY_BUFFER,glBuffers.tex);
+gl.enableVertexAttribArray(tl);
+gl.vertexAttribPointer(tl,2,gl.FLOAT,false,0,0);
+
+gl.activeTexture(gl.TEXTURE0);
+gl.bindTexture(gl.TEXTURE_2D,glTexture);
+gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+gl.clearColor(0,0,0,0);
+gl.clear(gl.COLOR_BUFFER_BIT)
+}
+
+if(v.readyState>=v.HAVE_FUTURE_DATA){
+startPlayback()
+}
 };
+
+v.onloadeddata=()=>{
+if(finished||started||gen!==giftVideoGeneration)return;
+if(v.readyState>=v.HAVE_FUTURE_DATA){
+startPlayback()
+}else{
+clearTimeout(canplayFallbackTimer);
+canplayFallbackTimer=setTimeout(startPlayback,350)
+}
+};
+
+v.oncanplay=()=>startPlayback();
 
 loadTimer=setTimeout(()=>{
 if(!finished&&v.readyState<v.HAVE_CURRENT_DATA)finish()
@@ -2989,16 +2712,6 @@ v.load()
 
 window.addEventListener('pagehide',()=>{
 giftVideoGeneration++;
-if(smokeRafId!==null){
-cancelAnimationFrame(smokeRafId);
-smokeRafId=null;
-}
-if(smokeResizeObserver){
-smokeResizeObserver.disconnect();
-smokeResizeObserver=null;
-}
-clearInterval(topGiftInterval);
-clearTimeout(topGiftSwapTimeout);
 clearTimeout(giftQueueTimer);
 clearTimeout(reconnectTimer);
 clearTimeout(slotSaveTimer);
