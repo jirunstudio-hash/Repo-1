@@ -209,7 +209,24 @@ return /^[a-zA-Z0-9_-]{1,64}$/.test(r)?r:'default';
 
 const URL_ROOM_PARAM=new URLSearchParams(location.search).get('room')||'';
 let ACTIVE_ROOM_ID=sanitizeRoomId(URL_ROOM_PARAM||'default');
-let channel=null;
+let channel=null,sessionAliveTimer=null,kickedOut=false;
+
+function kickMemberToLogin(){
+if(kickedOut)return;
+kickedOut=true;
+clearInterval(sessionAliveTimer);
+clearTimeout(liveSocketRetry);
+clearTimeout(lowCoinLoopTimer);
+if(liveSocket){
+try{liveSocket.close();}catch(e){}
+liveSocket=null;
+}
+if(channel){
+try{channel.close();}catch(e){}
+channel=null;
+}
+location.replace('/login.html');
+}
 
 function getStorageKey(base){
 return `${base}_${ACTIVE_ROOM_ID}`;
@@ -394,6 +411,7 @@ try{channel.postMessage(fallback);}catch(e){}
 }
 
 function ensureLiveSocket(){
+if(kickedOut)return;
 if(!HAS_BACKEND_URL){
 setLiveConnectionStatus('⚪ Mode Lokal aktif.','#9ca3af');
 return;
@@ -418,6 +436,7 @@ syncConfigToServer();
 liveSocket.onmessage=event=>{
 let data;
 try{data=JSON.parse(event.data);}catch(e){return;}
+if(data.type==='ROOM_REVOKED'){kickMemberToLogin();return;}
 if(data.type==='status'){
 if(data.connected)setLiveConnectionStatus('🟢 LIVE TERHUBUNG: @'+(data.username||liveDesiredUsername),'#4ade80');
 else if(data.connecting)setLiveConnectionStatus('🟡 Sedang menghubungkan @'+(data.username||liveDesiredUsername)+'…','#fbbf24');
@@ -437,6 +456,7 @@ handleServerStudioEvent(data.event);
 liveSocket.onerror=()=>setLiveConnectionStatus('🔴 WebSocket gagal. Pastikan server Node.js berjalan.','#f87171');
 liveSocket.onclose=()=>{
 liveSocket=null;
+if(kickedOut)return;
 if(liveDesiredUsername&&!liveManuallyDisconnected){
 setLiveConnectionStatus('🟡 Server terputus. Mencoba menyambung ulang…','#fbbf24');
 }
@@ -520,7 +540,9 @@ refreshMediaStatusUI();
 
 function handleServerStudioEvent(ev){
 if(!ev)return;
-if(ev.type==='SET_KOMAL_MODE'||ev.type==='UPDATE_KOMAL_MODE'){
+if(ev.type==='ROOM_REVOKED'){
+kickMemberToLogin();
+}else if(ev.type==='SET_KOMAL_MODE'||ev.type==='UPDATE_KOMAL_MODE'){
 const m=normalizeKomalMode(ev.mode||ev.komalMode);
 activeKomalMode=m;
 try{localStorage.setItem(getStorageKey(KOMAL_MODE_KEY),m);}catch(e){}
@@ -1068,12 +1090,13 @@ badgeImg:gift.icon,
 src,
 videoUrl:src,
 fallbackSrc,
+repeatEnd:true,
 iconOnly:false,
 showGiftVideo:true
 };
 sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:video||null},true);
 }else{
-const payload={action:'PLAY_GIFT',giftId:id,giftTitle:gift.name||'Gift',targetSlot,increment:coins,badgeImg:gift.icon,iconOnly:true,showGiftVideo:false,src:''};
+const payload={action:'PLAY_GIFT',giftId:id,giftTitle:gift.name||'Gift',targetSlot,increment:coins,badgeImg:gift.icon,iconOnly:true,showGiftVideo:false,repeatEnd:true,src:''};
 sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:null},true);
 }
 }
@@ -1495,9 +1518,17 @@ setTikTokSearchStatus('Semua kotak berhasil dikosongkan.','#10b981');
 async function resolveActiveMemberRoom(){
 let meUser='',meRole='';
 try{
-const r=await fetch('/api/me');
+const r=await fetch('/api/me',{cache:'no-store'});
+if(r.status===401||r.status===403){
+kickMemberToLogin();
+return;
+}
 if(r.ok){
 const d=await r.json();
+if(d&&d.kicked){
+kickMemberToLogin();
+return;
+}
 meUser=d.username||'';
 meRole=d.role||'';
 if(d.role==='member'&&d.roomId){
@@ -1517,8 +1548,24 @@ history.replaceState(null,'',u.pathname+u.search);
 renderRoomBanner(meUser,meRole);
 }
 
+async function checkMemberSessionAlive(){
+if(kickedOut)return;
+try{
+const r=await fetch('/api/me',{cache:'no-store'});
+if(r.status===401||r.status===403){
+kickMemberToLogin();
+return;
+}
+if(r.ok){
+const d=await r.json();
+if(d&&d.kicked)kickMemberToLogin();
+}
+}catch(e){}
+}
+
 window.onload=async()=>{
 await resolveActiveMemberRoom();
+if(kickedOut)return;
 setupBroadcastChannel();
 renderKomalModeUI(getKomalMode());
 renderLoop1to30Button();
@@ -1546,6 +1593,7 @@ if(ss[i])slotData[i]={name:ss[i].nameInput||ss[i].username,username:String(ss[i]
 }
 }catch(e){}
 renderSlotList();
+sessionAliveTimer=setInterval(checkMemberSessionAlive,3000);
 };
 </script>
 </body>
