@@ -31,7 +31,7 @@ button.primary{background:#059669}
     <div class="link-text-box">
       Link Overlay Khusus Anda: <a id="overlayLink" href="https://jirunstudio-hash.github.io/overlay/overlay.html" target="_blank" rel="noopener">Memuat link overlay…</a>
     </div>
-    <p class="muted" id="roomHint">Link overlay ini khusus untuk akun Anda agar tidak bertabrakan dengan member lain.</p>
+    <p class="muted">Link overlay ini khusus untuk akun Anda agar tidak bertabrakan dengan member lain.</p>
     <div class="btn-row">
       <button type="button" class="primary" id="copyOverlayBtn">Salin Link Overlay</button>
       <button id="out">Keluar</button>
@@ -41,22 +41,27 @@ button.primary{background:#059669}
 <script>
 const OVERLAY_BASE='https://jirunstudio-hash.github.io/overlay/overlay.html';
 let currentOverlayUrl=OVERLAY_BASE;
-(async()=>{
+async function checkSession(initial=false){
   try{
-    const r=await fetch('/api/me');
+    const r=await fetch('/api/me',{cache:'no-store'});
     if(!r.ok)throw Error();
     const d=await r.json();
-    const roomId=String(d.roomId||d.username||'default').trim();
-    currentOverlayUrl=`${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
-    document.getElementById('who').textContent=`Login sebagai: ${d.username} — Room aktif: ${roomId}`;
-    document.getElementById('btnAuction').href=`/auction.html?room=${encodeURIComponent(roomId)}`;
-    const linkEl=document.getElementById('overlayLink');
-    linkEl.href=currentOverlayUrl;
-    linkEl.textContent=currentOverlayUrl;
+    if(d.kicked)throw Error();
+    if(initial){
+      const roomId=String(d.roomId||d.username||'default').trim();
+      currentOverlayUrl=`${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
+      document.getElementById('who').textContent=`Login sebagai: ${d.username} — Room aktif: ${roomId}`;
+      document.getElementById('btnAuction').href=`/auction.html?room=${encodeURIComponent(roomId)}`;
+      const linkEl=document.getElementById('overlayLink');
+      linkEl.href=currentOverlayUrl;
+      linkEl.textContent=currentOverlayUrl;
+    }
   }catch(e){
-    location.href='/login.html';
+    location.replace('/login.html');
   }
-})();
+}
+checkSession(true);
+setInterval(()=>checkSession(false),3000);
 document.getElementById('copyOverlayBtn').onclick=async()=>{
   const btn=document.getElementById('copyOverlayBtn');
   try{
