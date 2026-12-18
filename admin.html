@@ -39,7 +39,6 @@ html,body{
   -webkit-text-size-adjust:100%;
 }
 
-/* Cerah halus Lovable-style ambient glow */
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
@@ -53,7 +52,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .hidden{display:none!important}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
 
-/* TOAST CERAH HALUS */
 .toast{
   position:fixed;left:50%;bottom:20px;z-index:70;
   transform:translate(-50%,14px);opacity:0;pointer-events:none;
@@ -66,7 +64,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
-/* LOGIN */
 .login-screen{
   min-height:100dvh;width:100%;
   display:flex;align-items:center;justify-content:center;
@@ -115,7 +112,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .btn-lovable-lg:disabled{opacity:.5;cursor:not-allowed}
 #loginMsg{margin-top:10px;font-size:12.5px;font-weight:650;color:var(--red);min-height:16px}
 
-/* TOPBAR (JK JIRUN KOMAL DIGESER LEBIH KE BAWAH) */
 .topbar{
   position:sticky;top:0;z-index:30;width:100%;
   background:rgba(248,249,252,.88);backdrop-filter:blur(16px);
@@ -145,7 +141,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 }
 .pulse{width:6px;height:6px;border-radius:50%;background:var(--green)}
 
-/* WORKSPACE */
 .app{width:100%;min-height:100dvh}
 .workspace{width:100%;max-width:1240px;margin:0 auto;padding:18px 12px 46px}
 
@@ -179,7 +174,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   border-color:rgba(225,29,72,.2);
 }
 
-/* COMPOSER */
 .composer{
   width:100%;min-width:0;
   background:rgba(255,255,255,.92);backdrop-filter:blur(14px);
@@ -207,7 +201,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 #msg{margin-top:8px;font-size:12px;font-weight:650;color:var(--red)}
 #msg.ok{color:var(--green)}
 
-/* FILTER BAR */
 .list-bar{
   display:flex;align-items:center;justify-content:space-between;
   gap:8px;flex-wrap:wrap;margin-bottom:10px;
@@ -227,7 +220,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   box-shadow:0 2px 8px rgba(20,24,36,.08);
 }
 
-/* MEMBER CARDS */
 .members-grid{display:grid;grid-template-columns:1fr;gap:10px;width:100%}
 .m-card{
   width:100%;min-width:0;
@@ -284,19 +276,24 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   background:#fff1f2;border:1px solid rgba(225,29,72,.22);
 }
 .live-av{
-  width:36px;height:36px;flex:0 0 36px;
+  width:38px;height:38px;flex:0 0 38px;
   border-radius:999px;object-fit:cover;
-  border:1.5px solid #e11d48;background:#ffe4e6;
+  border:2px solid #e11d48;background:#ffe4e6;
 }
 .live-who{min-width:0;flex:1}
 .live-who strong{display:block;font-size:13px;font-weight:800;color:#881337;overflow-wrap:anywhere}
 .live-who span{display:block;font-size:11px;color:#be123c;overflow-wrap:anywhere}
+.live-badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
 .live-pill{
-  flex:0 0 auto;padding:3.5px 8px;border-radius:6px;
+  padding:3px 8px;border-radius:6px;
   background:#e11d48;color:#ffffff;font-size:10px;font-weight:850;letter-spacing:.4px;
 }
+.viewer-pill{
+  padding:2px 7px;border-radius:999px;
+  background:#ffe4e6;color:#9f1239;border:1px solid rgba(225,29,72,.2);
+  font-size:10.5px;font-weight:750;white-space:nowrap;
+}
 
-/* OVERLAY ROW */
 .ov-strip{
   display:flex;align-items:center;justify-content:space-between;
   gap:8px;flex-wrap:wrap;
@@ -306,7 +303,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .ov-label{font-size:11.5px;font-weight:700;color:var(--muted)}
 .ov-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 
-/* FOOTER CONTROLS */
 .m-foot{
   display:flex;align-items:center;justify-content:space-between;
   gap:8px;flex-wrap:wrap;
@@ -391,7 +387,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="page-head">
       <div>
         <h1>Dashboard Admin</h1>
-        <p>Buat kredensial member, pantau TikTok LIVE, ganti link overlay, dan kelola akun.</p>
+        <p>Buat kredensial member, pantau TikTok LIVE &amp; penonton realtime, ganti link overlay, dan kelola akun.</p>
       </div>
       <div class="head-actions">
         <button class="action-btn emerald" id="openAdminAuction">Auction Admin</button>
@@ -432,6 +428,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 
 <script>
 const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
+const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const AUCTION_PATH = '/auction.html?room=admin_studio';
 const $ = id => document.getElementById(id);
 
@@ -439,6 +436,7 @@ let membersData = [];
 let currentFilter = 'all';
 const revealedPasswords = new Set();
 let toastTimer = null;
+let livePollTimer = null;
 
 function notify(text) {
   const el = $('toast');
@@ -475,7 +473,8 @@ function normalizeMember(raw, idx) {
       avatar: String(tt.avatar || tt.avatarUrl || ''),
       displayName,
       handle,
-      isLive
+      isLive,
+      viewerCount: Math.max(0, Number(tt.viewerCount ?? tt.viewers ?? raw.viewerCount ?? 0) || 0)
     }
   };
 }
@@ -504,12 +503,63 @@ async function copyText(text, label = 'Tersalin') {
   }
 }
 
+function startLivePolling() {
+  clearInterval(livePollTimer);
+  livePollTimer = setInterval(pollLiveStatusRealtime, 3000);
+}
+
+function stopLivePolling() {
+  clearInterval(livePollTimer);
+  livePollTimer = null;
+}
+
+async function pollLiveStatusRealtime() {
+  if (document.hidden || $('panel').classList.contains('hidden') || !membersData.length) return;
+  try {
+    const r = await fetch(`${BACKEND_URL}/api/rooms-status`, { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    const rooms = (d && d.rooms) ? d.rooms : {};
+    let changed = false;
+
+    membersData.forEach(m => {
+      const st = rooms[m.roomId] || null;
+      const nextLive = Boolean(m.active && st && st.isLive);
+      const nextName = st ? String(st.displayName || '') : '';
+      const nextHandle = st ? String(st.handle || '') : '';
+      const nextAv = st ? String(st.avatar || '') : '';
+      const nextViewers = st ? Math.max(0, Number(st.viewerCount || 0) || 0) : 0;
+
+      if (
+        m.tiktok.isLive !== nextLive ||
+        m.tiktok.displayName !== nextName ||
+        m.tiktok.handle !== nextHandle ||
+        m.tiktok.avatar !== nextAv ||
+        m.tiktok.viewerCount !== nextViewers
+      ) {
+        m.tiktok = {
+          isLive: nextLive,
+          displayName: nextName,
+          handle: nextHandle,
+          avatar: nextAv,
+          viewerCount: nextViewers
+        };
+        changed = true;
+      }
+    });
+
+    if (changed) renderMembers();
+  } catch (_) {}
+}
+
 function showDashboard() {
   $('login').classList.add('hidden');
   $('panel').classList.remove('hidden');
+  startLivePolling();
 }
 
 function showLogin() {
+  stopLivePolling();
   $('panel').classList.add('hidden');
   $('login').classList.remove('hidden');
 }
@@ -636,6 +686,7 @@ function renderMembers() {
 
       const av = document.createElement('img');
       av.className = 'live-av';
+      av.referrerPolicy = 'no-referrer';
       av.src = m.tiktok.avatar || defaultAvatar(m.tiktok.displayName || m.tiktok.handle);
       av.alt = m.tiktok.displayName || m.tiktok.handle;
       av.onerror = () => { av.src = defaultAvatar(m.tiktok.displayName || m.tiktok.handle); };
@@ -648,11 +699,19 @@ function renderMembers() {
       wSub.textContent = m.tiktok.handle || '';
       who.append(wName, wSub);
 
+      const badges = document.createElement('div');
+      badges.className = 'live-badges';
+
       const pill = document.createElement('span');
       pill.className = 'live-pill';
       pill.textContent = 'LIVE';
 
-      liveBox.append(av, who, pill);
+      const viewers = document.createElement('span');
+      viewers.className = 'viewer-pill mono';
+      viewers.textContent = `${Number(m.tiktok.viewerCount || 0).toLocaleString('id-ID')} penonton`;
+
+      badges.append(pill, viewers);
+      liveBox.append(av, who, badges);
       card.append(liveBox);
     }
 
@@ -750,6 +809,7 @@ async function load() {
   const d = await api('/api/admin');
   membersData = (d.members || []).map(normalizeMember);
   renderMembers();
+  pollLiveStatusRealtime();
 }
 
 document.querySelectorAll('.seg-btn').forEach(btn => {
