@@ -1,3 +1,29 @@
-const crypto=require('crypto');const {readDb,writeDb}=require('../lib/db');const {sign,cookie,checkPassword}=require('../lib/auth');
-function makeRoomId(username){const slug=String(username||'user').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||'user';return`${slug}_${crypto.randomBytes(4).toString('hex')}`}
-module.exports=async(req,res)=>{if(req.method!=='POST')return res.status(405).json({error:'Method tidak diizinkan'});try{const {username,password}=req.body||{};if(!username||!password)return res.status(400).json({error:'Isi username dan password'});const db=await readDb();const m=(db.members||[]).find(x=>x.username.toLowerCase()===String(username).trim().toLowerCase());if(!m||!m.active||!checkPassword(password,m.salt,m.passwordHash))return res.status(401).json({error:'Akun tidak ditemukan, password salah, atau akses dinonaktifkan'});if(!m.roomId){m.roomId=makeRoomId(m.username);await writeDb(db)}cookie(res,sign({role:'member',id:m.id,username:m.username,roomId:m.roomId,exp:Date.now()+12*60*60*1000}));return res.status(200).json({ok:true,username:m.username,roomId:m.roomId})}catch(e){return res.status(500).json({error:e.message})}};
+const crypto=require('crypto');
+const {readDb,writeDb}=require('../lib/db');
+const {sign,cookie,checkPassword}=require('../lib/auth');
+
+function makeRoomId(username){
+  const slug=String(username||'user').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,12)||'user';
+  return `${slug}_${crypto.randomBytes(4).toString('hex')}`;
+}
+
+module.exports=async(req,res)=>{
+  if(req.method!=='POST')return res.status(405).json({error:'Method tidak diizinkan'});
+  try{
+    const {username,password}=req.body||{};
+    if(!username||!password)return res.status(400).json({error:'Isi username dan password'});
+    const db=await readDb();
+    const m=(db.members||[]).find(x=>x.username.toLowerCase()===String(username).trim().toLowerCase());
+    if(!m||!m.active||!checkPassword(password,m.salt,m.passwordHash)){
+      return res.status(401).json({error:'Akun tidak ditemukan, password salah, atau akses dinonaktifkan'});
+    }
+    if(!m.roomId){
+      m.roomId=makeRoomId(m.username);
+      await writeDb(db);
+    }
+    cookie(res,sign({role:'member',id:m.id,username:m.username,roomId:m.roomId,exp:Date.now()+12*60*60*1000}));
+    return res.status(200).json({ok:true,username:m.username,roomId:m.roomId});
+  }catch(e){
+    return res.status(500).json({error:e.message});
+  }
+};
