@@ -1,80 +1,412 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Member - JIRUN KOMAL</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f8f9fc">
+<title>JIRUN KOMAL</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f4f6fb;color:#172033;font:15px system-ui}
-.wrap{max-width:760px;margin:50px auto;padding:18px}
-.card{background:#fff;border:1px solid #e4e8f0;border-radius:18px;padding:24px;margin:14px 0}
-h1{margin-top:0}
-.links{display:grid;grid-template-columns:1fr;gap:12px}
-a.btn{display:block;padding:18px;border-radius:12px;background:#315efb;color:white;text-decoration:none;font-weight:700;text-align:center}
-.link-text-box{margin-top:14px;padding:12px 14px;border-radius:10px;background:#f4f6fb;border:1px solid #e4e8f0;word-break:break-all;font-size:13px}
-.link-text-box a{color:#315efb;font-weight:600;text-decoration:underline}
-.muted{color:#667085}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-button{padding:10px 15px;border:0;border-radius:9px;background:#667085;color:white;cursor:pointer;font-weight:600}
-button.primary{background:#059669}
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+:root{
+  --bg:#f8f9fc;
+  --surface:#ffffff;
+  --surface-soft:#f3f5fa;
+  --ink:#141824;
+  --muted:#5f697d;
+  --faint:#8b95a8;
+  --line:rgba(20,24,36,.08);
+  --line-accent:rgba(124,58,237,.28);
+  --lovable:linear-gradient(135deg,#6366f1 0%,#8b5cf6 52%,#ec4899 100%);
+  --lovable-tint:rgba(139,92,246,.1);
+  --green:#059669;
+  --green-tint:rgba(5,150,105,.1);
+  --red:#e11d48;
+  --red-tint:rgba(225,29,72,.09);
+  --shadow-md:0 18px 44px -14px rgba(99,102,241,.18);
+}
+html,body{
+  width:100%;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px 14px;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(620px circle at 15% 12%,rgba(139,92,246,.15),transparent 62%),
+    radial-gradient(560px circle at 85% 18%,rgba(236,72,153,.12),transparent 60%),
+    radial-gradient(680px circle at 50% 96%,rgba(99,102,241,.12),transparent 65%);
+}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+
+.wrap{
+  width:min(480px,100%);
+}
+.card{
+  width:100%;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(18px);
+  border:1px solid var(--line);
+  border-radius:26px;
+  padding:24px 20px;
+  box-shadow:var(--shadow-md);
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.top-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.mark{
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:var(--lovable);
+  color:#ffffff;
+  font-weight:900;
+  font-size:15px;
+  letter-spacing:-.4px;
+  box-shadow:0 10px 22px rgba(124,58,237,.25);
+}
+.brand-meta strong{
+  display:block;
+  font-size:15.5px;
+  font-weight:850;
+  letter-spacing:-.25px;
+  color:var(--ink);
+}
+.brand-meta span{
+  display:block;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:var(--green-tint);
+  color:var(--green);
+  border:1px solid rgba(5,150,105,.18);
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
+
+.user-box{
+  padding:12px 14px;
+  border-radius:14px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.user-box-left span{
+  display:block;
+  font-size:10.5px;
+  font-weight:750;
+  text-transform:uppercase;
+  letter-spacing:.45px;
+  color:var(--faint);
+}
+.user-box-left strong{
+  display:block;
+  font-size:15px;
+  font-weight:800;
+  color:var(--ink);
+}
+.room-pill{
+  padding:4px 10px;
+  border-radius:999px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-size:11.5px;
+  font-weight:700;
+}
+
+.btn-auction{
+  width:100%;
+  padding:16px;
+  border-radius:14px;
+  background:var(--lovable);
+  color:#ffffff;
+  font-size:15px;
+  font-weight:800;
+  text-align:center;
+  box-shadow:0 12px 24px rgba(124,58,237,.25);
+  transition:filter .15s,transform .1s;
+}
+.btn-auction:hover{filter:brightness(1.05)}
+.btn-auction:active{transform:scale(.988)}
+.btn-auction:disabled{opacity:.55;cursor:wait}
+
+.overlay-box{
+  padding:14px;
+  border-radius:16px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.overlay-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.overlay-head strong{
+  font-size:12.5px;
+  font-weight:800;
+  color:var(--ink);
+}
+.overlay-head span{
+  font-size:10.5px;
+  font-weight:700;
+  color:#6d28d9;
+  background:var(--lovable-tint);
+  padding:3px 8px;
+  border-radius:999px;
+}
+.overlay-url{
+  padding:10px 12px;
+  border-radius:10px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  font-size:12.5px;
+  font-weight:650;
+  color:#315efb;
+  word-break:break-all;
+  -webkit-user-select:text;
+  user-select:text;
+}
+.overlay-note{
+  font-size:11.5px;
+  color:var(--muted);
+  line-height:1.45;
+}
+.btn-row{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+}
+.btn-copy{
+  padding:11px 14px;
+  border-radius:11px;
+  background:var(--green);
+  color:#ffffff;
+  font-size:13px;
+  font-weight:800;
+  transition:filter .15s,transform .1s;
+}
+.btn-copy:hover{filter:brightness(1.06)}
+.btn-copy:active{transform:scale(.985)}
+.btn-open-ov{
+  padding:11px 14px;
+  border-radius:11px;
+  background:#ffffff;
+  color:var(--ink);
+  border:1px solid var(--line);
+  font-size:13px;
+  font-weight:750;
+}
+.btn-open-ov:hover{border-color:var(--line-accent)}
+
+.foot{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+}
+.foot-note{
+  font-size:10.5px;
+  letter-spacing:.45px;
+  color:var(--faint);
+}
+.btn-out{
+  padding:8.5px 14px;
+  border-radius:10px;
+  background:var(--red-tint);
+  color:var(--red);
+  border:1px solid rgba(225,29,72,.2);
+  font-size:12.5px;
+  font-weight:750;
+}
+.btn-out:active{transform:scale(.98)}
 </style>
 </head>
-<body>
+<body oncontextmenu="return false" ondragstart="return false">
 <main class="wrap">
   <section class="card">
-    <h1>JIRUN KOMAL</h1>
-    <p class="muted" id="who">Memeriksa sesi member…</p>
-    <div class="links">
-      <a class="btn" id="btnAuction" href="/auction.html">Buka Auction Member</a>
+    <div class="top-row">
+      <div class="brand">
+        <div class="mark">JK</div>
+        <div class="brand-meta">
+          <strong>JIRUN KOMAL</strong>
+          <span>Panel Member</span>
+        </div>
+      </div>
+      <span class="badge"><span class="dot"></span>Aktif</span>
     </div>
-    <div class="link-text-box">
-      Link Overlay Khusus Anda: <a id="overlayLink" href="https://jirunstudio-hash.github.io/overlay/overlay.html" target="_blank" rel="noopener">Memuat link overlay…</a>
+
+    <div class="user-box">
+      <div class="user-box-left">
+        <span>Akun Member</span>
+        <strong id="who">Memeriksa sesi…</strong>
+      </div>
+      <span class="room-pill mono" id="roomBadge">Room: -</span>
     </div>
-    <p class="muted">Link overlay ini khusus untuk akun Anda agar tidak bertabrakan dengan member lain.</p>
-    <div class="btn-row">
-      <button type="button" class="primary" id="copyOverlayBtn">Salin Link Overlay</button>
-      <button id="out">Keluar</button>
+
+    <button type="button" class="btn-auction" id="btnAuction" disabled>Buka Auction Member</button>
+
+    <div class="overlay-box">
+      <div class="overlay-head">
+        <strong>Link Overlay Khusus Anda</strong>
+        <span>Privat Room</span>
+      </div>
+      <div class="overlay-url mono" id="overlayText">Memuat link overlay…</div>
+      <p class="overlay-note">Link overlay ini khusus untuk akun Anda agar tidak bertabrakan dengan member lain.</p>
+      <div class="btn-row">
+        <button type="button" class="btn-copy" id="copyOverlayBtn">Salin Link Overlay</button>
+        <button type="button" class="btn-open-ov" id="openOverlayBtn">Buka</button>
+      </div>
+    </div>
+
+    <div class="foot">
+      <span class="foot-note">JIRUN KOMAL · MEMBER</span>
+      <button type="button" class="btn-out" id="out">Keluar</button>
     </div>
   </section>
 </main>
+
 <script>
-const OVERLAY_BASE='https://jirunstudio-hash.github.io/overlay/overlay.html';
-let currentOverlayUrl=OVERLAY_BASE;
-async function checkSession(initial=false){
-  try{
-    const r=await fetch('/api/me',{cache:'no-store'});
-    if(!r.ok)throw Error();
-    const d=await r.json();
-    if(d.kicked)throw Error();
-    if(initial){
-      const roomId=String(d.roomId||d.username||'default').trim();
-      currentOverlayUrl=`${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
-      document.getElementById('who').textContent=`Login sebagai: ${d.username} — Room aktif: ${roomId}`;
-      document.getElementById('btnAuction').href=`/auction.html?room=${encodeURIComponent(roomId)}`;
-      const linkEl=document.getElementById('overlayLink');
-      linkEl.href=currentOverlayUrl;
-      linkEl.textContent=currentOverlayUrl;
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  const k = String(e.key || '').toLowerCase();
+  if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+    e.preventDefault();
+  }
+});
+
+const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
+let currentOverlayUrl = OVERLAY_BASE;
+let currentAuctionPath = '/auction.html';
+let lastRoomId = '';
+
+const btnAuction = document.getElementById('btnAuction');
+const overlayTextEl = document.getElementById('overlayText');
+const copyBtn = document.getElementById('copyOverlayBtn');
+
+async function checkSession() {
+  try {
+    const r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
+    if (!r.ok) throw Error();
+    const d = await r.json();
+    if (d.kicked) throw Error();
+
+    const roomId = String(d.roomId || d.username || 'default').trim();
+    document.getElementById('who').textContent = d.username || 'Member';
+    document.getElementById('roomBadge').textContent = `Room: ${roomId}`;
+
+    if (roomId !== lastRoomId) {
+      lastRoomId = roomId;
+      currentOverlayUrl = `${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
+      currentAuctionPath = `/auction.html?room=${encodeURIComponent(roomId)}`;
+      overlayTextEl.textContent = currentOverlayUrl;
+      btnAuction.disabled = false;
     }
-  }catch(e){
+  } catch (e) {
     location.replace('/login.html');
   }
 }
-checkSession(true);
-setInterval(()=>checkSession(false),3000);
-document.getElementById('copyOverlayBtn').onclick=async()=>{
-  const btn=document.getElementById('copyOverlayBtn');
-  try{
+
+checkSession();
+setInterval(checkSession, 3000);
+
+btnAuction.onclick = () => {
+  location.href = currentAuctionPath;
+};
+
+document.getElementById('openOverlayBtn').onclick = () => {
+  window.open(currentOverlayUrl, '_blank', 'noopener,noreferrer');
+};
+
+copyBtn.onclick = async () => {
+  let ok = false;
+  try {
     await navigator.clipboard.writeText(currentOverlayUrl);
-    btn.textContent='Tersalin!';
-    setTimeout(()=>btn.textContent='Salin Link Overlay',1500);
-  }catch(e){
-    prompt('Salin link overlay Anda:',currentOverlayUrl);
+    ok = true;
+  } catch (_) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = currentOverlayUrl;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (_) {}
+  }
+  if (ok) {
+    copyBtn.textContent = 'Tersalin!';
+    setTimeout(() => { copyBtn.textContent = 'Salin Link Overlay'; }, 1500);
+  } else {
+    prompt('Salin link overlay Anda:', currentOverlayUrl);
   }
 };
-document.getElementById('out').onclick=async()=>{
-  await fetch('/api/logout',{method:'POST'});
-  location.href='/login.html';
+
+document.getElementById('out').onclick = async () => {
+  try {
+    await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+  } catch (_) {}
+  location.replace('/login.html');
 };
 </script>
 </body>
