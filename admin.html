@@ -53,7 +53,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
 
 .toast{
-  position:fixed;left:50%;bottom:20px;z-index:70;
+  position:fixed;left:50%;bottom:20px;z-index:90;
   transform:translate(-50%,14px);opacity:0;pointer-events:none;
   background:#ffffff;border:1px solid var(--line-accent);
   color:var(--ink);padding:10px 16px;border-radius:999px;
@@ -270,10 +270,13 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 }
 
 /* ACTIVE LIVE TIKTOK BANNER */
-.live-strip{
-  display:flex;align-items:center;gap:10px;min-width:0;
+.live-wrap{
+  display:flex;flex-direction:column;gap:7px;
   padding:8px 10px;border-radius:12px;
   background:#fff1f2;border:1px solid rgba(225,29,72,.22);
+}
+.live-strip{
+  display:flex;align-items:center;gap:10px;min-width:0;
 }
 .live-av{
   width:38px;height:38px;flex:0 0 38px;
@@ -292,6 +295,22 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   padding:2px 7px;border-radius:999px;
   background:#ffe4e6;color:#9f1239;border:1px solid rgba(225,29,72,.2);
   font-size:10.5px;font-weight:750;white-space:nowrap;
+}
+.live-watch-row{
+  display:flex;gap:6px;
+}
+.watch-live-btn{
+  flex:1;padding:7px 10px;border-radius:9px;
+  background:#e11d48;color:#ffffff;
+  font-size:11.5px;font-weight:800;
+  transition:filter .15s;
+}
+.watch-live-btn:hover{filter:brightness(1.06)}
+.watch-tiktok-btn{
+  padding:7px 10px;border-radius:9px;
+  background:#ffffff;color:#9f1239;
+  border:1px solid rgba(225,29,72,.22);
+  font-size:11.5px;font-weight:750;
 }
 
 .ov-strip{
@@ -331,6 +350,46 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 }
 .foot-note{text-align:center;color:var(--faint);font-size:10.5px;letter-spacing:.5px;padding:18px 8px 4px}
 
+/* LIVE WATCH MODAL */
+.watch-modal{
+  position:fixed;inset:0;z-index:80;
+  display:flex;align-items:center;justify-content:center;
+  padding:14px;background:rgba(15,23,42,.72);backdrop-filter:blur(8px);
+}
+.watch-box{
+  width:100%;max-width:440px;
+  background:#ffffff;border-radius:20px;overflow:hidden;
+  border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.35);
+  display:flex;flex-direction:column;
+}
+.watch-head{
+  padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border-bottom:1px solid var(--line);background:#ffffff;
+}
+.watch-title strong{display:block;font-size:14px;font-weight:800;color:var(--ink)}
+.watch-title span{display:block;font-size:11.5px;color:var(--muted)}
+.watch-close{
+  padding:6px 11px;border-radius:9px;background:var(--red-tint);color:var(--red);
+  font-size:12px;font-weight:800;
+}
+.watch-stage{
+  position:relative;width:100%;aspect-ratio:9/14;max-height:66dvh;
+  background:#09090d;display:flex;align-items:center;justify-content:center;
+}
+.watch-video{
+  width:100%;height:100%;object-fit:contain;background:#000;display:block;
+}
+.watch-status{
+  position:absolute;bottom:10px;left:10px;right:10px;
+  padding:7px 10px;border-radius:10px;
+  background:rgba(0,0,0,.72);color:#ffffff;font-size:11.5px;text-align:center;
+  pointer-events:none;
+}
+.watch-foot{
+  padding:10px 14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;
+  background:var(--surface-soft);border-top:1px solid var(--line);
+}
+
 @media(min-width:768px){
   .topbar-inner{padding:34px 24px 16px}
   .workspace{padding:22px 24px 52px}
@@ -350,6 +409,26 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 <body>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="watchModal" class="watch-modal hidden" role="dialog" aria-modal="true" aria-label="Layar LIVE Member">
+  <div class="watch-box">
+    <div class="watch-head">
+      <div class="watch-title">
+        <strong id="watchName">LIVE Member</strong>
+        <span id="watchHandle">@username</span>
+      </div>
+      <button type="button" class="watch-close" id="watchClose">Tutup ✕</button>
+    </div>
+    <div class="watch-stage">
+      <video id="watchVideo" class="watch-video" controls playsinline autoplay></video>
+      <div id="watchStatus" class="watch-status">Memuat layar LIVE…</div>
+    </div>
+    <div class="watch-foot">
+      <button type="button" class="mini-btn" id="watchReload">Muat Ulang Stream</button>
+      <button type="button" class="mini-btn accent" id="watchOpenTikTok">Buka di TikTok</button>
+    </div>
+  </div>
+</div>
 
 <section class="login-screen" id="login">
   <div class="login-card">
@@ -387,7 +466,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="page-head">
       <div>
         <h1>Dashboard Admin</h1>
-        <p>Buat kredensial member, pantau TikTok LIVE &amp; penonton realtime, ganti link overlay, dan kelola akun.</p>
+        <p>Buat kredensial member, pantau &amp; tonton TikTok LIVE realtime, ganti link overlay, dan kelola akun.</p>
       </div>
       <div class="head-actions">
         <button class="action-btn emerald" id="openAdminAuction">Auction Admin</button>
@@ -438,6 +517,137 @@ const revealedPasswords = new Set();
 let toastTimer = null;
 let livePollTimer = null;
 
+let activeHls = null;
+let activeMpegts = null;
+let currentWatchMember = null;
+const scriptCache = new Map();
+
+function loadExternalScript(src) {
+  if (scriptCache.has(src)) return scriptCache.get(src);
+  const p = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Gagal memuat player'));
+    document.head.appendChild(s);
+  });
+  scriptCache.set(src, p);
+  return p;
+}
+
+function setWatchStatus(text, hide = false) {
+  const el = $('watchStatus');
+  el.textContent = text;
+  el.classList.toggle('hidden', hide);
+}
+
+function destroyActivePlayers() {
+  const video = $('watchVideo');
+  if (activeHls) {
+    try { activeHls.destroy(); } catch (_) {}
+    activeHls = null;
+  }
+  if (activeMpegts) {
+    try {
+      activeMpegts.pause();
+      activeMpegts.unload();
+      activeMpegts.detachMediaElement();
+      activeMpegts.destroy();
+    } catch (_) {}
+    activeMpegts = null;
+  }
+  try {
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  } catch (_) {}
+}
+
+function closeLiveViewer() {
+  currentWatchMember = null;
+  destroyActivePlayers();
+  $('watchModal').classList.add('hidden');
+}
+
+async function startFlvPlayer(roomId) {
+  const video = $('watchVideo');
+  const flvUrl = `${BACKEND_URL}/api/live-flv?room=${encodeURIComponent(roomId)}&_=${Date.now()}`;
+  setWatchStatus('Menyambungkan stream FLV…');
+
+  await loadExternalScript('https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js');
+  if (!currentWatchMember || currentWatchMember.roomId !== roomId) return;
+
+  if (!window.mpegts || !window.mpegts.isSupported()) {
+    setWatchStatus('Browser tidak mendukung stream FLV. Gunakan tombol "Buka di TikTok".');
+    return;
+  }
+
+  destroyActivePlayers();
+  activeMpegts = window.mpegts.createPlayer(
+    { type: 'flv', isLive: true, url: flvUrl },
+    { enableWorker: false, enableStashBuffer: false, lazyLoad: false }
+  );
+  activeMpegts.attachMediaElement(video);
+  activeMpegts.on(window.mpegts.Events.ERROR, () => {
+    setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang Stream" atau "Buka di TikTok".');
+  });
+  video.onplaying = () => setWatchStatus('', true);
+  activeMpegts.load();
+  video.play().catch(() => setWatchStatus('Klik tombol Play pada video untuk memutar.'));
+}
+
+async function openLiveViewer(member) {
+  currentWatchMember = member;
+  $('watchName').textContent = member.tiktok.displayName || member.username;
+  $('watchHandle').textContent = member.tiktok.handle || `@${member.username}`;
+  $('watchModal').classList.remove('hidden');
+
+  const roomId = member.roomId || member.username;
+  const hlsUrl = `${BACKEND_URL}/api/live-hls?room=${encodeURIComponent(roomId)}&_=${Date.now()}`;
+  const video = $('watchVideo');
+
+  destroyActivePlayers();
+  setWatchStatus('Menghubungkan ke layar LIVE…');
+
+  try {
+    if (member.tiktok.hasHls !== false) {
+      if (video.canPlayType('application/vnd.apple.mpegurl')) {
+        video.src = hlsUrl;
+        video.onplaying = () => setWatchStatus('', true);
+        video.onerror = () => startFlvPlayer(roomId).catch(() => {});
+        await video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
+        return;
+      }
+
+      await loadExternalScript('https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js');
+      if (!currentWatchMember || currentWatchMember.roomId !== roomId) return;
+
+      if (window.Hls && window.Hls.isSupported()) {
+        activeHls = new window.Hls({ lowLatencyMode: true, backBufferLength: 15 });
+        activeHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
+        });
+        activeHls.on(window.Hls.Events.ERROR, (_, data) => {
+          if (data && data.fatal) {
+            startFlvPlayer(roomId).catch(() => {
+              setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang Stream" atau "Buka di TikTok".');
+            });
+          }
+        });
+        video.onplaying = () => setWatchStatus('', true);
+        activeHls.loadSource(hlsUrl);
+        activeHls.attachMedia(video);
+        return;
+      }
+    }
+
+    await startFlvPlayer(roomId);
+  } catch (err) {
+    setWatchStatus(err.message || 'Gagal memuat layar LIVE. Gunakan "Buka di TikTok".');
+  }
+}
+
 function notify(text) {
   const el = $('toast');
   el.textContent = text;
@@ -474,7 +684,9 @@ function normalizeMember(raw, idx) {
       displayName,
       handle,
       isLive,
-      viewerCount: Math.max(0, Number(tt.viewerCount ?? tt.viewers ?? raw.viewerCount ?? 0) || 0)
+      viewerCount: Math.max(0, Number(tt.viewerCount ?? tt.viewers ?? raw.viewerCount ?? 0) || 0),
+      hasHls: Boolean(tt.hasHls),
+      hasFlv: Boolean(tt.hasFlv)
     }
   };
 }
@@ -529,20 +741,26 @@ async function pollLiveStatusRealtime() {
       const nextHandle = st ? String(st.handle || '') : '';
       const nextAv = st ? String(st.avatar || '') : '';
       const nextViewers = st ? Math.max(0, Number(st.viewerCount || 0) || 0) : 0;
+      const nextHls = Boolean(st && st.hasHls);
+      const nextFlv = Boolean(st && st.hasFlv);
 
       if (
         m.tiktok.isLive !== nextLive ||
         m.tiktok.displayName !== nextName ||
         m.tiktok.handle !== nextHandle ||
         m.tiktok.avatar !== nextAv ||
-        m.tiktok.viewerCount !== nextViewers
+        m.tiktok.viewerCount !== nextViewers ||
+        m.tiktok.hasHls !== nextHls ||
+        m.tiktok.hasFlv !== nextFlv
       ) {
         m.tiktok = {
           isLive: nextLive,
           displayName: nextName,
           handle: nextHandle,
           avatar: nextAv,
-          viewerCount: nextViewers
+          viewerCount: nextViewers,
+          hasHls: nextHls,
+          hasFlv: nextFlv
         };
         changed = true;
       }
@@ -560,6 +778,7 @@ function showDashboard() {
 
 function showLogin() {
   stopLivePolling();
+  closeLiveViewer();
   $('panel').classList.add('hidden');
   $('login').classList.remove('hidden');
 }
@@ -681,6 +900,9 @@ function renderMembers() {
     card.append(strip);
 
     if (m.tiktok && m.tiktok.isLive && (m.tiktok.displayName || m.tiktok.handle)) {
+      const liveWrap = document.createElement('div');
+      liveWrap.className = 'live-wrap';
+
       const liveBox = document.createElement('div');
       liveBox.className = 'live-strip';
 
@@ -712,7 +934,28 @@ function renderMembers() {
 
       badges.append(pill, viewers);
       liveBox.append(av, who, badges);
-      card.append(liveBox);
+
+      const watchRow = document.createElement('div');
+      watchRow.className = 'live-watch-row';
+
+      const watchBtn = document.createElement('button');
+      watchBtn.type = 'button';
+      watchBtn.className = 'watch-live-btn';
+      watchBtn.textContent = 'Tonton Layar LIVE';
+      watchBtn.onclick = () => openLiveViewer(m);
+
+      const ttBtn = document.createElement('button');
+      ttBtn.type = 'button';
+      ttBtn.className = 'watch-tiktok-btn';
+      ttBtn.textContent = 'TikTok';
+      ttBtn.onclick = () => {
+        const cleanHandle = String(m.tiktok.handle || m.username || '').replace(/^@+/, '');
+        if (cleanHandle) window.open(`https://www.tiktok.com/@${encodeURIComponent(cleanHandle)}/live`, '_blank', 'noopener,noreferrer');
+      };
+
+      watchRow.append(watchBtn, ttBtn);
+      liveWrap.append(liveBox, watchRow);
+      card.append(liveWrap);
     }
 
     const ovStrip = document.createElement('div');
@@ -811,6 +1054,19 @@ async function load() {
   renderMembers();
   pollLiveStatusRealtime();
 }
+
+$('watchClose').onclick = closeLiveViewer;
+$('watchModal').onclick = e => {
+  if (e.target === $('watchModal')) closeLiveViewer();
+};
+$('watchReload').onclick = () => {
+  if (currentWatchMember) openLiveViewer(currentWatchMember);
+};
+$('watchOpenTikTok').onclick = () => {
+  if (!currentWatchMember) return;
+  const cleanHandle = String(currentWatchMember.tiktok.handle || currentWatchMember.username || '').replace(/^@+/, '');
+  if (cleanHandle) window.open(`https://www.tiktok.com/@${encodeURIComponent(cleanHandle)}/live`, '_blank', 'noopener,noreferrer');
+};
 
 document.querySelectorAll('.seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
