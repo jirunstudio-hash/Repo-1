@@ -28,6 +28,8 @@
   --red-tint:rgba(225,29,72,.09);
   --green:#059669;
   --green-tint:rgba(5,150,105,.1);
+  --amber:#d97706;
+  --amber-tint:rgba(217,119,6,.11);
   --shadow-md:0 18px 44px -14px rgba(99,102,241,.18);
 }
 html,body{
@@ -143,7 +145,7 @@ h1{
 .sub{
   font-size:13px;
   color:var(--muted);
-  margin-bottom:20px;
+  margin-bottom:18px;
 }
 .field{margin-bottom:14px}
 .field label{
@@ -189,9 +191,48 @@ h1{
   cursor:pointer;
 }
 .toggle-pw:active{transform:scale(.97)}
+
+.loc-box{
+  margin:14px 0 10px;
+  padding:10px 12px;
+  border-radius:12px;
+  background:var(--amber-tint);
+  border:1px solid rgba(217,119,6,.22);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.loc-box.ok{
+  background:var(--green-tint);
+  border-color:rgba(5,150,105,.22);
+}
+.loc-box.err{
+  background:var(--red-tint);
+  border-color:rgba(225,29,72,.22);
+}
+.loc-text{
+  font-size:12px;
+  font-weight:650;
+  color:var(--ink);
+  line-height:1.35;
+}
+.loc-btn{
+  flex:0 0 auto;
+  padding:6px 10px;
+  border:0;
+  border-radius:8px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  color:var(--ink);
+  font-size:11.5px;
+  font-weight:750;
+  cursor:pointer;
+}
+
 .btn-submit{
   width:100%;
-  margin-top:8px;
+  margin-top:6px;
   padding:13.5px 16px;
   border:0;
   border-radius:13px;
@@ -266,6 +307,11 @@ h1{
       </div>
     </div>
 
+    <div id="locBox" class="loc-box">
+      <span id="locText" class="loc-text">Izin lokasi GPS wajib diaktifkan untuk masuk.</span>
+      <button type="button" class="loc-btn" id="locBtn">Izinkan</button>
+    </div>
+
     <button id="btn" class="btn-submit" type="submit">Masuk ke Panel</button>
   </form>
 
@@ -282,11 +328,17 @@ document.addEventListener('keydown', e => {
   }
 });
 
+const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const uEl = document.getElementById('u');
 const pEl = document.getElementById('p');
 const btnEl = document.getElementById('btn');
 const msgEl = document.getElementById('msg');
 const togglePw = document.getElementById('togglePw');
+const locBox = document.getElementById('locBox');
+const locText = document.getElementById('locText');
+const locBtn = document.getElementById('locBtn');
+
+let cachedLocation = null;
 
 function showMsg(text, isInfo = false) {
   msgEl.textContent = text;
@@ -299,6 +351,77 @@ togglePw.addEventListener('click', () => {
   togglePw.textContent = hidden ? 'Tutup' : 'Lihat';
 });
 
+function setLocUI(state, text) {
+  locBox.className = 'loc-box' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : '');
+  locText.textContent = text;
+  locBtn.textContent = state === 'ok' ? 'Perbarui' : 'Izinkan';
+}
+
+function getPos(opts) {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error('Perangkat tidak mendukung GPS lokasi.'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => resolve({
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: Math.round(pos.coords.accuracy || 0)
+      }),
+      err => reject(err),
+      opts
+    );
+  });
+}
+
+async function requestAccurateLocation() {
+  setLocUI('wait', 'Meminta izin lokasi GPS akurat…');
+  try {
+    const pos = await getPos({ enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    cachedLocation = pos;
+    setLocUI('ok', `Lokasi GPS aktif (akurasi ±${pos.accuracy} m).`);
+    return pos;
+  } catch (err) {
+    if (err && err.code === 1) {
+      cachedLocation = null;
+      setLocUI('err', 'Izin lokasi ditolak. Klik Izinkan agar dapat masuk.');
+      throw new Error('Akses lokasi wajib diizinkan untuk masuk.');
+    }
+    try {
+      const pos2 = await getPos({ enableHighAccuracy: false, timeout: 8000, maximumAge: 0 });
+      cachedLocation = pos2;
+      setLocUI('ok', `Lokasi aktif (akurasi ±${pos2.accuracy} m).`);
+      return pos2;
+    } catch (_) {
+      cachedLocation = null;
+      setLocUI('err', 'GPS belum aktif / sinyal lokasi lemah. Nyalakan GPS HP lalu coba lagi.');
+      throw new Error('Gagal mengambil lokasi akurat. Pastikan GPS HP menyala.');
+    }
+  }
+}
+
+locBtn.addEventListener('click', () => {
+  requestAccurateLocation().catch(e => showMsg(e.message));
+});
+
+async function sendLocationToServer(username, roomId, loc) {
+  try {
+    await fetch(`${BACKEND_URL}/api/member-location`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({
+        username,
+        roomId,
+        lat: loc.lat,
+        lng: loc.lng,
+        accuracy: loc.accuracy
+      })
+    });
+  } catch (_) {}
+}
+
 (async () => {
   try {
     const r = await fetch('/api/me', { credentials: 'same-origin' });
@@ -309,21 +432,40 @@ togglePw.addEventListener('click', () => {
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();
   btnEl.disabled = true;
-  btnEl.textContent = 'Memeriksa akun…';
-  showMsg('Menghubungkan ke server…', true);
 
   try {
+    btnEl.textContent = 'Memeriksa lokasi GPS…';
+    showMsg('Memastikan izin lokasi GPS aktif…', true);
+    const loc = await requestAccurateLocation();
+
+    btnEl.textContent = 'Memeriksa akun…';
+    showMsg('Menghubungkan ke server…', true);
+
+    const typedUser = uEl.value.trim();
     const r = await fetch('/api/member-login', {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        username: uEl.value.trim(),
+        username: typedUser,
         password: pEl.value
       })
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw Error(d.error || 'Username atau password salah.');
+
+    let roomId = d.roomId || typedUser;
+    let finalUser = d.username || typedUser;
+    try {
+      const me = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
+      if (me.ok) {
+        const md = await me.json();
+        roomId = md.roomId || roomId;
+        finalUser = md.username || finalUser;
+      }
+    } catch (_) {}
+
+    await sendLocationToServer(finalUser, roomId, loc);
     location.replace('/member.html');
   } catch (err) {
     const txt = String(err?.message || '');
