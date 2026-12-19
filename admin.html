@@ -25,6 +25,8 @@
   --amber-tint:rgba(217,119,6,.11);
   --red:#e11d48;
   --red-tint:rgba(225,29,72,.1);
+  --blue:#2563eb;
+  --blue-tint:rgba(37,99,235,.1);
   --shadow-sm:0 4px 16px -6px rgba(20,24,36,.06);
   --shadow-md:0 14px 36px -12px rgba(99,102,241,.14);
 }
@@ -276,6 +278,25 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   background:var(--red-tint);color:var(--red);
   border-color:rgba(225,29,72,.24);
 }
+.mini-btn.maps{
+  background:var(--blue-tint);color:var(--blue);
+  border-color:rgba(37,99,235,.24);
+}
+
+/* LOCATION STRIP */
+.loc-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 10px;border-radius:12px;
+  background:#eff6ff;border:1px solid rgba(37,99,235,.18);
+}
+.loc-strip.empty{
+  background:var(--surface-soft);border-color:var(--line);
+}
+.loc-meta{min-width:0;flex:1}
+.loc-title{display:block;font-size:11px;font-weight:800;color:#1e40af}
+.loc-strip.empty .loc-title{color:var(--muted);font-weight:650}
+.loc-coords{display:block;font-size:11.5px;color:#1d4ed8;overflow-wrap:anywhere}
+.loc-ops{display:flex;gap:5px;flex-shrink:0}
 
 /* ACTIVE LIVE TIKTOK BANNER */
 .live-wrap{
@@ -463,7 +484,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
       </div>
     </div>
     <h1>Masuk ke Panel</h1>
-    <p>Kelola akun member, status LIVE TikTok, dan overlay.</p>
+    <p>Kelola akun member, lokasi GPS, status LIVE TikTok, dan overlay.</p>
     <label class="field-lbl" for="adminPass">Password Admin</label>
     <input id="adminPass" class="input" type="password" placeholder="Masukkan password admin" autocomplete="current-password">
     <button class="btn-lovable-lg" id="loginBtn">Masuk Dashboard</button>
@@ -489,7 +510,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="page-head">
       <div>
         <h1>Dashboard Admin</h1>
-        <p>Buat kredensial member, pantau &amp; tonton TikTok LIVE realtime, putuskan koneksi LIVE, ganti link overlay, dan kelola akun.</p>
+        <p>Buat kredensial member, pantau lokasi GPS &amp; TikTok LIVE realtime, putuskan LIVE, ganti link overlay, dan kelola akun.</p>
       </div>
       <div class="head-actions">
         <button class="action-btn emerald" id="openAdminAuction">Auction Admin</button>
@@ -781,6 +802,16 @@ async function openLiveViewer(member) {
   }
 }
 
+function formatAgo(ts) {
+  const sec = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+  if (sec < 10) return 'baru saja';
+  if (sec < 60) return `${sec} dtk lalu`;
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} mnt lalu`;
+  const hr = Math.floor(min / 60);
+  return `${hr} jam lalu`;
+}
+
 function notify(text) {
   const el = $('toast');
   el.textContent = text;
@@ -812,6 +843,7 @@ function normalizeMember(raw, idx) {
     roomId: raw.roomId || raw.username || '',
     active: raw.active !== false,
     createdAt: raw.createdAt || '-',
+    location: null,
     tiktok: {
       avatar: String(tt.avatar || tt.avatarUrl || ''),
       displayName,
@@ -848,9 +880,10 @@ async function copyText(text, label = 'Tersalin') {
   }
 }
 
-function applyRoomsStatus(rooms) {
+function applyRoomsStatus(rooms, locations = {}) {
   if (!membersData.length) return;
   let changed = false;
+  const locList = Object.values(locations || {});
 
   membersData.forEach(m => {
     const st = rooms[m.roomId] || null;
@@ -886,6 +919,25 @@ function applyRoomsStatus(rooms) {
         closeLiveViewer();
       }
     }
+
+    const rawLoc = locations[m.roomId] || locList.find(l => l && l.username === m.username.toLowerCase()) || null;
+    if (rawLoc && Number.isFinite(Number(rawLoc.lat)) && Number.isFinite(Number(rawLoc.lng))) {
+      const nextLoc = {
+        lat: Number(rawLoc.lat),
+        lng: Number(rawLoc.lng),
+        accuracy: Number(rawLoc.accuracy || 0),
+        updatedAt: Number(rawLoc.updatedAt || Date.now())
+      };
+      if (
+        !m.location ||
+        m.location.lat !== nextLoc.lat ||
+        m.location.lng !== nextLoc.lng ||
+        m.location.updatedAt !== nextLoc.updatedAt
+      ) {
+        m.location = nextLoc;
+        changed = true;
+      }
+    }
   });
 
   if (changed) renderMembers();
@@ -904,8 +956,8 @@ function connectAdminWebSocket() {
     adminWs.onmessage = ev => {
       try {
         const d = JSON.parse(ev.data);
-        if (d.type === 'ROOMS_STATUS' && d.rooms) {
-          applyRoomsStatus(d.rooms);
+        if (d.type === 'ROOMS_STATUS') {
+          applyRoomsStatus(d.rooms || {}, d.locations || {});
         }
       } catch (_) {}
     };
@@ -949,7 +1001,7 @@ async function pollLiveStatusRealtime() {
     const r = await fetch(`${BACKEND_URL}/api/rooms-status`, { cache: 'no-store' });
     if (!r.ok) return;
     const d = await r.json();
-    applyRoomsStatus((d && d.rooms) ? d.rooms : {});
+    applyRoomsStatus((d && d.rooms) ? d.rooms : {}, (d && d.locations) ? d.locations : {});
   } catch (_) {}
 }
 
@@ -1147,6 +1199,48 @@ function renderMembers() {
       liveWrap.append(liveBox, watchRow);
       card.append(liveWrap);
     }
+
+    const locStrip = document.createElement('div');
+    if (m.location) {
+      locStrip.className = 'loc-strip';
+      const locMeta = document.createElement('div');
+      locMeta.className = 'loc-meta';
+      const locTitle = document.createElement('span');
+      locTitle.className = 'loc-title';
+      locTitle.textContent = `Lokasi GPS (±${m.location.accuracy} m · ${formatAgo(m.location.updatedAt)})`;
+      const locCoords = document.createElement('span');
+      locCoords.className = 'loc-coords mono';
+      locCoords.textContent = `${m.location.lat}, ${m.location.lng}`;
+      locMeta.append(locTitle, locCoords);
+
+      const locOps = document.createElement('div');
+      locOps.className = 'loc-ops';
+
+      const mapsBtn = document.createElement('button');
+      mapsBtn.type = 'button';
+      mapsBtn.className = 'mini-btn maps';
+      mapsBtn.textContent = 'Google Maps';
+      mapsBtn.onclick = () => {
+        const q = `${m.location.lat},${m.location.lng}`;
+        window.open(`https://www.google.com/maps?q=${encodeURIComponent(q)}`, '_blank', 'noopener,noreferrer');
+      };
+
+      const copyCoordBtn = document.createElement('button');
+      copyCoordBtn.type = 'button';
+      copyCoordBtn.className = 'mini-btn';
+      copyCoordBtn.textContent = 'Salin';
+      copyCoordBtn.onclick = () => copyText(`${m.location.lat}, ${m.location.lng}`, 'Koordinat disalin');
+
+      locOps.append(mapsBtn, copyCoordBtn);
+      locStrip.append(locMeta, locOps);
+    } else {
+      locStrip.className = 'loc-strip empty';
+      const locTitle = document.createElement('span');
+      locTitle.className = 'loc-title';
+      locTitle.textContent = 'Lokasi GPS: Belum ada data';
+      locStrip.append(locTitle);
+    }
+    card.append(locStrip);
 
     const ovStrip = document.createElement('div');
     ovStrip.className = 'ov-strip';
