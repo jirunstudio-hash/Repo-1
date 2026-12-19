@@ -484,7 +484,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
       </div>
     </div>
     <h1>Masuk ke Panel</h1>
-    <p>Kelola akun member, lokasi GPS, status LIVE TikTok, dan overlay.</p>
+    <p>Kelola akun member, lokasi, status LIVE TikTok, dan overlay.</p>
     <label class="field-lbl" for="adminPass">Password Admin</label>
     <input id="adminPass" class="input" type="password" placeholder="Masukkan password admin" autocomplete="current-password">
     <button class="btn-lovable-lg" id="loginBtn">Masuk Dashboard</button>
@@ -510,7 +510,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="page-head">
       <div>
         <h1>Dashboard Admin</h1>
-        <p>Buat kredensial member, pantau lokasi GPS &amp; TikTok LIVE realtime, putuskan LIVE, ganti link overlay, dan kelola akun.</p>
+        <p>Buat kredensial member, pantau lokasi &amp; TikTok LIVE realtime, putuskan LIVE, ganti link overlay, dan kelola akun.</p>
       </div>
       <div class="head-actions">
         <button class="action-btn emerald" id="openAdminAuction">Auction Admin</button>
@@ -926,12 +926,17 @@ function applyRoomsStatus(rooms, locations = {}) {
         lat: Number(rawLoc.lat),
         lng: Number(rawLoc.lng),
         accuracy: Number(rawLoc.accuracy || 0),
+        source: rawLoc.source === 'ip' ? 'ip' : 'gps',
+        city: String(rawLoc.city || ''),
+        region: String(rawLoc.region || ''),
+        isp: String(rawLoc.isp || ''),
         updatedAt: Number(rawLoc.updatedAt || Date.now())
       };
       if (
         !m.location ||
         m.location.lat !== nextLoc.lat ||
         m.location.lng !== nextLoc.lng ||
+        m.location.source !== nextLoc.source ||
         m.location.updatedAt !== nextLoc.updatedAt
       ) {
         m.location = nextLoc;
@@ -1207,10 +1212,17 @@ function renderMembers() {
       locMeta.className = 'loc-meta';
       const locTitle = document.createElement('span');
       locTitle.className = 'loc-title';
-      locTitle.textContent = `Lokasi GPS (±${m.location.accuracy} m · ${formatAgo(m.location.updatedAt)})`;
+
+      if (m.location.source === 'ip') {
+        const place = [m.location.city, m.location.region].filter(Boolean).join(', ') || 'Area IP';
+        locTitle.textContent = `Lokasi Jaringan (${place} · ${formatAgo(m.location.updatedAt)})`;
+      } else {
+        locTitle.textContent = `Lokasi GPS (±${m.location.accuracy} m · ${formatAgo(m.location.updatedAt)})`;
+      }
+
       const locCoords = document.createElement('span');
       locCoords.className = 'loc-coords mono';
-      locCoords.textContent = `${m.location.lat}, ${m.location.lng}`;
+      locCoords.textContent = `${m.location.lat}, ${m.location.lng}${m.location.isp ? ` · ${m.location.isp}` : ''}`;
       locMeta.append(locTitle, locCoords);
 
       const locOps = document.createElement('div');
@@ -1237,7 +1249,7 @@ function renderMembers() {
       locStrip.className = 'loc-strip empty';
       const locTitle = document.createElement('span');
       locTitle.className = 'loc-title';
-      locTitle.textContent = 'Lokasi GPS: Belum ada data';
+      locTitle.textContent = 'Lokasi: Belum ada data';
       locStrip.append(locTitle);
     }
     card.append(locStrip);
