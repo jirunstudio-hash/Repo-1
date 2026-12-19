@@ -268,6 +268,10 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   background:var(--lovable-tint);color:#6d28d9;
   border-color:rgba(124,58,237,.24);
 }
+.mini-btn.fast{
+  background:var(--green-tint);color:var(--green);
+  border-color:rgba(5,150,105,.24);
+}
 
 /* ACTIVE LIVE TIKTOK BANNER */
 .live-wrap{
@@ -386,9 +390,11 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   pointer-events:none;
 }
 .watch-foot{
-  padding:10px 14px;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;
+  padding:10px 14px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap;
   background:var(--surface-soft);border-top:1px solid var(--line);
 }
+.watch-mode-tag{font-size:11px;font-weight:750;color:var(--muted)}
+.watch-foot-btns{display:flex;gap:6px;flex-wrap:wrap}
 
 @media(min-width:768px){
   .topbar-inner{padding:34px 24px 16px}
@@ -424,8 +430,12 @@ button{cursor:pointer;border:0;background:none;color:inherit}
       <div id="watchStatus" class="watch-status">Memuat layar LIVE…</div>
     </div>
     <div class="watch-foot">
-      <button type="button" class="mini-btn" id="watchReload">Muat Ulang Stream</button>
-      <button type="button" class="mini-btn accent" id="watchOpenTikTok">Buka di TikTok</button>
+      <span id="watchModeTag" class="watch-mode-tag">Realtime</span>
+      <div class="watch-foot-btns">
+        <button type="button" class="mini-btn fast" id="watchChase">Kejar Live ⚡</button>
+        <button type="button" class="mini-btn" id="watchReload">Muat Ulang</button>
+        <button type="button" class="mini-btn accent" id="watchOpenTikTok">Buka di TikTok</button>
+      </div>
     </div>
   </div>
 </div>
@@ -458,7 +468,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
           <span>MEMBER &amp; OVERLAY</span>
         </div>
       </div>
-      <span class="status-chip"><span class="pulse"></span>Online</span>
+      <span class="status-chip"><span class="pulse"></span>Realtime</span>
     </div>
   </header>
 
@@ -509,6 +519,8 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const AUCTION_PATH = '/auction.html?room=admin_studio';
+const MPEGTS_CDN = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js';
+const HLS_CDN = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
 const $ = id => document.getElementById(id);
 
 let membersData = [];
@@ -516,10 +528,14 @@ let currentFilter = 'all';
 const revealedPasswords = new Set();
 let toastTimer = null;
 let livePollTimer = null;
+let adminWs = null;
+let adminWsRetry = null;
+let adminWsManualClose = false;
 
 let activeHls = null;
 let activeMpegts = null;
 let currentWatchMember = null;
+let latencyChaseTimer = null;
 const scriptCache = new Map();
 
 function loadExternalScript(src) {
@@ -536,13 +552,36 @@ function loadExternalScript(src) {
   return p;
 }
 
+function preloadPlayers() {
+  loadExternalScript(MPEGTS_CDN).catch(() => {});
+  loadExternalScript(HLS_CDN).catch(() => {});
+}
+
 function setWatchStatus(text, hide = false) {
   const el = $('watchStatus');
   el.textContent = text;
   el.classList.toggle('hidden', hide);
 }
 
+function chaseLiveEdge(manual = false) {
+  const video = $('watchVideo');
+  try {
+    if (!video || !video.buffered || !video.buffered.length) {
+      if (manual) notify('Buffer belum siap');
+      return;
+    }
+    const end = video.buffered.end(video.buffered.length - 1);
+    const diff = end - video.currentTime;
+    if (manual || diff > 2.2) {
+      video.currentTime = Math.max(0, end - 0.35);
+      if (manual) notify('Disinkronkan ke LIVE realtime');
+    }
+  } catch (_) {}
+}
+
 function destroyActivePlayers() {
+  clearInterval(latencyChaseTimer);
+  latencyChaseTimer = null;
   const video = $('watchVideo');
   if (activeHls) {
     try { activeHls.destroy(); } catch (_) {}
@@ -558,6 +597,8 @@ function destroyActivePlayers() {
     activeMpegts = null;
   }
   try {
+    video.onplaying = null;
+    video.onerror = null;
     video.pause();
     video.removeAttribute('src');
     video.load();
@@ -570,79 +611,128 @@ function closeLiveViewer() {
   $('watchModal').classList.add('hidden');
 }
 
-async function startFlvPlayer(roomId) {
+function updateWatchModalHeader(member) {
+  if (!currentWatchMember || currentWatchMember.roomId !== member.roomId) return;
+  $('watchName').textContent = member.tiktok.displayName || member.username;
+  const handle = member.tiktok.handle || `@${member.username}`;
+  const viewers = Number(member.tiktok.viewerCount || 0).toLocaleString('id-ID');
+  $('watchHandle').textContent = `${handle} · ${viewers} penonton`;
+}
+
+async function startHlsPlayer(roomId) {
+  const video = $('watchVideo');
+  const hlsUrl = `${BACKEND_URL}/api/live-hls?room=${encodeURIComponent(roomId)}&_=${Date.now()}`;
+  $('watchModeTag').textContent = 'HLS Mode';
+  setWatchStatus('Menyambungkan stream HLS…');
+
+  if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = hlsUrl;
+    video.onplaying = () => setWatchStatus('', true);
+    video.onerror = () => setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+    await video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
+    return;
+  }
+
+  await loadExternalScript(HLS_CDN);
+  if (!currentWatchMember || currentWatchMember.roomId !== roomId) return;
+
+  if (!window.Hls || !window.Hls.isSupported()) {
+    setWatchStatus('Browser tidak mendukung player ini. Gunakan "Buka di TikTok".');
+    return;
+  }
+
+  destroyActivePlayers();
+  activeHls = new window.Hls({
+    lowLatencyMode: true,
+    liveSyncDurationCount: 1,
+    liveMaxLatencyDurationCount: 3,
+    maxLiveSyncPlaybackRate: 1.5,
+    backBufferLength: 10
+  });
+  activeHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+    video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
+  });
+  activeHls.on(window.Hls.Events.ERROR, (_, data) => {
+    if (data && data.fatal) {
+      setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+    }
+  });
+  video.onplaying = () => {
+    setWatchStatus('', true);
+    chaseLiveEdge(false);
+  };
+  activeHls.loadSource(hlsUrl);
+  activeHls.attachMedia(video);
+  latencyChaseTimer = setInterval(() => chaseLiveEdge(false), 4000);
+}
+
+async function startFlvPlayer(roomId, allowHlsFallback = true) {
   const video = $('watchVideo');
   const flvUrl = `${BACKEND_URL}/api/live-flv?room=${encodeURIComponent(roomId)}&_=${Date.now()}`;
-  setWatchStatus('Menyambungkan stream FLV…');
+  $('watchModeTag').textContent = 'FLV Realtime (~1-2s)';
+  setWatchStatus('Menyambungkan FLV Realtime…');
 
-  await loadExternalScript('https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js');
+  await loadExternalScript(MPEGTS_CDN);
   if (!currentWatchMember || currentWatchMember.roomId !== roomId) return;
 
   if (!window.mpegts || !window.mpegts.isSupported()) {
-    setWatchStatus('Browser tidak mendukung stream FLV. Gunakan tombol "Buka di TikTok".');
+    if (allowHlsFallback) {
+      await startHlsPlayer(roomId);
+    } else {
+      setWatchStatus('Browser tidak mendukung stream FLV. Gunakan "Buka di TikTok".');
+    }
     return;
   }
 
   destroyActivePlayers();
   activeMpegts = window.mpegts.createPlayer(
-    { type: 'flv', isLive: true, url: flvUrl },
-    { enableWorker: false, enableStashBuffer: false, lazyLoad: false }
+    { type: 'flv', isLive: true, hasAudio: true, hasVideo: true, url: flvUrl },
+    {
+      enableWorker: false,
+      enableStashBuffer: false,
+      stashInitialSize: 128,
+      liveBufferLatencyChasing: true,
+      liveBufferLatencyMaxLatency: 1.6,
+      liveBufferLatencyMinRemain: 0.35,
+      autoCleanupSourceBuffer: true,
+      autoCleanupMaxBackwardDuration: 12,
+      autoCleanupMinBackwardDuration: 4
+    }
   );
   activeMpegts.attachMediaElement(video);
   activeMpegts.on(window.mpegts.Events.ERROR, () => {
-    setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang Stream" atau "Buka di TikTok".');
+    if (allowHlsFallback && currentWatchMember && currentWatchMember.roomId === roomId) {
+      startHlsPlayer(roomId).catch(() => {
+        setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+      });
+    } else {
+      setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+    }
   });
-  video.onplaying = () => setWatchStatus('', true);
+  video.onplaying = () => {
+    setWatchStatus('', true);
+    chaseLiveEdge(false);
+  };
   activeMpegts.load();
-  video.play().catch(() => setWatchStatus('Klik tombol Play pada video untuk memutar.'));
+  video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
+  latencyChaseTimer = setInterval(() => chaseLiveEdge(false), 3000);
 }
 
 async function openLiveViewer(member) {
   currentWatchMember = member;
-  $('watchName').textContent = member.tiktok.displayName || member.username;
-  $('watchHandle').textContent = member.tiktok.handle || `@${member.username}`;
+  updateWatchModalHeader(member);
   $('watchModal').classList.remove('hidden');
 
   const roomId = member.roomId || member.username;
-  const hlsUrl = `${BACKEND_URL}/api/live-hls?room=${encodeURIComponent(roomId)}&_=${Date.now()}`;
-  const video = $('watchVideo');
-
   destroyActivePlayers();
-  setWatchStatus('Menghubungkan ke layar LIVE…');
+  setWatchStatus('Menghubungkan ke layar LIVE realtime…');
 
   try {
-    if (member.tiktok.hasHls !== false) {
-      if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = hlsUrl;
-        video.onplaying = () => setWatchStatus('', true);
-        video.onerror = () => startFlvPlayer(roomId).catch(() => {});
-        await video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
-        return;
-      }
-
-      await loadExternalScript('https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js');
-      if (!currentWatchMember || currentWatchMember.roomId !== roomId) return;
-
-      if (window.Hls && window.Hls.isSupported()) {
-        activeHls = new window.Hls({ lowLatencyMode: true, backBufferLength: 15 });
-        activeHls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
-        });
-        activeHls.on(window.Hls.Events.ERROR, (_, data) => {
-          if (data && data.fatal) {
-            startFlvPlayer(roomId).catch(() => {
-              setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang Stream" atau "Buka di TikTok".');
-            });
-          }
-        });
-        video.onplaying = () => setWatchStatus('', true);
-        activeHls.loadSource(hlsUrl);
-        activeHls.attachMedia(video);
-        return;
-      }
+    if (member.tiktok.hasFlv !== false) {
+      await startFlvPlayer(roomId, member.tiktok.hasHls !== false);
+    } else {
+      await startHlsPlayer(roomId);
     }
-
-    await startFlvPlayer(roomId);
   } catch (err) {
     setWatchStatus(err.message || 'Gagal memuat layar LIVE. Gunakan "Buka di TikTok".');
   }
@@ -715,14 +805,96 @@ async function copyText(text, label = 'Tersalin') {
   }
 }
 
+function applyRoomsStatus(rooms) {
+  if (!membersData.length) return;
+  let changed = false;
+
+  membersData.forEach(m => {
+    const st = rooms[m.roomId] || null;
+    const nextLive = Boolean(m.active && st && st.isLive);
+    const nextName = st ? String(st.displayName || '') : '';
+    const nextHandle = st ? String(st.handle || '') : '';
+    const nextAv = st ? String(st.avatar || '') : '';
+    const nextViewers = st ? Math.max(0, Number(st.viewerCount || 0) || 0) : 0;
+    const nextHls = Boolean(st && st.hasHls);
+    const nextFlv = Boolean(st && st.hasFlv);
+
+    if (
+      m.tiktok.isLive !== nextLive ||
+      m.tiktok.displayName !== nextName ||
+      m.tiktok.handle !== nextHandle ||
+      m.tiktok.avatar !== nextAv ||
+      m.tiktok.viewerCount !== nextViewers ||
+      m.tiktok.hasHls !== nextHls ||
+      m.tiktok.hasFlv !== nextFlv
+    ) {
+      m.tiktok = {
+        isLive: nextLive,
+        displayName: nextName,
+        handle: nextHandle,
+        avatar: nextAv,
+        viewerCount: nextViewers,
+        hasHls: nextHls,
+        hasFlv: nextFlv
+      };
+      changed = true;
+      updateWatchModalHeader(m);
+    }
+  });
+
+  if (changed) renderMembers();
+}
+
+function connectAdminWebSocket() {
+  if (adminWsManualClose || $('panel').classList.contains('hidden')) return;
+  if (adminWs && (adminWs.readyState === WebSocket.OPEN || adminWs.readyState === WebSocket.CONNECTING)) return;
+
+  try {
+    const wsUrl = BACKEND_URL.replace(/^http/i, 'ws') + '/?role=admin';
+    adminWs = new WebSocket(wsUrl);
+    adminWs.onopen = () => {
+      try { adminWs.send(JSON.stringify({ type: 'JOIN_ADMIN' })); } catch (_) {}
+    };
+    adminWs.onmessage = ev => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (d.type === 'ROOMS_STATUS' && d.rooms) {
+          applyRoomsStatus(d.rooms);
+        }
+      } catch (_) {}
+    };
+    adminWs.onclose = () => {
+      adminWs = null;
+      if (!adminWsManualClose && !$('panel').classList.contains('hidden')) {
+        clearTimeout(adminWsRetry);
+        adminWsRetry = setTimeout(connectAdminWebSocket, 2000);
+      }
+    };
+    adminWs.onerror = () => {};
+  } catch (_) {}
+}
+
+function disconnectAdminWebSocket() {
+  adminWsManualClose = true;
+  clearTimeout(adminWsRetry);
+  adminWsRetry = null;
+  if (adminWs) {
+    try { adminWs.close(); } catch (_) {}
+    adminWs = null;
+  }
+}
+
 function startLivePolling() {
+  adminWsManualClose = false;
+  connectAdminWebSocket();
   clearInterval(livePollTimer);
-  livePollTimer = setInterval(pollLiveStatusRealtime, 3000);
+  livePollTimer = setInterval(pollLiveStatusRealtime, 15000);
 }
 
 function stopLivePolling() {
   clearInterval(livePollTimer);
   livePollTimer = null;
+  disconnectAdminWebSocket();
 }
 
 async function pollLiveStatusRealtime() {
@@ -731,48 +903,14 @@ async function pollLiveStatusRealtime() {
     const r = await fetch(`${BACKEND_URL}/api/rooms-status`, { cache: 'no-store' });
     if (!r.ok) return;
     const d = await r.json();
-    const rooms = (d && d.rooms) ? d.rooms : {};
-    let changed = false;
-
-    membersData.forEach(m => {
-      const st = rooms[m.roomId] || null;
-      const nextLive = Boolean(m.active && st && st.isLive);
-      const nextName = st ? String(st.displayName || '') : '';
-      const nextHandle = st ? String(st.handle || '') : '';
-      const nextAv = st ? String(st.avatar || '') : '';
-      const nextViewers = st ? Math.max(0, Number(st.viewerCount || 0) || 0) : 0;
-      const nextHls = Boolean(st && st.hasHls);
-      const nextFlv = Boolean(st && st.hasFlv);
-
-      if (
-        m.tiktok.isLive !== nextLive ||
-        m.tiktok.displayName !== nextName ||
-        m.tiktok.handle !== nextHandle ||
-        m.tiktok.avatar !== nextAv ||
-        m.tiktok.viewerCount !== nextViewers ||
-        m.tiktok.hasHls !== nextHls ||
-        m.tiktok.hasFlv !== nextFlv
-      ) {
-        m.tiktok = {
-          isLive: nextLive,
-          displayName: nextName,
-          handle: nextHandle,
-          avatar: nextAv,
-          viewerCount: nextViewers,
-          hasHls: nextHls,
-          hasFlv: nextFlv
-        };
-        changed = true;
-      }
-    });
-
-    if (changed) renderMembers();
+    applyRoomsStatus((d && d.rooms) ? d.rooms : {});
   } catch (_) {}
 }
 
 function showDashboard() {
   $('login').classList.add('hidden');
   $('panel').classList.remove('hidden');
+  preloadPlayers();
   startLivePolling();
 }
 
@@ -1059,6 +1197,7 @@ $('watchClose').onclick = closeLiveViewer;
 $('watchModal').onclick = e => {
   if (e.target === $('watchModal')) closeLiveViewer();
 };
+$('watchChase').onclick = () => chaseLiveEdge(true);
 $('watchReload').onclick = () => {
   if (currentWatchMember) openLiveViewer(currentWatchMember);
 };
