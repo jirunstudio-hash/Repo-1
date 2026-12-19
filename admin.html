@@ -272,6 +272,10 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   background:var(--green-tint);color:var(--green);
   border-color:rgba(5,150,105,.24);
 }
+.mini-btn.kill{
+  background:var(--red-tint);color:var(--red);
+  border-color:rgba(225,29,72,.24);
+}
 
 /* ACTIVE LIVE TIKTOK BANNER */
 .live-wrap{
@@ -301,10 +305,10 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   font-size:10.5px;font-weight:750;white-space:nowrap;
 }
 .live-watch-row{
-  display:flex;gap:6px;
+  display:flex;gap:6px;flex-wrap:wrap;
 }
 .watch-live-btn{
-  flex:1;padding:7px 10px;border-radius:9px;
+  flex:1;min-width:110px;padding:7px 10px;border-radius:9px;
   background:#e11d48;color:#ffffff;
   font-size:11.5px;font-weight:800;
   transition:filter .15s;
@@ -316,6 +320,14 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   border:1px solid rgba(225,29,72,.22);
   font-size:11.5px;font-weight:750;
 }
+.disconnect-live-btn{
+  padding:7px 10px;border-radius:9px;
+  background:#fff1f2;color:#be123c;
+  border:1px solid rgba(225,29,72,.38);
+  font-size:11.5px;font-weight:800;
+}
+.disconnect-live-btn:hover{background:#ffe4e6}
+.disconnect-live-btn:disabled{opacity:.5;cursor:wait}
 
 .ov-strip{
   display:flex;align-items:center;justify-content:space-between;
@@ -432,9 +444,10 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="watch-foot">
       <span id="watchModeTag" class="watch-mode-tag">Realtime</span>
       <div class="watch-foot-btns">
+        <button type="button" class="mini-btn kill" id="watchDisconnect">Putuskan LIVE</button>
         <button type="button" class="mini-btn fast" id="watchChase">Kejar Live ⚡</button>
         <button type="button" class="mini-btn" id="watchReload">Muat Ulang</button>
-        <button type="button" class="mini-btn accent" id="watchOpenTikTok">Buka di TikTok</button>
+        <button type="button" class="mini-btn accent" id="watchOpenTikTok">TikTok</button>
       </div>
     </div>
   </div>
@@ -476,7 +489,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="page-head">
       <div>
         <h1>Dashboard Admin</h1>
-        <p>Buat kredensial member, pantau &amp; tonton TikTok LIVE realtime, ganti link overlay, dan kelola akun.</p>
+        <p>Buat kredensial member, pantau &amp; tonton TikTok LIVE realtime, putuskan koneksi LIVE, ganti link overlay, dan kelola akun.</p>
       </div>
       <div class="head-actions">
         <button class="action-btn emerald" id="openAdminAuction">Auction Admin</button>
@@ -617,6 +630,36 @@ function updateWatchModalHeader(member) {
   const handle = member.tiktok.handle || `@${member.username}`;
   const viewers = Number(member.tiktok.viewerCount || 0).toLocaleString('id-ID');
   $('watchHandle').textContent = `${handle} · ${viewers} penonton`;
+}
+
+async function disconnectMemberLive(member, btn = null) {
+  const roomId = member.roomId || member.username;
+  const targetLabel = member.tiktok?.handle || member.username;
+  if (!confirm(`Putuskan koneksi LIVE TikTok untuk ${targetLabel}?`)) return;
+
+  if (btn) btn.disabled = true;
+  try {
+    const r = await fetch(`${BACKEND_URL}/api/studio-action?room=${encodeURIComponent(roomId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'DISCONNECT_LIVE',
+        room: roomId,
+        reason: 'LIVE diputuskan oleh Admin.'
+      })
+    });
+    if (!r.ok) throw new Error('Gagal memutus koneksi LIVE');
+
+    if (currentWatchMember && currentWatchMember.roomId === roomId) {
+      closeLiveViewer();
+    }
+    notify(`LIVE ${targetLabel} diputuskan`);
+    pollLiveStatusRealtime();
+  } catch (err) {
+    notify(err.message || 'Gagal memutus koneksi LIVE');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
 }
 
 async function startHlsPlayer(roomId) {
@@ -839,6 +882,9 @@ function applyRoomsStatus(rooms) {
       };
       changed = true;
       updateWatchModalHeader(m);
+      if (!nextLive && currentWatchMember && currentWatchMember.roomId === m.roomId) {
+        closeLiveViewer();
+      }
     }
   });
 
@@ -1079,7 +1125,7 @@ function renderMembers() {
       const watchBtn = document.createElement('button');
       watchBtn.type = 'button';
       watchBtn.className = 'watch-live-btn';
-      watchBtn.textContent = 'Tonton Layar LIVE';
+      watchBtn.textContent = 'Tonton LIVE';
       watchBtn.onclick = () => openLiveViewer(m);
 
       const ttBtn = document.createElement('button');
@@ -1091,7 +1137,13 @@ function renderMembers() {
         if (cleanHandle) window.open(`https://www.tiktok.com/@${encodeURIComponent(cleanHandle)}/live`, '_blank', 'noopener,noreferrer');
       };
 
-      watchRow.append(watchBtn, ttBtn);
+      const stopLiveBtn = document.createElement('button');
+      stopLiveBtn.type = 'button';
+      stopLiveBtn.className = 'disconnect-live-btn';
+      stopLiveBtn.textContent = 'Putuskan';
+      stopLiveBtn.onclick = () => disconnectMemberLive(m, stopLiveBtn);
+
+      watchRow.append(watchBtn, ttBtn, stopLiveBtn);
       liveWrap.append(liveBox, watchRow);
       card.append(liveWrap);
     }
@@ -1196,6 +1248,9 @@ async function load() {
 $('watchClose').onclick = closeLiveViewer;
 $('watchModal').onclick = e => {
   if (e.target === $('watchModal')) closeLiveViewer();
+};
+$('watchDisconnect').onclick = () => {
+  if (currentWatchMember) disconnectMemberLive(currentWatchMember, $('watchDisconnect'));
 };
 $('watchChase').onclick = () => chaseLiveEdge(true);
 $('watchReload').onclick = () => {
