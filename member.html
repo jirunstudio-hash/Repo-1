@@ -65,9 +65,7 @@ body::before{
 button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
 
-.wrap{
-  width:min(480px,100%);
-}
+.wrap{width:min(480px,100%)}
 .card{
   width:100%;
   background:rgba(255,255,255,.94);
@@ -166,6 +164,20 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   color:var(--muted);
   font-size:11.5px;
   font-weight:700;
+}
+.gps-status{
+  padding:9px 12px;
+  border-radius:12px;
+  background:var(--green-tint);
+  border:1px solid rgba(5,150,105,.18);
+  color:var(--green);
+  font-size:12px;
+  font-weight:700;
+}
+.gps-status.off{
+  background:var(--red-tint);
+  border-color:rgba(225,29,72,.18);
+  color:var(--red);
 }
 
 .btn-auction{
@@ -303,6 +315,8 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       <span class="room-pill mono" id="roomBadge">Room: -</span>
     </div>
 
+    <div id="gpsStatus" class="gps-status">Memeriksa GPS lokasi realtime…</div>
+
     <button type="button" class="btn-auction" id="btnAuction" disabled>Buka Auction Member</button>
 
     <div class="overlay-box">
@@ -335,13 +349,72 @@ document.addEventListener('keydown', e => {
 });
 
 const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
+const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 let currentOverlayUrl = OVERLAY_BASE;
 let currentAuctionPath = '/auction.html';
 let lastRoomId = '';
+let activeUsername = '';
+let gpsWatchId = null;
+let lastSentAt = 0;
 
 const btnAuction = document.getElementById('btnAuction');
 const overlayTextEl = document.getElementById('overlayText');
 const copyBtn = document.getElementById('copyOverlayBtn');
+const gpsStatusEl = document.getElementById('gpsStatus');
+
+function sendRealtimeLocation(pos) {
+  if (!activeUsername && !lastRoomId) return;
+  const now = Date.now();
+  if (now - lastSentAt < 4000) return;
+  lastSentAt = now;
+
+  const lat = pos.coords.latitude;
+  const lng = pos.coords.longitude;
+  const accuracy = Math.round(pos.coords.accuracy || 0);
+
+  gpsStatusEl.className = 'gps-status';
+  gpsStatusEl.textContent = `Lokasi GPS realtime aktif (±${accuracy} m)`;
+
+  fetch(`${BACKEND_URL}/api/member-location`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    keepalive: true,
+    body: JSON.stringify({
+      username: activeUsername,
+      roomId: lastRoomId,
+      lat,
+      lng,
+      accuracy
+    })
+  }).catch(() => {});
+}
+
+function startLocationWatch() {
+  if (gpsWatchId !== null || !navigator.geolocation) {
+    if (!navigator.geolocation) {
+      gpsStatusEl.className = 'gps-status off';
+      gpsStatusEl.textContent = 'Perangkat tidak mendukung GPS.';
+    }
+    return;
+  }
+  gpsWatchId = navigator.geolocation.watchPosition(
+    sendRealtimeLocation,
+    err => {
+      gpsStatusEl.className = 'gps-status off';
+      gpsStatusEl.textContent = err && err.code === 1
+        ? 'Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan.'
+        : 'Menunggu sinyal GPS akurat…';
+    },
+    { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+  );
+}
+
+function stopLocationWatch() {
+  if (gpsWatchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+}
 
 async function checkSession() {
   try {
@@ -351,7 +424,8 @@ async function checkSession() {
     if (d.kicked) throw Error();
 
     const roomId = String(d.roomId || d.username || 'default').trim();
-    document.getElementById('who').textContent = d.username || 'Member';
+    activeUsername = String(d.username || roomId).trim();
+    document.getElementById('who').textContent = activeUsername || 'Member';
     document.getElementById('roomBadge').textContent = `Room: ${roomId}`;
 
     if (roomId !== lastRoomId) {
@@ -361,7 +435,9 @@ async function checkSession() {
       overlayTextEl.textContent = currentOverlayUrl;
       btnAuction.disabled = false;
     }
+    startLocationWatch();
   } catch (e) {
+    stopLocationWatch();
     location.replace('/login.html');
   }
 }
@@ -403,11 +479,14 @@ copyBtn.onclick = async () => {
 };
 
 document.getElementById('out').onclick = async () => {
+  stopLocationWatch();
   try {
     await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
   } catch (_) {}
   location.replace('/login.html');
 };
+
+window.addEventListener('pagehide', stopLocationWatch);
 </script>
 </body>
 </html>
