@@ -1,5 +1,337 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login Member - JIRUN KOMAL</title><style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f6fb;color:#172033;font:15px system-ui}.card{width:min(420px,92vw);background:white;padding:28px;border:1px solid #e4e8f0;border-radius:20px;box-shadow:0 18px 50px #17203312}h1{margin:0 0 6px}p{color:#667085}label{display:block;margin:16px 0 6px;font-weight:600}input{width:100%;padding:13px;border:1px solid #d7dce5;border-radius:10px;font:inherit}button{width:100%;margin-top:20px;padding:13px;border:0;border-radius:10px;background:#315efb;color:white;font-weight:700;font:inherit;cursor:pointer}#msg{margin-top:14px;color:#c0392b;min-height:20px}
-</style></head><body><main class="card"><h1>JIRUN KOMAL</h1><p>Masuk menggunakan akun member yang diberikan admin.</p><form id="f"><label>Username</label><input id="u" autocomplete="username" required><label>Password</label><input id="p" type="password" autocomplete="current-password" required><button>Masuk ke Auction</button></form><div id="msg"></div></main><script>
-document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('msg');msg.textContent='Memeriksa akun…';try{const r=await fetch('/api/member-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('u').value,password:document.getElementById('p').value})});const d=await r.json();if(!r.ok)throw Error(d.error||'Login gagal');location.href='/member.html'}catch(err){msg.textContent=err.message}});
-</script></body></html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f8f9fc">
+<title>JIRUN KOMAL</title>
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+:root{
+  --bg:#f8f9fc;
+  --surface:#ffffff;
+  --surface-soft:#f3f5fa;
+  --ink:#141824;
+  --muted:#5f697d;
+  --faint:#8b95a8;
+  --line:rgba(20,24,36,.08);
+  --lovable:linear-gradient(135deg,#6366f1 0%,#8b5cf6 52%,#ec4899 100%);
+  --red:#e11d48;
+  --red-tint:rgba(225,29,72,.09);
+  --green:#059669;
+  --green-tint:rgba(5,150,105,.1);
+  --shadow-md:0 18px 44px -14px rgba(99,102,241,.18);
+}
+html,body{
+  width:100%;
+  min-height:100vh;
+  min-height:100dvh;
+  overflow-x:hidden;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+}
+body{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:22px 16px;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:
+    radial-gradient(620px circle at 15% 12%,rgba(139,92,246,.15),transparent 62%),
+    radial-gradient(560px circle at 85% 18%,rgba(236,72,153,.12),transparent 60%),
+    radial-gradient(680px circle at 50% 96%,rgba(99,102,241,.12),transparent 65%);
+}
+input,button{font:inherit}
+input{
+  -webkit-touch-callout:default;
+  -webkit-user-select:text;
+  user-select:text;
+}
+.card{
+  width:min(410px,100%);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(18px);
+  border:1px solid var(--line);
+  border-radius:26px;
+  padding:28px 22px 24px;
+  box-shadow:var(--shadow-md);
+}
+.top-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:22px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+.mark{
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  background:var(--lovable);
+  color:#ffffff;
+  font-weight:900;
+  font-size:15.5px;
+  letter-spacing:-.4px;
+  box-shadow:0 10px 22px rgba(124,58,237,.26);
+}
+.brand-meta strong{
+  display:block;
+  font-size:15.5px;
+  font-weight:850;
+  letter-spacing:-.25px;
+  color:var(--ink);
+}
+.brand-meta span{
+  display:block;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:999px;
+  background:var(--green-tint);
+  color:var(--green);
+  border:1px solid rgba(5,150,105,.18);
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.dot{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--green);
+}
+h1{
+  font-size:22px;
+  font-weight:850;
+  letter-spacing:-.45px;
+  color:var(--ink);
+  margin-bottom:4px;
+}
+.sub{
+  font-size:13px;
+  color:var(--muted);
+  margin-bottom:20px;
+}
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-size:11.5px;
+  font-weight:750;
+  color:#374151;
+  margin-bottom:6px;
+}
+.input-wrap{
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+.input{
+  width:100%;
+  padding:12.5px 14px;
+  border-radius:13px;
+  background:var(--surface-soft);
+  color:var(--ink);
+  border:1px solid var(--line);
+  outline:none;
+  font-size:14.5px;
+  transition:border-color .16s,box-shadow .16s,background .16s;
+}
+.input.has-toggle{padding-right:64px}
+.input:focus{
+  background:#ffffff;
+  border-color:rgba(124,58,237,.65);
+  box-shadow:0 0 0 3.5px rgba(139,92,246,.16);
+}
+.toggle-pw{
+  position:absolute;
+  right:8px;
+  padding:6px 10px;
+  border:0;
+  border-radius:8px;
+  background:#ffffff;
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-size:11.5px;
+  font-weight:700;
+  cursor:pointer;
+}
+.toggle-pw:active{transform:scale(.97)}
+.btn-submit{
+  width:100%;
+  margin-top:8px;
+  padding:13.5px 16px;
+  border:0;
+  border-radius:13px;
+  background:var(--lovable);
+  color:#ffffff;
+  font-size:14.5px;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 12px 24px rgba(124,58,237,.25);
+  transition:filter .15s,transform .1s,opacity .15s;
+}
+.btn-submit:hover{filter:brightness(1.05)}
+.btn-submit:active{transform:scale(.988)}
+.btn-submit:disabled{opacity:.6;cursor:wait}
+.msg{
+  margin-top:14px;
+  padding:10px 12px;
+  border-radius:11px;
+  background:var(--red-tint);
+  border:1px solid rgba(225,29,72,.18);
+  color:var(--red);
+  font-size:12.5px;
+  font-weight:650;
+  display:none;
+}
+.msg.show{display:block}
+.msg.info{
+  background:var(--surface-soft);
+  border-color:var(--line);
+  color:var(--muted);
+}
+.foot{
+  margin-top:20px;
+  padding-top:14px;
+  border-top:1px solid var(--line);
+  text-align:center;
+  font-size:10.5px;
+  letter-spacing:.55px;
+  color:var(--faint);
+}
+</style>
+</head>
+<body oncontextmenu="return false" ondragstart="return false">
+<main class="card">
+  <div class="top-row">
+    <div class="brand">
+      <div class="mark">JK</div>
+      <div class="brand-meta">
+        <strong>JIRUN KOMAL</strong>
+        <span>Member Access</span>
+      </div>
+    </div>
+    <span class="badge"><span class="dot"></span>Aktif</span>
+  </div>
+
+  <h1>Selamat Datang</h1>
+  <p class="sub">Masuk menggunakan akun member yang diberikan admin.</p>
+
+  <form id="f" autocomplete="off">
+    <div class="field">
+      <label for="u">Username</label>
+      <div class="input-wrap">
+        <input id="u" class="input" placeholder="Masukkan username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="p">Password</label>
+      <div class="input-wrap">
+        <input id="p" class="input has-toggle" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+        <button type="button" class="toggle-pw" id="togglePw">Lihat</button>
+      </div>
+    </div>
+
+    <button id="btn" class="btn-submit" type="submit">Masuk ke Panel</button>
+  </form>
+
+  <div id="msg" class="msg" role="alert"></div>
+  <div class="foot">JIRUN KOMAL · STUDIO SYSTEM</div>
+</main>
+
+<script>
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  const k = String(e.key || '').toLowerCase();
+  if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+    e.preventDefault();
+  }
+});
+
+const uEl = document.getElementById('u');
+const pEl = document.getElementById('p');
+const btnEl = document.getElementById('btn');
+const msgEl = document.getElementById('msg');
+const togglePw = document.getElementById('togglePw');
+
+function showMsg(text, isInfo = false) {
+  msgEl.textContent = text;
+  msgEl.className = 'msg show' + (isInfo ? ' info' : '');
+}
+
+togglePw.addEventListener('click', () => {
+  const hidden = pEl.type === 'password';
+  pEl.type = hidden ? 'text' : 'password';
+  togglePw.textContent = hidden ? 'Tutup' : 'Lihat';
+});
+
+(async () => {
+  try {
+    const r = await fetch('/api/me', { credentials: 'same-origin' });
+    if (r.ok) location.replace('/member.html');
+  } catch (_) {}
+})();
+
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  btnEl.disabled = true;
+  btnEl.textContent = 'Memeriksa akun…';
+  showMsg('Menghubungkan ke server…', true);
+
+  try {
+    const r = await fetch('/api/member-login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: uEl.value.trim(),
+        password: pEl.value
+      })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Error(d.error || 'Username atau password salah.');
+    location.replace('/member.html');
+  } catch (err) {
+    const txt = String(err?.message || '');
+    showMsg(txt && !/http|fetch|network|failed/i.test(txt) ? txt : 'Gagal terhubung. Periksa koneksi internet Anda.');
+    btnEl.disabled = false;
+    btnEl.textContent = 'Masuk ke Panel';
+  }
+});
+</script>
+</body>
+</html>
