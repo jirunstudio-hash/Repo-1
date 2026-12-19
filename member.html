@@ -165,20 +165,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   font-size:11.5px;
   font-weight:700;
 }
-.gps-status{
-  padding:9px 12px;
-  border-radius:12px;
-  background:var(--green-tint);
-  border:1px solid rgba(5,150,105,.18);
-  color:var(--green);
-  font-size:12px;
-  font-weight:700;
-}
-.gps-status.off{
-  background:var(--red-tint);
-  border-color:rgba(225,29,72,.18);
-  color:var(--red);
-}
 
 .btn-auction{
   width:100%;
@@ -315,8 +301,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       <span class="room-pill mono" id="roomBadge">Room: -</span>
     </div>
 
-    <div id="gpsStatus" class="gps-status">Memeriksa GPS lokasi realtime…</div>
-
     <button type="button" class="btn-auction" id="btnAuction" disabled>Buka Auction Member</button>
 
     <div class="overlay-box">
@@ -356,56 +340,51 @@ let lastRoomId = '';
 let activeUsername = '';
 let gpsWatchId = null;
 let lastSentAt = 0;
+let ipFallbackSent = false;
 
 const btnAuction = document.getElementById('btnAuction');
 const overlayTextEl = document.getElementById('overlayText');
 const copyBtn = document.getElementById('copyOverlayBtn');
-const gpsStatusEl = document.getElementById('gpsStatus');
 
-function sendRealtimeLocation(pos) {
-  if (!activeUsername && !lastRoomId) return;
-  const now = Date.now();
-  if (now - lastSentAt < 4000) return;
-  lastSentAt = now;
-
-  const lat = pos.coords.latitude;
-  const lng = pos.coords.longitude;
-  const accuracy = Math.round(pos.coords.accuracy || 0);
-
-  gpsStatusEl.className = 'gps-status';
-  gpsStatusEl.textContent = `Lokasi GPS realtime aktif (±${accuracy} m)`;
-
+function postLocation(payload) {
   fetch(`${BACKEND_URL}/api/member-location`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     keepalive: true,
-    body: JSON.stringify({
-      username: activeUsername,
-      roomId: lastRoomId,
-      lat,
-      lng,
-      accuracy
-    })
+    body: JSON.stringify(payload)
   }).catch(() => {});
 }
 
-function startLocationWatch() {
-  if (gpsWatchId !== null || !navigator.geolocation) {
-    if (!navigator.geolocation) {
-      gpsStatusEl.className = 'gps-status off';
-      gpsStatusEl.textContent = 'Perangkat tidak mendukung GPS.';
+function startLocationSync() {
+  if (!activeUsername && !lastRoomId) return;
+  if (!navigator.geolocation) {
+    if (!ipFallbackSent) {
+      ipFallbackSent = true;
+      postLocation({ username: activeUsername, roomId: lastRoomId, noGps: true });
     }
     return;
   }
+  if (gpsWatchId !== null) return;
   gpsWatchId = navigator.geolocation.watchPosition(
-    sendRealtimeLocation,
-    err => {
-      gpsStatusEl.className = 'gps-status off';
-      gpsStatusEl.textContent = err && err.code === 1
-        ? 'Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan.'
-        : 'Menunggu sinyal GPS akurat…';
+    pos => {
+      const now = Date.now();
+      if (now - lastSentAt < 4000) return;
+      lastSentAt = now;
+      postLocation({
+        username: activeUsername,
+        roomId: lastRoomId,
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: Math.round(pos.coords.accuracy || 0)
+      });
     },
-    { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+    () => {
+      if (!ipFallbackSent) {
+        ipFallbackSent = true;
+        postLocation({ username: activeUsername, roomId: lastRoomId, noGps: true });
+      }
+    },
+    { enableHighAccuracy: false, maximumAge: 60000, timeout: 8000 }
   );
 }
 
@@ -435,7 +414,7 @@ async function checkSession() {
       overlayTextEl.textContent = currentOverlayUrl;
       btnAuction.disabled = false;
     }
-    startLocationWatch();
+    startLocationSync();
   } catch (e) {
     stopLocationWatch();
     location.replace('/login.html');
