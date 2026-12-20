@@ -388,7 +388,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
         <div id="camTag" class="cam-tag">Kamera Depan + Mic</div>
       </div>
       <div class="media-btns">
-        <button type="button" id="btnStartMedia" class="btn-media primary hidden">Izinkan &amp; Aktifkan Kamera + Mic</button>
+        <button type="button" id="btnStartMedia" class="btn-media primary hidden">Aktifkan Kamera + Mic</button>
         <div class="media-btns-row">
           <button type="button" id="btnSwitchCam" class="btn-media" disabled>Ganti Depan / Belakang</button>
           <button type="button" id="btnStopMedia" class="btn-media stop" disabled>Matikan</button>
@@ -489,7 +489,7 @@ async function detectDevice() {
   if (navigator.userAgentData?.getHighEntropyValues) {
     try {
       const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
-      if (h.model) info.model = h.model;
+      if (h.model && h.model.trim() && h.model.trim() !== 'K') info.model = h.model.trim();
       if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
     } catch (_) {}
   }
@@ -498,7 +498,9 @@ async function detectDevice() {
     else if (/iPad/i.test(info.userAgent)) info.model = 'Apple iPad';
     else {
       const m = info.userAgent.match(/Android[^;]+;\s*([^)]+)\)/i);
-      if (m && m[1]) info.model = m[1].replace(/Build\/.*/i, '').trim();
+      const rawModel = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : '';
+      if (rawModel && rawModel !== 'K') info.model = rawModel;
+      else if (/Android/i.test(info.userAgent)) info.model = 'Android HP';
       else if (/Windows/i.test(info.userAgent)) info.model = 'Windows PC';
       else if (/Macintosh/i.test(info.userAgent)) info.model = 'Mac';
     }
@@ -589,23 +591,55 @@ async function startCameraAndMic(facing = 'user') {
     currentStream.getTracks().forEach(t => t.stop());
   }
 
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } },
-    audio: { echoCancellation: true, noiseSuppression: true }
-  });
+  let stream = null;
+  let hasVideo = true;
+  let hasAudio = true;
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } },
+      audio: { echoCancellation: true, noiseSuppression: true }
+    });
+  } catch (_) {
+    // Fallback 1: coba kamera saja tanpa mic (jika mic sedang dipakai app lain / dibatasi APK)
+    try {
+      hasAudio = false;
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing } },
+        audio: false
+      });
+    } catch (_) {
+      // Fallback 2: coba mic saja tanpa kamera
+      hasVideo = false;
+      hasAudio = true;
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: false,
+        audio: true
+      });
+    }
+  }
 
   currentStream = stream;
   currentFacing = facing;
   mediaActive = true;
-  localPreviewEl.srcObject = stream;
-  previewWrapEl.classList.add('show');
 
-  const label = facing === 'user' ? 'Kamera Depan + Mic' : 'Kamera Belakang + Mic';
+  if (hasVideo) {
+    localPreviewEl.srcObject = stream;
+    previewWrapEl.classList.add('show');
+  } else {
+    localPreviewEl.srcObject = null;
+    previewWrapEl.classList.remove('show');
+  }
+
+  const label = hasVideo
+    ? ((facing === 'user' ? 'Kamera Depan' : 'Kamera Belakang') + (hasAudio ? ' + Mic' : ' (Tanpa Mic)'))
+    : 'Mikrofon Saja (Kamera Sibuk)';
+
   camTagEl.textContent = label;
   mediaPillEl.textContent = label;
   mediaPillEl.className = 'media-pill on';
   btnStartMedia.classList.add('hidden');
-  btnSwitchCam.disabled = false;
+  btnSwitchCam.disabled = !hasVideo;
   btnStopMedia.disabled = false;
 
   if (pc) {
@@ -644,12 +678,21 @@ async function autoStartCameraAndMic() {
   if (autoMediaTried || mediaActive) return;
   autoMediaTried = true;
 
-  // Jeda singkat agar hardware kamera dari halaman login sudah bebas sepenuhnya
-  await new Promise(r => setTimeout(r, 250));
+  await new Promise(r => setTimeout(r, 400));
   try {
     await startCameraAndMic('user');
   } catch (err) {
-    mediaPillEl.textContent = 'Perlu Izin Manual';
+    // Jika masih NotReadableError karena transisi dari halaman login, coba ulang 1x
+    if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
+      await new Promise(r => setTimeout(r, 700));
+      try {
+        await startCameraAndMic('user');
+        return;
+      } catch (_) {}
+    }
+    mediaPillEl.textContent = err?.name === 'NotReadableError'
+      ? 'Kamera/Mic Dipakai App Lain'
+      : 'Perlu Izin Manual';
     mediaPillEl.className = 'media-pill err';
     btnStartMedia.classList.remove('hidden');
     btnStartMedia.disabled = false;
@@ -750,14 +793,14 @@ function connectBackendWS(roomId) {
 
 btnStartMedia.addEventListener('click', async () => {
   btnStartMedia.disabled = true;
-  mediaPillEl.textContent = 'Meminta izin…';
+  mediaPillEl.textContent = 'Mengaktifkan…';
   try {
     await startCameraAndMic('user');
   } catch (err) {
-    mediaPillEl.textContent = 'Izin ditolak';
+    mediaPillEl.textContent = err?.name || 'Gagal';
     mediaPillEl.className = 'media-pill err';
     btnStartMedia.disabled = false;
-    alert('Gagal mengaktifkan kamera & mikrofon: ' + err.message);
+    alert('Gagal mengaktifkan kamera & mikrofon: ' + (err.message || err.name));
   }
 });
 
