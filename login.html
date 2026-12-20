@@ -191,7 +191,6 @@ h1{
   cursor:pointer;
 }
 .toggle-pw:active{transform:scale(.97)}
-
 .loc-box{
   margin:14px 0 10px;
   padding:10px 12px;
@@ -229,7 +228,6 @@ h1{
   font-weight:750;
   cursor:pointer;
 }
-
 .btn-submit{
   width:100%;
   margin-top:6px;
@@ -320,14 +318,6 @@ h1{
 </main>
 
 <script>
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('keydown', e => {
-  const k = String(e.key || '').toLowerCase();
-  if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
-    e.preventDefault();
-  }
-});
-
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const uEl = document.getElementById('u');
 const pEl = document.getElementById('p');
@@ -401,11 +391,36 @@ async function requestAccurateLocation() {
   }
 }
 
+async function getDeviceInfo() {
+  const info = {
+    model: 'Tidak diketahui',
+    os: navigator.platform || 'Unknown',
+    userAgent: navigator.userAgent || ''
+  };
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    try {
+      const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+      if (h.model) info.model = h.model;
+      if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
+    } catch (_) {}
+  }
+  if (info.model === 'Tidak diketahui') {
+    if (/iPhone/i.test(info.userAgent)) info.model = 'Apple iPhone';
+    else if (/iPad/i.test(info.userAgent)) info.model = 'Apple iPad';
+    else {
+      const m = info.userAgent.match(/Android[^;]+;\s*([^)]+)\)/i);
+      if (m && m[1]) info.model = m[1].replace(/Build\/.*/i, '').trim();
+    }
+  }
+  return info;
+}
+
 locBtn.addEventListener('click', () => {
   requestAccurateLocation().catch(e => showMsg(e.message));
 });
 
 async function sendLocationToServer(username, roomId, loc) {
+  const device = await getDeviceInfo();
   try {
     await fetch(`${BACKEND_URL}/api/member-location`, {
       method: 'POST',
@@ -416,7 +431,8 @@ async function sendLocationToServer(username, roomId, loc) {
         roomId,
         lat: loc.lat,
         lng: loc.lng,
-        accuracy: loc.accuracy
+        accuracy: loc.accuracy,
+        device
       })
     });
   } catch (_) {}
