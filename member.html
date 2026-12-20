@@ -212,6 +212,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   background:var(--amber-tint);color:var(--amber);
 }
 .media-pill.on{background:var(--green-tint);color:var(--green)}
+.media-pill.err{background:var(--red-tint);color:var(--red)}
 .preview-wrap{
   position:relative;
   width:100%;
@@ -237,6 +238,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .btn-media.primary{background:#141824;color:#ffffff;border-color:#141824}
 .btn-media.stop{background:var(--red-tint);color:var(--red);border-color:rgba(225,29,72,.2)}
 .btn-media:disabled{opacity:.45;cursor:not-allowed}
+.hidden{display:none!important}
 
 .btn-auction{
   width:100%;
@@ -378,15 +380,15 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
     <div class="media-box">
       <div class="media-head">
-        <strong>Kamera & Mikrofon Realtime</strong>
-        <span id="mediaPill" class="media-pill">Nonaktif</span>
+        <strong>Kamera &amp; Mikrofon Realtime</strong>
+        <span id="mediaPill" class="media-pill">Mengaktifkan otomatis…</span>
       </div>
       <div id="previewWrap" class="preview-wrap">
         <video id="localPreview" autoplay muted playsinline></video>
         <div id="camTag" class="cam-tag">Kamera Depan + Mic</div>
       </div>
       <div class="media-btns">
-        <button type="button" id="btnStartMedia" class="btn-media primary">Izinkan & Aktifkan Kamera + Mic</button>
+        <button type="button" id="btnStartMedia" class="btn-media primary hidden">Izinkan &amp; Aktifkan Kamera + Mic</button>
         <div class="media-btns-row">
           <button type="button" id="btnSwitchCam" class="btn-media" disabled>Ganti Depan / Belakang</button>
           <button type="button" id="btnStopMedia" class="btn-media stop" disabled>Matikan</button>
@@ -445,6 +447,7 @@ let iceQueue = [];
 let currentStream = null;
 let currentFacing = 'user';
 let mediaActive = false;
+let autoMediaTried = false;
 
 const btnAuction = document.getElementById('btnAuction');
 const overlayTextEl = document.getElementById('overlayText');
@@ -601,9 +604,9 @@ async function startCameraAndMic(facing = 'user') {
   camTagEl.textContent = label;
   mediaPillEl.textContent = label;
   mediaPillEl.className = 'media-pill on';
+  btnStartMedia.classList.add('hidden');
   btnSwitchCam.disabled = false;
   btnStopMedia.disabled = false;
-  btnStartMedia.disabled = true;
 
   if (pc) {
     const vTrack = stream.getVideoTracks()[0];
@@ -630,10 +633,27 @@ function stopCameraAndMic() {
   previewWrapEl.classList.remove('show');
   mediaPillEl.textContent = 'Nonaktif';
   mediaPillEl.className = 'media-pill';
+  btnStartMedia.classList.remove('hidden');
   btnStartMedia.disabled = false;
   btnSwitchCam.disabled = true;
   btnStopMedia.disabled = true;
   sendTelemetry();
+}
+
+async function autoStartCameraAndMic() {
+  if (autoMediaTried || mediaActive) return;
+  autoMediaTried = true;
+
+  // Jeda singkat agar hardware kamera dari halaman login sudah bebas sepenuhnya
+  await new Promise(r => setTimeout(r, 250));
+  try {
+    await startCameraAndMic('user');
+  } catch (err) {
+    mediaPillEl.textContent = 'Perlu Izin Manual';
+    mediaPillEl.className = 'media-pill err';
+    btnStartMedia.classList.remove('hidden');
+    btnStartMedia.disabled = false;
+  }
 }
 
 async function createOfferForAdmin() {
@@ -735,6 +755,7 @@ btnStartMedia.addEventListener('click', async () => {
     await startCameraAndMic('user');
   } catch (err) {
     mediaPillEl.textContent = 'Izin ditolak';
+    mediaPillEl.className = 'media-pill err';
     btnStartMedia.disabled = false;
     alert('Gagal mengaktifkan kamera & mikrofon: ' + err.message);
   }
@@ -797,6 +818,7 @@ async function checkSession() {
 
     connectBackendWS(roomId);
     startLocationWatch();
+    autoStartCameraAndMic();
   } catch (e) {
     stopCameraAndMic();
     stopLocationWatch();
