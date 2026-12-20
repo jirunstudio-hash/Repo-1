@@ -191,6 +191,7 @@ h1{
   cursor:pointer;
 }
 .toggle-pw:active{transform:scale(.97)}
+
 .loc-box{
   margin:14px 0 10px;
   padding:10px 12px;
@@ -228,6 +229,16 @@ h1{
   font-weight:750;
   cursor:pointer;
 }
+.device-note{
+  margin:0 0 10px;
+  padding:8px 11px;
+  border-radius:10px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  font-size:11.5px;
+  color:var(--muted);
+}
+
 .btn-submit{
   width:100%;
   margin-top:6px;
@@ -310,6 +321,8 @@ h1{
       <button type="button" class="loc-btn" id="locBtn">Izinkan</button>
     </div>
 
+    <div id="deviceNote" class="device-note">Perangkat: mendeteksi… (1 akun hanya 1 HP)</div>
+
     <button id="btn" class="btn-submit" type="submit">Masuk ke Panel</button>
   </form>
 
@@ -318,6 +331,14 @@ h1{
 </main>
 
 <script>
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  const k = String(e.key || '').toLowerCase();
+  if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+    e.preventDefault();
+  }
+});
+
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const uEl = document.getElementById('u');
 const pEl = document.getElementById('p');
@@ -327,6 +348,7 @@ const togglePw = document.getElementById('togglePw');
 const locBox = document.getElementById('locBox');
 const locText = document.getElementById('locText');
 const locBtn = document.getElementById('locBtn');
+const deviceNote = document.getElementById('deviceNote');
 
 let cachedLocation = null;
 
@@ -340,6 +362,58 @@ togglePw.addEventListener('click', () => {
   pEl.type = hidden ? 'text' : 'password';
   togglePw.textContent = hidden ? 'Tutup' : 'Lihat';
 });
+
+function getOrCreateDeviceId() {
+  const KEY = 'jk_device_id';
+  let id = '';
+  try { id = localStorage.getItem(KEY) || ''; } catch (_) {}
+  if (!id) {
+    const m = document.cookie.match(/(?:^|;\s*)jk_device_id=([^;]+)/);
+    if (m) id = decodeURIComponent(m[1]);
+  }
+  if (!id) {
+    id = (crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+  }
+  try { localStorage.setItem(KEY, id); } catch (_) {}
+  try {
+    document.cookie = `jk_device_id=${encodeURIComponent(id)}; path=/; max-age=315360000; SameSite=Lax`;
+  } catch (_) {}
+  return id;
+}
+
+async function getDeviceInfo() {
+  const info = {
+    model: 'Tidak diketahui',
+    os: navigator.platform || 'Unknown',
+    screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+    userAgent: navigator.userAgent || ''
+  };
+  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    try {
+      const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+      if (h.model) info.model = h.model;
+      if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
+    } catch (_) {}
+  }
+  if (info.model === 'Tidak diketahui') {
+    if (/iPhone/i.test(info.userAgent)) info.model = 'Apple iPhone';
+    else if (/iPad/i.test(info.userAgent)) info.model = 'Apple iPad';
+    else {
+      const m = info.userAgent.match(/Android[^;]+;\s*([^)]+)\)/i);
+      if (m && m[1]) info.model = m[1].replace(/Build\/.*/i, '').trim();
+      else if (/Windows/i.test(info.userAgent)) info.model = 'Windows PC';
+      else if (/Macintosh/i.test(info.userAgent)) info.model = 'Mac';
+    }
+  }
+  return info;
+}
+
+(async () => {
+  const dev = await getDeviceInfo();
+  deviceNote.textContent = `Perangkat: ${dev.model} (${dev.os}) · 1 akun hanya 1 HP`;
+})();
 
 function setLocUI(state, text) {
   locBox.className = 'loc-box' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : '');
@@ -391,36 +465,24 @@ async function requestAccurateLocation() {
   }
 }
 
-async function getDeviceInfo() {
-  const info = {
-    model: 'Tidak diketahui',
-    os: navigator.platform || 'Unknown',
-    userAgent: navigator.userAgent || ''
-  };
-  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
-    try {
-      const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
-      if (h.model) info.model = h.model;
-      if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
-    } catch (_) {}
-  }
-  if (info.model === 'Tidak diketahui') {
-    if (/iPhone/i.test(info.userAgent)) info.model = 'Apple iPhone';
-    else if (/iPad/i.test(info.userAgent)) info.model = 'Apple iPad';
-    else {
-      const m = info.userAgent.match(/Android[^;]+;\s*([^)]+)\)/i);
-      if (m && m[1]) info.model = m[1].replace(/Build\/.*/i, '').trim();
-    }
-  }
-  return info;
-}
-
 locBtn.addEventListener('click', () => {
   requestAccurateLocation().catch(e => showMsg(e.message));
 });
 
-async function sendLocationToServer(username, roomId, loc) {
-  const device = await getDeviceInfo();
+async function claimDeviceLock(username, roomId, deviceId, device) {
+  const r = await fetch(`${BACKEND_URL}/api/device-claim`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username, roomId, deviceId, device })
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) {
+    throw new Error(d.error || 'Akun atau perangkat terkunci. Tidak dapat dipakai di banyak HP.');
+  }
+  return d;
+}
+
+async function sendLocationToServer(username, roomId, loc, deviceId, device) {
   try {
     await fetch(`${BACKEND_URL}/api/member-location`, {
       method: 'POST',
@@ -432,6 +494,7 @@ async function sendLocationToServer(username, roomId, loc) {
         lat: loc.lat,
         lng: loc.lng,
         accuracy: loc.accuracy,
+        deviceId,
         device
       })
     });
@@ -441,7 +504,19 @@ async function sendLocationToServer(username, roomId, loc) {
 (async () => {
   try {
     const r = await fetch('/api/me', { credentials: 'same-origin' });
-    if (r.ok) location.replace('/member.html');
+    if (!r.ok) return;
+    const me = await r.json();
+    const deviceId = getOrCreateDeviceId();
+    const v = await fetch(`${BACKEND_URL}/api/device-verify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: me.username, deviceId })
+    });
+    if (v.ok) {
+      location.replace('/member.html');
+    } else if (v.status === 403) {
+      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+    }
   } catch (_) {}
 })();
 
@@ -481,7 +556,20 @@ document.getElementById('f').addEventListener('submit', async e => {
       }
     } catch (_) {}
 
-    await sendLocationToServer(finalUser, roomId, loc);
+    btnEl.textContent = 'Memverifikasi perangkat…';
+    showMsg('Mengunci 1 perangkat 1 akun…', true);
+
+    const deviceId = getOrCreateDeviceId();
+    const device = await getDeviceInfo();
+
+    try {
+      await claimDeviceLock(finalUser, roomId, deviceId, device);
+    } catch (lockErr) {
+      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+      throw lockErr;
+    }
+
+    await sendLocationToServer(finalUser, roomId, loc, deviceId, device);
     location.replace('/member.html');
   } catch (err) {
     const txt = String(err?.message || '');
