@@ -475,26 +475,81 @@ async function requestAccurateLocation() {
   }
 }
 
+async function getMediaPermissionStates() {
+  const res = { cam: 'unknown', mic: 'unknown' };
+  if (!navigator.permissions?.query) return res;
+  try {
+    const c = await navigator.permissions.query({ name: 'camera' });
+    res.cam = c.state;
+  } catch (_) {}
+  try {
+    const m = await navigator.permissions.query({ name: 'microphone' });
+    res.mic = m.state;
+  } catch (_) {}
+  return res;
+}
+
 async function requestCameraAndMicPermission() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    setMediaUI('err', 'Kamera & mikrofon membutuhkan HTTPS.');
-    throw new Error('Browser tidak mendukung akses kamera & mikrofon (wajib HTTPS).');
+  if (!window.isSecureContext) {
+    setMediaUI('err', 'Kamera & mic wajib dibuka lewat HTTPS.');
+    throw new Error('Halaman harus dibuka menggunakan HTTPS (bukan HTTP biasa).');
   }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setMediaUI('err', 'Browser tidak mendukung kamera & mic.');
+    throw new Error('Browser ini tidak mendukung kamera & mikrofon. Buka lewat Chrome/Safari.');
+  }
+  if (document.permissionsPolicy && typeof document.permissionsPolicy.allowsFeature === 'function') {
+    if (!document.permissionsPolicy.allowsFeature('camera') || !document.permissionsPolicy.allowsFeature('microphone')) {
+      setMediaUI('err', 'Diblokir header Permissions-Policy server.');
+      throw new Error('Server memblokir kamera/mikrofon melalui header Permissions-Policy.');
+    }
+  }
+
   setMediaUI('wait', 'Meminta izin kamera & mikrofon…');
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: 'user' } },
-      audio: true
-    });
-    // Lepas track agar kamera tidak terkunci saat pindah ke member.html
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
     stream.getTracks().forEach(t => t.stop());
     mediaPermGranted = true;
     setMediaUI('ok', 'Izin kamera & mikrofon aktif.');
     return true;
   } catch (err) {
+    // Jika perangkat tidak punya mic atau constraint bermasalah, coba kamera saja
+    if (err?.name === 'NotFoundError' || err?.name === 'OverconstrainedError') {
+      try {
+        const vOnly = await navigator.mediaDevices.getUserMedia({ video: true });
+        vOnly.getTracks().forEach(t => t.stop());
+        mediaPermGranted = true;
+        setMediaUI('ok', 'Izin kamera aktif (perangkat tanpa mikrofon).');
+        return true;
+      } catch (_) {}
+    }
+
+    const states = await getMediaPermissionStates();
+
+    if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError' || err?.name === 'AbortError') {
+      if (states.cam === 'granted' && states.mic === 'granted') {
+        mediaPermGranted = true;
+        setMediaUI('ok', 'Izin kamera & mic sudah aktif.');
+        return true;
+      }
+      mediaPermGranted = false;
+      setMediaUI('err', 'Kamera/mic sedang dipakai aplikasi lain. Tutup app kamera lain lalu coba lagi.');
+      throw new Error(`Kamera/mikrofon sedang dipakai aplikasi lain (${err.name}).`);
+    }
+
     mediaPermGranted = false;
-    setMediaUI('err', 'Izin kamera & mikrofon ditolak. Klik Izinkan agar dapat masuk.');
-    throw new Error('Akses kamera & mikrofon wajib diizinkan untuk masuk.');
+    if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+      let detail = 'Kamera & Mikrofon';
+      if (states.cam === 'granted' && states.mic !== 'granted') detail = 'Mikrofon';
+      else if (states.mic === 'granted' && states.cam !== 'granted') detail = 'Kamera';
+      setMediaUI('err', `Izin ${detail} diblokir browser. Aktifkan di ikon gembok/setelan Chrome/Safari.`);
+      throw new Error(`Izin ${detail} diblokir browser (${err.name}). Jika dibuka dari link WA/TikTok, buka lewat Chrome/Safari asli.`);
+    }
+
+    const eName = err?.name || 'Error';
+    const eMsg = err?.message || 'Gagal mengakses kamera/mic';
+    setMediaUI('err', `Gagal (${eName}): ${eMsg}`);
+    throw new Error(`Gagal kamera/mic (${eName}): ${eMsg}`);
   }
 }
 
@@ -504,14 +559,26 @@ async function requestCameraAndMicPermission() {
 
   try {
     if (navigator.permissions?.query) {
-      const [camP, micP] = await Promise.all([
-        navigator.permissions.query({ name: 'camera' }),
-        navigator.permissions.query({ name: 'microphone' })
-      ]);
-      if (camP.state === 'granted' && micP.state === 'granted') {
-        mediaPermGranted = true;
-        setMediaUI('ok', 'Izin kamera & mikrofon aktif.');
-      }
+      const camP = await navigator.permissions.query({ name: 'camera' });
+      const micP = await navigator.permissions.query({ name: 'microphone' });
+      const updatePerm = () => {
+        if (camP.state === 'granted' && micP.state === 'granted') {
+          mediaPermGranted = true;
+          setMediaUI('ok', 'Izin kamera & mikrofon aktif.');
+        } else if (camP.state === 'denied' || micP.state === 'denied') {
+          mediaPermGranted = false;
+          const which = camP.state === 'denied' && micP.state !== 'denied' ? 'Kamera'
+            : micP.state === 'denied' && camP.state !== 'denied' ? 'Mikrofon'
+            : 'Kamera & Mikrofon';
+          setMediaUI('err', `Izin ${which} masih diblokir di setelan browser.`);
+        } else {
+          mediaPermGranted = false;
+          setMediaUI('wait', 'Izin kamera & mikrofon wajib diaktifkan untuk masuk.');
+        }
+      };
+      camP.onchange = updatePerm;
+      micP.onchange = updatePerm;
+      updatePerm();
     }
   } catch (_) {}
 })();
