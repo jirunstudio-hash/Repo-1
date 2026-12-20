@@ -266,6 +266,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   transition:color .15s,border-color .15s,background .15s;
 }
 .mini-btn:hover{color:var(--ink);border-color:var(--line-accent);background:var(--surface-soft)}
+.mini-btn:disabled{opacity:.45;cursor:not-allowed}
 .mini-btn.accent{
   background:var(--lovable-tint);color:#6d28d9;
   border-color:rgba(124,58,237,.24);
@@ -282,6 +283,32 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   background:var(--blue-tint);color:var(--blue);
   border-color:rgba(37,99,235,.24);
 }
+
+/* DEVICE & CAMERA STRIP */
+.device-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 10px;border-radius:12px;
+  background:var(--surface-soft);border:1px solid var(--line);
+}
+.device-strip.locked{
+  background:#f5f3ff;border-color:rgba(124,58,237,.2);
+}
+.device-meta{min-width:0;flex:1}
+.device-title{display:block;font-size:11px;font-weight:800;color:#5b21b6}
+.device-strip:not(.locked) .device-title{color:var(--muted);font-weight:650}
+.device-sub{display:block;font-size:11.5px;color:var(--ink);overflow-wrap:anywhere}
+
+.cam-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 10px;border-radius:12px;
+  background:var(--surface-soft);border:1px solid var(--line);
+}
+.cam-strip.active{
+  background:#ecfdf5;border-color:rgba(5,150,105,.25);
+}
+.cam-meta{min-width:0;flex:1}
+.cam-title{display:block;font-size:11.5px;font-weight:750;color:var(--muted)}
+.cam-strip.active .cam-title{color:var(--green);font-weight:800}
 
 /* LOCATION STRIP */
 .loc-strip{
@@ -413,6 +440,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   position:relative;width:100%;aspect-ratio:9/14;max-height:66dvh;
   background:#09090d;display:flex;align-items:center;justify-content:center;
 }
+.watch-stage.cam-stage{aspect-ratio:4/3}
 .watch-video{
   width:100%;height:100%;object-fit:contain;background:#000;display:block;
 }
@@ -474,6 +502,29 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   </div>
 </div>
 
+<div id="camModal" class="watch-modal hidden" role="dialog" aria-modal="true" aria-label="Kamera & Mikrofon Member">
+  <div class="watch-box">
+    <div class="watch-head">
+      <div class="watch-title">
+        <strong id="camModalName">Kamera Member</strong>
+        <span id="camModalSub">Menunggu stream…</span>
+      </div>
+      <button type="button" class="watch-close" id="camClose">Tutup ✕</button>
+    </div>
+    <div class="watch-stage cam-stage">
+      <video id="camVideo" class="watch-video" controls playsinline autoplay></video>
+      <div id="camStatus" class="watch-status">Menghubungkan ke kamera &amp; mikrofon…</div>
+    </div>
+    <div class="watch-foot">
+      <span id="camFacingTag" class="watch-mode-tag">WebRTC</span>
+      <div class="watch-foot-btns">
+        <button type="button" class="mini-btn accent" id="camFrontBtn">Kamera Depan</button>
+        <button type="button" class="mini-btn accent" id="camBackBtn">Kamera Belakang</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <section class="login-screen" id="login">
   <div class="login-card">
     <div class="login-brand">
@@ -484,7 +535,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
       </div>
     </div>
     <h1>Masuk ke Panel</h1>
-    <p>Kelola akun member, lokasi GPS, status LIVE TikTok, dan overlay.</p>
+    <p>Kelola akun member, kunci perangkat, kamera &amp; mic, lokasi GPS, status LIVE TikTok, dan overlay.</p>
     <label class="field-lbl" for="adminPass">Password Admin</label>
     <input id="adminPass" class="input" type="password" placeholder="Masukkan password admin" autocomplete="current-password">
     <button class="btn-lovable-lg" id="loginBtn">Masuk Dashboard</button>
@@ -510,7 +561,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="page-head">
       <div>
         <h1>Dashboard Admin</h1>
-        <p>Buat kredensial member, pantau lokasi GPS &amp; TikTok LIVE realtime, putuskan LIVE, ganti link overlay, dan kelola akun.</p>
+        <p>Buat kredensial member (1 HP 1 akun), pantau kamera/mic, nama HP, lokasi GPS &amp; TikTok LIVE realtime, serta kelola overlay.</p>
       </div>
       <div class="head-actions">
         <button class="action-btn emerald" id="openAdminAuction">Auction Admin</button>
@@ -538,6 +589,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <button class="seg-btn active" data-filter="all" type="button">Semua</button>
         <button class="seg-btn" data-filter="active" type="button">Aktif</button>
         <button class="seg-btn" data-filter="live" type="button">LIVE</button>
+        <button class="seg-btn" data-filter="cam" type="button">Kamera</button>
       </div>
     </div>
 
@@ -566,11 +618,19 @@ let adminWs = null;
 let adminWsRetry = null;
 let adminWsManualClose = false;
 
+let lastRoomsCache = {};
+let lastLocationsCache = {};
+let lastLocksCache = {};
+
 let activeHls = null;
 let activeMpegts = null;
 let currentWatchMember = null;
 let latencyChaseTimer = null;
 const scriptCache = new Map();
+
+let camPc = null;
+let camIceQueue = [];
+let activeCamMember = null;
 
 function loadExternalScript(src) {
   if (scriptCache.has(src)) return scriptCache.get(src);
@@ -802,6 +862,120 @@ async function openLiveViewer(member) {
   }
 }
 
+function setCamStatus(text, hide = false) {
+  const el = $('camStatus');
+  el.textContent = text;
+  el.classList.toggle('hidden', hide);
+}
+
+function closeCamViewer() {
+  activeCamMember = null;
+  if (camPc) {
+    try { camPc.close(); } catch (_) {}
+    camPc = null;
+  }
+  camIceQueue = [];
+  const v = $('camVideo');
+  try {
+    v.pause();
+    v.srcObject = null;
+  } catch (_) {}
+  $('camModal').classList.add('hidden');
+}
+
+function openCamViewer(member) {
+  if (!adminWs || adminWs.readyState !== WebSocket.OPEN) {
+    connectAdminWebSocket();
+    notify('Menghubungkan server realtime, coba sebentar lagi…');
+    return;
+  }
+  activeCamMember = member;
+  $('camModalName').textContent = `Kamera & Mic · ${member.username}`;
+  $('camModalSub').textContent = member.device?.model ? `${member.device.model} (${member.device.os || '-'})` : `Room: ${member.roomId}`;
+  $('camFacingTag').textContent = member.facing === 'environment' ? 'Kamera Belakang' : 'Kamera Depan';
+  setCamStatus('Meminta stream kamera & mikrofon member…');
+  $('camModal').classList.remove('hidden');
+
+  adminWs.send(JSON.stringify({
+    type: 'WEBRTC_REQUEST',
+    roomId: member.roomId || member.username
+  }));
+}
+
+async function handleCamOffer(roomId, offer) {
+  if (!activeCamMember || (activeCamMember.roomId || activeCamMember.username) !== roomId) return;
+  if (camPc) {
+    try { camPc.close(); } catch (_) {}
+    camPc = null;
+  }
+  camIceQueue = [];
+
+  camPc = new RTCPeerConnection({
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' }
+    ]
+  });
+
+  camPc.ontrack = ev => {
+    if (ev.streams && ev.streams[0]) {
+      const v = $('camVideo');
+      v.srcObject = ev.streams[0];
+      v.play().catch(() => setCamStatus('Klik Play pada video untuk memutar suara & kamera.'));
+      setCamStatus('', true);
+    }
+  };
+
+  camPc.onicecandidate = e => {
+    if (e.candidate && adminWs?.readyState === WebSocket.OPEN) {
+      adminWs.send(JSON.stringify({
+        type: 'WEBRTC_ICE',
+        roomId,
+        from: 'admin',
+        candidate: e.candidate
+      }));
+    }
+  };
+
+  await camPc.setRemoteDescription(new RTCSessionDescription(offer));
+  while (camIceQueue.length) {
+    await camPc.addIceCandidate(new RTCIceCandidate(camIceQueue.shift()));
+  }
+
+  const answer = await camPc.createAnswer();
+  await camPc.setLocalDescription(answer);
+  adminWs.send(JSON.stringify({
+    type: 'WEBRTC_ANSWER',
+    roomId,
+    answer
+  }));
+}
+
+function switchActiveMemberCamera(facing) {
+  if (!activeCamMember || !adminWs || adminWs.readyState !== WebSocket.OPEN) return;
+  const roomId = activeCamMember.roomId || activeCamMember.username;
+  adminWs.send(JSON.stringify({ type: 'SWITCH_CAMERA', roomId, facing }));
+  $('camFacingTag').textContent = facing === 'environment' ? 'Kamera Belakang' : 'Kamera Depan';
+  notify(facing === 'environment' ? 'Meminta Kamera Belakang…' : 'Meminta Kamera Depan…');
+}
+
+async function resetMemberDevice(member) {
+  if (!confirm(`Reset kunci HP untuk akun "${member.username}"? Member bisa login ulang di HP baru.`)) return;
+  try {
+    const r = await fetch(`${BACKEND_URL}/api/device-reset`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: member.username })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'Gagal reset kunci HP');
+    notify(`Kunci HP ${member.username} direset`);
+    pollLiveStatusRealtime();
+  } catch (err) {
+    notify(err.message || 'Gagal reset kunci HP');
+  }
+}
+
 function formatAgo(ts) {
   const sec = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
   if (sec < 10) return 'baru saja';
@@ -844,6 +1018,11 @@ function normalizeMember(raw, idx) {
     active: raw.active !== false,
     createdAt: raw.createdAt || '-',
     location: null,
+    device: null,
+    deviceLock: null,
+    mediaActive: false,
+    facing: 'user',
+    online: false,
     tiktok: {
       avatar: String(tt.avatar || tt.avatarUrl || ''),
       displayName,
@@ -880,13 +1059,18 @@ async function copyText(text, label = 'Tersalin') {
   }
 }
 
-function applyRoomsStatus(rooms, locations = {}) {
+function applyRoomsStatus(rooms, locations = {}, deviceLocks = {}) {
+  lastRoomsCache = rooms || {};
+  lastLocationsCache = locations || {};
+  lastLocksCache = deviceLocks || {};
+
   if (!membersData.length) return;
   let changed = false;
-  const locList = Object.values(locations || {});
+  const locList = Object.values(lastLocationsCache);
+  const lockList = Object.values(lastLocksCache);
 
   membersData.forEach(m => {
-    const st = rooms[m.roomId] || null;
+    const st = lastRoomsCache[m.roomId] || null;
     const nextLive = Boolean(m.active && st && st.isLive);
     const nextName = st ? String(st.displayName || '') : '';
     const nextHandle = st ? String(st.handle || '') : '';
@@ -920,23 +1104,61 @@ function applyRoomsStatus(rooms, locations = {}) {
       }
     }
 
-    const rawLoc = locations[m.roomId] || locList.find(l => l && l.username === m.username.toLowerCase()) || null;
-    if (rawLoc && Number.isFinite(Number(rawLoc.lat)) && Number.isFinite(Number(rawLoc.lng))) {
-      const nextLoc = {
-        lat: Number(rawLoc.lat),
-        lng: Number(rawLoc.lng),
-        accuracy: Number(rawLoc.accuracy || 0),
-        updatedAt: Number(rawLoc.updatedAt || Date.now())
-      };
-      if (
-        !m.location ||
-        m.location.lat !== nextLoc.lat ||
-        m.location.lng !== nextLoc.lng ||
-        m.location.updatedAt !== nextLoc.updatedAt
-      ) {
-        m.location = nextLoc;
-        changed = true;
+    const uname = m.username.toLowerCase();
+    const rawLoc = lastLocationsCache[m.roomId] || locList.find(l => l && l.username === uname) || null;
+    const lock = lastLocksCache[uname] || lockList.find(l => l && l.roomId === m.roomId) || null;
+
+    if (rawLoc) {
+      if (Number.isFinite(Number(rawLoc.lat)) && Number.isFinite(Number(rawLoc.lng))) {
+        const nextLoc = {
+          lat: Number(rawLoc.lat),
+          lng: Number(rawLoc.lng),
+          accuracy: Number(rawLoc.accuracy || 0),
+          updatedAt: Number(rawLoc.updatedAt || Date.now())
+        };
+        if (
+          !m.location ||
+          m.location.lat !== nextLoc.lat ||
+          m.location.lng !== nextLoc.lng ||
+          m.location.updatedAt !== nextLoc.updatedAt
+        ) {
+          m.location = nextLoc;
+          changed = true;
+        }
       }
+
+      const nextMedia = Boolean(rawLoc.mediaActive);
+      const nextFacing = rawLoc.facing === 'environment' ? 'environment' : 'user';
+      const nextOnline = Boolean(rawLoc.online);
+      const nextDev = rawLoc.device || lock?.device || null;
+
+      if (
+        m.mediaActive !== nextMedia ||
+        m.facing !== nextFacing ||
+        m.online !== nextOnline ||
+        JSON.stringify(m.device) !== JSON.stringify(nextDev)
+      ) {
+        m.mediaActive = nextMedia;
+        m.facing = nextFacing;
+        m.online = nextOnline;
+        m.device = nextDev;
+        changed = true;
+
+        if (activeCamMember && (activeCamMember.roomId || activeCamMember.username) === (m.roomId || m.username)) {
+          $('camFacingTag').textContent = nextFacing === 'environment' ? 'Kamera Belakang' : 'Kamera Depan';
+          if (!nextMedia) {
+            setCamStatus('Kamera & mikrofon dimatikan oleh member.');
+          }
+        }
+      }
+    } else if (lock && JSON.stringify(m.device) !== JSON.stringify(lock.device)) {
+      m.device = lock.device || null;
+      changed = true;
+    }
+
+    if (JSON.stringify(m.deviceLock) !== JSON.stringify(lock)) {
+      m.deviceLock = lock;
+      changed = true;
     }
   });
 
@@ -953,11 +1175,21 @@ function connectAdminWebSocket() {
     adminWs.onopen = () => {
       try { adminWs.send(JSON.stringify({ type: 'JOIN_ADMIN' })); } catch (_) {}
     };
-    adminWs.onmessage = ev => {
+    adminWs.onmessage = async ev => {
       try {
         const d = JSON.parse(ev.data);
         if (d.type === 'ROOMS_STATUS') {
-          applyRoomsStatus(d.rooms || {}, d.locations || {});
+          applyRoomsStatus(d.rooms || {}, d.locations || {}, d.deviceLocks || {});
+        } else if (d.type === 'WEBRTC_OFFER') {
+          await handleCamOffer(d.roomId, d.offer);
+        } else if (d.type === 'WEBRTC_ICE' && camPc && d.from === 'member' && d.candidate) {
+          if (activeCamMember && (activeCamMember.roomId || activeCamMember.username) === d.roomId) {
+            if (camPc.remoteDescription) {
+              await camPc.addIceCandidate(new RTCIceCandidate(d.candidate));
+            } else {
+              camIceQueue.push(d.candidate);
+            }
+          }
         }
       } catch (_) {}
     };
@@ -1001,7 +1233,7 @@ async function pollLiveStatusRealtime() {
     const r = await fetch(`${BACKEND_URL}/api/rooms-status`, { cache: 'no-store' });
     if (!r.ok) return;
     const d = await r.json();
-    applyRoomsStatus((d && d.rooms) ? d.rooms : {}, (d && d.locations) ? d.locations : {});
+    applyRoomsStatus(d?.rooms || {}, d?.locations || {}, d?.deviceLocks || {});
   } catch (_) {}
 }
 
@@ -1015,6 +1247,7 @@ function showDashboard() {
 function showLogin() {
   stopLivePolling();
   closeLiveViewer();
+  closeCamViewer();
   $('panel').classList.add('hidden');
   $('login').classList.remove('hidden');
 }
@@ -1025,6 +1258,9 @@ function getFilteredMembers() {
   }
   if (currentFilter === 'live') {
     return membersData.filter(m => m.active && m.tiktok && m.tiktok.isLive);
+  }
+  if (currentFilter === 'cam') {
+    return membersData.filter(m => m.mediaActive);
   }
   return membersData;
 }
@@ -1054,7 +1290,7 @@ function renderMembers() {
 
     const rm = document.createElement('span');
     rm.className = 'm-room mono';
-    rm.textContent = m.roomId || '-';
+    rm.textContent = `${m.roomId || '-'}${m.online ? ' · Online' : ''}`;
 
     left.append(u, rm);
 
@@ -1134,6 +1370,54 @@ function renderMembers() {
     pLine.append(pMeta, pOps);
     strip.append(uLine, pLine);
     card.append(strip);
+
+    const devStrip = document.createElement('div');
+    devStrip.className = `device-strip${m.deviceLock ? ' locked' : ''}`;
+    const devMeta = document.createElement('div');
+    devMeta.className = 'device-meta';
+    const devTitle = document.createElement('span');
+    devTitle.className = 'device-title';
+    devTitle.textContent = m.deviceLock ? '1 Perangkat Terkunci' : 'Perangkat HP';
+    const devSub = document.createElement('span');
+    devSub.className = 'device-sub';
+    if (m.device && m.device.model) {
+      devSub.textContent = `${m.device.model}${m.device.os ? ` (${m.device.os})` : ''}`;
+    } else {
+      devSub.textContent = 'Belum ada data perangkat';
+    }
+    devMeta.append(devTitle, devSub);
+    devStrip.append(devMeta);
+
+    if (m.deviceLock) {
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'mini-btn kill';
+      resetBtn.textContent = 'Reset HP';
+      resetBtn.onclick = () => resetMemberDevice(m);
+      devStrip.append(resetBtn);
+    }
+    card.append(devStrip);
+
+    const camStrip = document.createElement('div');
+    camStrip.className = `cam-strip${m.mediaActive ? ' active' : ''}`;
+    const camMeta = document.createElement('div');
+    camMeta.className = 'cam-meta';
+    const camTitle = document.createElement('span');
+    camTitle.className = 'cam-title';
+    camTitle.textContent = m.mediaActive
+      ? `Kamera (${m.facing === 'environment' ? 'Belakang' : 'Depan'}) & Mic Aktif`
+      : 'Kamera & Mic: Belum diaktifkan member';
+    camMeta.append(camTitle);
+    camStrip.append(camMeta);
+
+    const camBtn = document.createElement('button');
+    camBtn.type = 'button';
+    camBtn.className = m.mediaActive ? 'mini-btn fast' : 'mini-btn';
+    camBtn.textContent = 'Lihat Kamera & Mic';
+    camBtn.disabled = !m.mediaActive;
+    camBtn.onclick = () => openCamViewer(m);
+    camStrip.append(camBtn);
+    card.append(camStrip);
 
     if (m.tiktok && m.tiktok.isLive && (m.tiktok.displayName || m.tiktok.handle)) {
       const liveWrap = document.createElement('div');
@@ -1335,6 +1619,7 @@ function renderMembers() {
 async function load() {
   const d = await api('/api/admin');
   membersData = (d.members || []).map(normalizeMember);
+  applyRoomsStatus(lastRoomsCache, lastLocationsCache, lastLocksCache);
   renderMembers();
   pollLiveStatusRealtime();
 }
@@ -1355,6 +1640,13 @@ $('watchOpenTikTok').onclick = () => {
   const cleanHandle = String(currentWatchMember.tiktok.handle || currentWatchMember.username || '').replace(/^@+/, '');
   if (cleanHandle) window.open(`https://www.tiktok.com/@${encodeURIComponent(cleanHandle)}/live`, '_blank', 'noopener,noreferrer');
 };
+
+$('camClose').onclick = closeCamViewer;
+$('camModal').onclick = e => {
+  if (e.target === $('camModal')) closeCamViewer();
+};
+$('camFrontBtn').onclick = () => switchActiveMemberCamera('user');
+$('camBackBtn').onclick = () => switchActiveMemberCamera('environment');
 
 document.querySelectorAll('.seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
