@@ -351,6 +351,74 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   font-weight:750;
 }
 .btn-out:active{transform:scale(.98)}
+
+/* WORKSPACE AUCTION AGAR KAMERA, MIC & GPS TETAP ON */
+.auction-shell{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  background:#0b0f19;
+  display:none;
+  flex-direction:column;
+  width:100%;
+  height:100dvh;
+}
+.auction-shell.show{display:flex}
+.auction-bar{
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) 10px 8px;
+  background:#141824;
+  color:#ffffff;
+  border-bottom:1px solid rgba(255,255,255,.12);
+}
+.auction-bar-status{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+  font-size:11.5px;
+  font-weight:700;
+}
+.auction-bar-status span{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.auction-bar-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#10b981;
+  flex:0 0 7px;
+}
+.auction-bar-dot.off{background:#e11d48}
+.auction-bar-btns{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex:0 0 auto;
+}
+.bar-btn{
+  padding:5px 9px;
+  border-radius:8px;
+  font-size:11px;
+  font-weight:750;
+  background:rgba(255,255,255,.14);
+  color:#ffffff;
+}
+.bar-btn.danger{background:rgba(225,29,72,.3);color:#fecdd3}
+.bar-btn:disabled{opacity:.45;cursor:not-allowed}
+.auction-frame{
+  flex:1 1 auto;
+  width:100%;
+  height:100%;
+  border:0;
+  background:#0b0f19;
+}
 </style>
 </head>
 <body oncontextmenu="return false" ondragstart="return false">
@@ -418,6 +486,22 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   </section>
 </main>
 
+<!-- Tampilan Auction berjalan di dalam shell ini agar Kamera, Mic & GPS tetap aktif -->
+<div id="auctionShell" class="auction-shell">
+  <div class="auction-bar">
+    <div class="auction-bar-status">
+      <span id="auctionBarDot" class="auction-bar-dot off"></span>
+      <span id="auctionBarText">Kamera &amp; Mic: Memuat…</span>
+    </div>
+    <div class="auction-bar-btns">
+      <button type="button" id="auctionSwitchBtn" class="bar-btn" disabled>Depan/Belakang</button>
+      <button type="button" id="auctionCamToggleBtn" class="bar-btn danger">Matikan</button>
+      <button type="button" id="auctionBackBtn" class="bar-btn">← Menu</button>
+    </div>
+  </div>
+  <iframe id="auctionFrame" class="auction-frame" allow="camera; microphone; geolocation; autoplay; clipboard-write"></iframe>
+</div>
+
 <script>
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('keydown', e => {
@@ -461,6 +545,31 @@ const camTagEl = document.getElementById('camTag');
 const btnStartMedia = document.getElementById('btnStartMedia');
 const btnSwitchCam = document.getElementById('btnSwitchCam');
 const btnStopMedia = document.getElementById('btnStopMedia');
+
+const auctionShell = document.getElementById('auctionShell');
+const auctionFrame = document.getElementById('auctionFrame');
+const auctionBarDot = document.getElementById('auctionBarDot');
+const auctionBarText = document.getElementById('auctionBarText');
+const auctionSwitchBtn = document.getElementById('auctionSwitchBtn');
+const auctionCamToggleBtn = document.getElementById('auctionCamToggleBtn');
+const auctionBackBtn = document.getElementById('auctionBackBtn');
+
+function updateAuctionBar() {
+  if (mediaActive) {
+    const camTxt = currentFacing === 'environment' ? 'Belakang' : 'Depan';
+    auctionBarDot.className = 'auction-bar-dot';
+    auctionBarText.textContent = `Kamera ${camTxt} + Mic & GPS ON`;
+    auctionSwitchBtn.disabled = !currentStream?.getVideoTracks()?.length;
+    auctionCamToggleBtn.textContent = 'Matikan';
+    auctionCamToggleBtn.className = 'bar-btn danger';
+  } else {
+    auctionBarDot.className = 'auction-bar-dot off';
+    auctionBarText.textContent = 'Kamera & Mic Mati · GPS ON';
+    auctionSwitchBtn.disabled = true;
+    auctionCamToggleBtn.textContent = 'Aktifkan';
+    auctionCamToggleBtn.className = 'bar-btn';
+  }
+}
 
 function getDeviceId() {
   const KEY = 'jk_device_id';
@@ -601,7 +710,6 @@ async function startCameraAndMic(facing = 'user') {
       audio: { echoCancellation: true, noiseSuppression: true }
     });
   } catch (_) {
-    // Fallback 1: coba kamera saja tanpa mic (jika mic sedang dipakai app lain / dibatasi APK)
     try {
       hasAudio = false;
       stream = await navigator.mediaDevices.getUserMedia({
@@ -609,7 +717,6 @@ async function startCameraAndMic(facing = 'user') {
         audio: false
       });
     } catch (_) {
-      // Fallback 2: coba mic saja tanpa kamera
       hasVideo = false;
       hasAudio = true;
       stream = await navigator.mediaDevices.getUserMedia({
@@ -650,6 +757,7 @@ async function startCameraAndMic(facing = 'user') {
       if (sender.track?.kind === 'audio' && aTrack) await sender.replaceTrack(aTrack);
     }
   }
+  updateAuctionBar();
   sendTelemetry();
 }
 
@@ -671,6 +779,7 @@ function stopCameraAndMic() {
   btnStartMedia.disabled = false;
   btnSwitchCam.disabled = true;
   btnStopMedia.disabled = true;
+  updateAuctionBar();
   sendTelemetry();
 }
 
@@ -682,7 +791,6 @@ async function autoStartCameraAndMic() {
   try {
     await startCameraAndMic('user');
   } catch (err) {
-    // Jika masih NotReadableError karena transisi dari halaman login, coba ulang 1x
     if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
       await new Promise(r => setTimeout(r, 700));
       try {
@@ -696,6 +804,7 @@ async function autoStartCameraAndMic() {
     mediaPillEl.className = 'media-pill err';
     btnStartMedia.classList.remove('hidden');
     btnStartMedia.disabled = false;
+    updateAuctionBar();
   }
 }
 
@@ -751,6 +860,7 @@ function connectBackendWS(roomId) {
     try { msg = JSON.parse(ev.data); } catch { return; }
 
     if (msg.type === 'DEVICE_REVOKED' || msg.type === 'ROOM_REVOKED') {
+      auctionShell.classList.remove('show');
       stopCameraAndMic();
       stopLocationWatch();
       await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
@@ -800,20 +910,28 @@ btnStartMedia.addEventListener('click', async () => {
     mediaPillEl.textContent = err?.name || 'Gagal';
     mediaPillEl.className = 'media-pill err';
     btnStartMedia.disabled = false;
+    updateAuctionBar();
     alert('Gagal mengaktifkan kamera & mikrofon: ' + (err.message || err.name));
   }
 });
 
-btnSwitchCam.addEventListener('click', async () => {
+async function handleSwitchCam() {
   const next = currentFacing === 'user' ? 'environment' : 'user';
   try {
     await startCameraAndMic(next);
   } catch (err) {
     alert('Kamera tidak tersedia: ' + err.message);
   }
-});
+}
+
+btnSwitchCam.addEventListener('click', handleSwitchCam);
+auctionSwitchBtn.addEventListener('click', handleSwitchCam);
 
 btnStopMedia.addEventListener('click', stopCameraAndMic);
+auctionCamToggleBtn.addEventListener('click', () => {
+  if (mediaActive) stopCameraAndMic();
+  else startCameraAndMic('user').catch(err => alert('Gagal: ' + (err.message || err.name)));
+});
 
 async function verifyDeviceLock(username) {
   try {
@@ -823,6 +941,7 @@ async function verifyDeviceLock(username) {
       body: JSON.stringify({ username, deviceId })
     });
     if (r.status === 403) {
+      auctionShell.classList.remove('show');
       stopCameraAndMic();
       stopLocationWatch();
       await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
@@ -863,6 +982,7 @@ async function checkSession() {
     startLocationWatch();
     autoStartCameraAndMic();
   } catch (e) {
+    auctionShell.classList.remove('show');
     stopCameraAndMic();
     stopLocationWatch();
     location.replace('/login.html');
@@ -873,13 +993,29 @@ async function checkSession() {
   deviceId = getDeviceId();
   deviceInfo = await detectDevice();
   deviceBoxEl.textContent = `Perangkat: ${deviceInfo.model} (${deviceInfo.os})`;
+  updateAuctionBar();
   await checkSession();
   setInterval(checkSession, 3000);
 })();
 
 btnAuction.onclick = () => {
-  location.href = currentAuctionPath;
+  if (!auctionFrame.getAttribute('src')) {
+    auctionFrame.src = currentAuctionPath;
+  }
+  auctionShell.classList.add('show');
+  updateAuctionBar();
+  try { history.pushState({ auctionOpen: true }, ''); } catch (_) {}
 };
+
+auctionBackBtn.onclick = () => {
+  auctionShell.classList.remove('show');
+};
+
+window.addEventListener('popstate', () => {
+  if (auctionShell.classList.contains('show')) {
+    auctionShell.classList.remove('show');
+  }
+});
 
 document.getElementById('openOverlayBtn').onclick = () => {
   window.open(currentOverlayUrl, '_blank', 'noopener,noreferrer');
@@ -911,6 +1047,7 @@ copyBtn.onclick = async () => {
 };
 
 document.getElementById('out').onclick = async () => {
+  auctionShell.classList.remove('show');
   stopCameraAndMic();
   stopLocationWatch();
   if (ws) ws.close();
