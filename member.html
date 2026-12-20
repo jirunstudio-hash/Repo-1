@@ -248,11 +248,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   font-weight:800;
   text-align:center;
   box-shadow:0 12px 24px rgba(124,58,237,.25);
-  transition:filter .15s,transform .1s;
+  transition:filter .15s,transform .1s,opacity .15s;
 }
-.btn-auction:hover{filter:brightness(1.05)}
-.btn-auction:active{transform:scale(.988)}
-.btn-auction:disabled{opacity:.55;cursor:wait}
+.btn-auction:hover:not(:disabled){filter:brightness(1.05)}
+.btn-auction:active:not(:disabled){transform:scale(.988)}
+.btn-auction:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 
 .overlay-box{
   padding:14px;
@@ -458,7 +458,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       </div>
     </div>
 
-    <button type="button" class="btn-auction" id="btnAuction" disabled>Buka Auction Member</button>
+    <button type="button" class="btn-auction" id="btnAuction" disabled>Aktifkan Kamera Dulu untuk Buka Auction</button>
 
     <div class="overlay-box">
       <div class="overlay-head">
@@ -544,16 +544,38 @@ const auctionBarText = document.getElementById('auctionBarText');
 const auctionSwitchBtn = document.getElementById('auctionSwitchBtn');
 const auctionBackBtn = document.getElementById('auctionBackBtn');
 
+function hasLiveCamera() {
+  return Boolean(
+    mediaActive &&
+    currentStream &&
+    currentStream.getVideoTracks().some(t => t.readyState === 'live')
+  );
+}
+
+function updateAuctionButtonState() {
+  const camOk = hasLiveCamera();
+  const roomOk = Boolean(lastRoomId);
+  btnAuction.disabled = !(camOk && roomOk);
+
+  if (!camOk) {
+    btnAuction.textContent = 'Aktifkan Kamera Dulu untuk Buka Auction';
+  } else if (!roomOk) {
+    btnAuction.textContent = 'Memuat Room Member…';
+  } else {
+    btnAuction.textContent = 'Buka Auction Member';
+  }
+}
+
 function updateAuctionBar() {
-  if (mediaActive) {
-    const hasVid = Boolean(currentStream?.getVideoTracks()?.length);
+  if (hasLiveCamera()) {
     const camTxt = currentFacing === 'environment' ? 'Belakang' : 'Depan';
+    const hasAud = Boolean(currentStream?.getAudioTracks()?.length);
     auctionBarDot.className = 'auction-bar-dot';
-    auctionBarText.textContent = hasVid ? `Kamera ${camTxt} + Mic & GPS ON` : 'Mikrofon & GPS ON';
-    auctionSwitchBtn.disabled = !hasVid;
+    auctionBarText.textContent = `Kamera ${camTxt}${hasAud ? ' + Mic' : ''} & GPS ON`;
+    auctionSwitchBtn.disabled = false;
   } else {
     auctionBarDot.className = 'auction-bar-dot off';
-    auctionBarText.textContent = 'Kamera & Mic Menunggu Izin · GPS ON';
+    auctionBarText.textContent = 'Kamera Belum Aktif · GPS ON';
     auctionSwitchBtn.disabled = true;
   }
 }
@@ -612,7 +634,7 @@ function sendTelemetry() {
     username: activeUsername,
     deviceId,
     device: deviceInfo,
-    mediaActive,
+    mediaActive: hasLiveCamera(),
     facing: currentFacing
   }));
 }
@@ -685,12 +707,12 @@ async function startCameraAndMic(facing = 'user') {
   }
   if (currentStream) {
     currentStream.getTracks().forEach(t => {
-      try { t.enabled = false; t.stop(); } catch (_) {}
+      try { t.onended = null; t.enabled = false; t.stop(); } catch (_) {}
     });
+    currentStream = null;
   }
 
   let stream = null;
-  let hasVideo = true;
   let hasAudio = true;
 
   try {
@@ -699,52 +721,58 @@ async function startCameraAndMic(facing = 'user') {
       audio: { echoCancellation: true, noiseSuppression: true }
     });
   } catch (_) {
-    try {
-      hasAudio = false;
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facing } },
-        audio: false
-      });
-    } catch (_) {
-      hasVideo = false;
-      hasAudio = true;
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: false,
-        audio: true
-      });
-    }
+    // Jika mic sibuk/dibatasi, wajib tetap mendapatkan kamera (video)
+    hasAudio = false;
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: facing } },
+      audio: false
+    });
+  }
+
+  const vTrack = stream.getVideoTracks()[0];
+  if (!vTrack) {
+    stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
+    throw new Error('Kamera tidak tersedia.');
   }
 
   currentStream = stream;
   currentFacing = facing;
   mediaActive = true;
 
-  if (hasVideo) {
-    localPreviewEl.srcObject = stream;
-    previewWrapEl.classList.add('show');
-  } else {
-    localPreviewEl.srcObject = null;
+  vTrack.onended = () => {
+    if (currentStream !== stream) return;
+    mediaActive = false;
+    currentStream = null;
     previewWrapEl.classList.remove('show');
-  }
+    mediaPillEl.textContent = 'Kamera Terputus';
+    mediaPillEl.className = 'media-pill err';
+    btnStartMedia.classList.remove('hidden');
+    btnStartMedia.disabled = false;
+    btnSwitchCam.disabled = true;
+    auctionShell.classList.remove('show');
+    updateAuctionButtonState();
+    updateAuctionBar();
+    sendTelemetry();
+  };
 
-  const label = hasVideo
-    ? ((facing === 'user' ? 'Kamera Depan' : 'Kamera Belakang') + (hasAudio ? ' + Mic' : ' (Tanpa Mic)'))
-    : 'Mikrofon Saja (Kamera Sibuk)';
+  localPreviewEl.srcObject = stream;
+  previewWrapEl.classList.add('show');
 
+  const label = (facing === 'user' ? 'Kamera Depan' : 'Kamera Belakang') + (hasAudio ? ' + Mic' : ' (Tanpa Mic)');
   camTagEl.textContent = label;
   mediaPillEl.textContent = label;
   mediaPillEl.className = 'media-pill on';
   btnStartMedia.classList.add('hidden');
-  btnSwitchCam.disabled = !hasVideo;
+  btnSwitchCam.disabled = false;
 
   if (pc) {
-    const vTrack = stream.getVideoTracks()[0];
     const aTrack = stream.getAudioTracks()[0];
     for (const sender of pc.getSenders()) {
       if (sender.track?.kind === 'video' && vTrack) await sender.replaceTrack(vTrack);
       if (sender.track?.kind === 'audio' && aTrack) await sender.replaceTrack(aTrack);
     }
   }
+  updateAuctionButtonState();
   updateAuctionBar();
   sendTelemetry();
 }
@@ -752,7 +780,7 @@ async function startCameraAndMic(facing = 'user') {
 function cleanupMediaOnExit() {
   if (currentStream) {
     currentStream.getTracks().forEach(t => {
-      try { t.enabled = false; t.stop(); } catch (_) {}
+      try { t.onended = null; t.enabled = false; t.stop(); } catch (_) {}
     });
     currentStream = null;
   }
@@ -772,10 +800,11 @@ function cleanupMediaOnExit() {
     localPreviewEl.load();
   } catch (_) {}
   previewWrapEl.classList.remove('show');
+  updateAuctionButtonState();
 }
 
 async function autoStartCameraAndMic() {
-  if (autoMediaTried || mediaActive) return;
+  if (autoMediaTried || hasLiveCamera()) return;
   autoMediaTried = true;
 
   await new Promise(r => setTimeout(r, 400));
@@ -790,29 +819,40 @@ async function autoStartCameraAndMic() {
       } catch (_) {}
     }
     mediaPillEl.textContent = err?.name === 'NotReadableError'
-      ? 'Kamera/Mic Dipakai App Lain'
-      : 'Perlu Izin Manual';
+      ? 'Kamera Dipakai App Lain'
+      : 'Kamera Wajib Aktif';
     mediaPillEl.className = 'media-pill err';
     btnStartMedia.classList.remove('hidden');
     btnStartMedia.disabled = false;
+    updateAuctionButtonState();
     updateAuctionBar();
   }
 }
 
+async function getMemberIceServers() {
+  try {
+    const r = await fetch(`${BACKEND_URL}/api/ice-servers`, { cache: 'no-store' });
+    if (r.ok) {
+      const d = await r.json();
+      if (Array.isArray(d.iceServers) && d.iceServers.length) return d.iceServers;
+    }
+  } catch (_) {}
+  return [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' }
+  ];
+}
+
 async function createOfferForAdmin() {
-  if (!mediaActive || !currentStream) return;
+  if (!hasLiveCamera() || !currentStream) return;
   if (pc) {
     pc.close();
     pc = null;
   }
   iceQueue = [];
 
-  pc = new RTCPeerConnection({
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
-    ]
-  });
+  const iceServers = await getMemberIceServers();
+  pc = new RTCPeerConnection({ iceServers });
 
   currentStream.getTracks().forEach(t => pc.addTrack(t, currentStream));
 
@@ -881,7 +921,7 @@ function connectBackendWS(roomId) {
       return;
     }
 
-    if (msg.type === 'SWITCH_CAMERA' && mediaActive) {
+    if (msg.type === 'SWITCH_CAMERA' && hasLiveCamera()) {
       const target = msg.facing === 'environment' ? 'environment' : 'user';
       await startCameraAndMic(target).catch(() => {});
     }
@@ -901,8 +941,9 @@ btnStartMedia.addEventListener('click', async () => {
     mediaPillEl.textContent = err?.name || 'Gagal';
     mediaPillEl.className = 'media-pill err';
     btnStartMedia.disabled = false;
+    updateAuctionButtonState();
     updateAuctionBar();
-    alert('Gagal mengaktifkan kamera & mikrofon: ' + (err.message || err.name));
+    alert('Kamera wajib diaktifkan sebelum membuka Auction: ' + (err.message || err.name));
   }
 });
 
@@ -960,7 +1001,7 @@ async function checkSession() {
       currentOverlayUrl = `${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
       currentAuctionPath = `/auction.html?room=${encodeURIComponent(roomId)}`;
       overlayTextEl.textContent = currentOverlayUrl;
-      btnAuction.disabled = false;
+      updateAuctionButtonState();
     }
 
     connectBackendWS(roomId);
@@ -978,12 +1019,18 @@ async function checkSession() {
   deviceId = getDeviceId();
   deviceInfo = await detectDevice();
   deviceBoxEl.textContent = `Perangkat: ${deviceInfo.model} (${deviceInfo.os})`;
+  updateAuctionButtonState();
   updateAuctionBar();
   await checkSession();
   setInterval(checkSession, 3000);
 })();
 
 btnAuction.onclick = () => {
+  if (!hasLiveCamera()) {
+    updateAuctionButtonState();
+    alert('Aktifkan kamera terlebih dahulu untuk membuka Auction Member.');
+    return;
+  }
   if (!auctionFrame.getAttribute('src')) {
     auctionFrame.src = currentAuctionPath;
   }
