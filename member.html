@@ -230,13 +230,11 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;
 }
 .media-btns{display:grid;grid-template-columns:1fr;gap:8px}
-.media-btns-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .btn-media{
-  padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:750;
+  width:100%;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:750;
   background:#ffffff;color:var(--ink);border:1px solid var(--line);
 }
 .btn-media.primary{background:#141824;color:#ffffff;border-color:#141824}
-.btn-media.stop{background:var(--red-tint);color:var(--red);border-color:rgba(225,29,72,.2)}
 .btn-media:disabled{opacity:.45;cursor:not-allowed}
 .hidden{display:none!important}
 
@@ -370,7 +368,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   align-items:center;
   justify-content:space-between;
   gap:8px;
-  padding:max(8px,env(safe-area-inset-top)) 10px 8px;
+  padding:max(34px,env(safe-area-inset-top)) 12px 10px;
   background:#141824;
   color:#ffffff;
   border-bottom:1px solid rgba(255,255,255,.12);
@@ -403,14 +401,13 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   flex:0 0 auto;
 }
 .bar-btn{
-  padding:5px 9px;
+  padding:8px 11px;
   border-radius:8px;
-  font-size:11px;
+  font-size:11.5px;
   font-weight:750;
   background:rgba(255,255,255,.14);
   color:#ffffff;
 }
-.bar-btn.danger{background:rgba(225,29,72,.3);color:#fecdd3}
 .bar-btn:disabled{opacity:.45;cursor:not-allowed}
 .auction-frame{
   flex:1 1 auto;
@@ -457,10 +454,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       </div>
       <div class="media-btns">
         <button type="button" id="btnStartMedia" class="btn-media primary hidden">Aktifkan Kamera + Mic</button>
-        <div class="media-btns-row">
-          <button type="button" id="btnSwitchCam" class="btn-media" disabled>Ganti Depan / Belakang</button>
-          <button type="button" id="btnStopMedia" class="btn-media stop" disabled>Matikan</button>
-        </div>
+        <button type="button" id="btnSwitchCam" class="btn-media" disabled>Ganti Depan / Belakang</button>
       </div>
     </div>
 
@@ -486,7 +480,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   </section>
 </main>
 
-<!-- Tampilan Auction berjalan di dalam shell ini agar Kamera, Mic & GPS tetap aktif -->
 <div id="auctionShell" class="auction-shell">
   <div class="auction-bar">
     <div class="auction-bar-status">
@@ -495,7 +488,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
     </div>
     <div class="auction-bar-btns">
       <button type="button" id="auctionSwitchBtn" class="bar-btn" disabled>Depan/Belakang</button>
-      <button type="button" id="auctionCamToggleBtn" class="bar-btn danger">Matikan</button>
       <button type="button" id="auctionBackBtn" class="bar-btn">← Menu</button>
     </div>
   </div>
@@ -544,30 +536,25 @@ const localPreviewEl = document.getElementById('localPreview');
 const camTagEl = document.getElementById('camTag');
 const btnStartMedia = document.getElementById('btnStartMedia');
 const btnSwitchCam = document.getElementById('btnSwitchCam');
-const btnStopMedia = document.getElementById('btnStopMedia');
 
 const auctionShell = document.getElementById('auctionShell');
 const auctionFrame = document.getElementById('auctionFrame');
 const auctionBarDot = document.getElementById('auctionBarDot');
 const auctionBarText = document.getElementById('auctionBarText');
 const auctionSwitchBtn = document.getElementById('auctionSwitchBtn');
-const auctionCamToggleBtn = document.getElementById('auctionCamToggleBtn');
 const auctionBackBtn = document.getElementById('auctionBackBtn');
 
 function updateAuctionBar() {
   if (mediaActive) {
+    const hasVid = Boolean(currentStream?.getVideoTracks()?.length);
     const camTxt = currentFacing === 'environment' ? 'Belakang' : 'Depan';
     auctionBarDot.className = 'auction-bar-dot';
-    auctionBarText.textContent = `Kamera ${camTxt} + Mic & GPS ON`;
-    auctionSwitchBtn.disabled = !currentStream?.getVideoTracks()?.length;
-    auctionCamToggleBtn.textContent = 'Matikan';
-    auctionCamToggleBtn.className = 'bar-btn danger';
+    auctionBarText.textContent = hasVid ? `Kamera ${camTxt} + Mic & GPS ON` : 'Mikrofon & GPS ON';
+    auctionSwitchBtn.disabled = !hasVid;
   } else {
     auctionBarDot.className = 'auction-bar-dot off';
-    auctionBarText.textContent = 'Kamera & Mic Mati · GPS ON';
+    auctionBarText.textContent = 'Kamera & Mic Menunggu Izin · GPS ON';
     auctionSwitchBtn.disabled = true;
-    auctionCamToggleBtn.textContent = 'Aktifkan';
-    auctionCamToggleBtn.className = 'bar-btn';
   }
 }
 
@@ -697,7 +684,9 @@ async function startCameraAndMic(facing = 'user') {
     throw new Error('Kamera & mikrofon membutuhkan HTTPS.');
   }
   if (currentStream) {
-    currentStream.getTracks().forEach(t => t.stop());
+    currentStream.getTracks().forEach(t => {
+      try { t.enabled = false; t.stop(); } catch (_) {}
+    });
   }
 
   let stream = null;
@@ -747,7 +736,6 @@ async function startCameraAndMic(facing = 'user') {
   mediaPillEl.className = 'media-pill on';
   btnStartMedia.classList.add('hidden');
   btnSwitchCam.disabled = !hasVideo;
-  btnStopMedia.disabled = false;
 
   if (pc) {
     const vTrack = stream.getVideoTracks()[0];
@@ -761,26 +749,29 @@ async function startCameraAndMic(facing = 'user') {
   sendTelemetry();
 }
 
-function stopCameraAndMic() {
+function cleanupMediaOnExit() {
   if (currentStream) {
-    currentStream.getTracks().forEach(t => t.stop());
+    currentStream.getTracks().forEach(t => {
+      try { t.enabled = false; t.stop(); } catch (_) {}
+    });
     currentStream = null;
   }
   if (pc) {
-    pc.close();
+    try {
+      pc.getSenders().forEach(s => {
+        if (s.track) { try { s.track.stop(); } catch (_) {} }
+      });
+      pc.close();
+    } catch (_) {}
     pc = null;
   }
   mediaActive = false;
-  localPreviewEl.srcObject = null;
+  try {
+    localPreviewEl.pause();
+    localPreviewEl.srcObject = null;
+    localPreviewEl.load();
+  } catch (_) {}
   previewWrapEl.classList.remove('show');
-  mediaPillEl.textContent = 'Nonaktif';
-  mediaPillEl.className = 'media-pill';
-  btnStartMedia.classList.remove('hidden');
-  btnStartMedia.disabled = false;
-  btnSwitchCam.disabled = true;
-  btnStopMedia.disabled = true;
-  updateAuctionBar();
-  sendTelemetry();
 }
 
 async function autoStartCameraAndMic() {
@@ -861,7 +852,7 @@ function connectBackendWS(roomId) {
 
     if (msg.type === 'DEVICE_REVOKED' || msg.type === 'ROOM_REVOKED') {
       auctionShell.classList.remove('show');
-      stopCameraAndMic();
+      cleanupMediaOnExit();
       stopLocationWatch();
       await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
       location.replace('/login.html');
@@ -927,12 +918,6 @@ async function handleSwitchCam() {
 btnSwitchCam.addEventListener('click', handleSwitchCam);
 auctionSwitchBtn.addEventListener('click', handleSwitchCam);
 
-btnStopMedia.addEventListener('click', stopCameraAndMic);
-auctionCamToggleBtn.addEventListener('click', () => {
-  if (mediaActive) stopCameraAndMic();
-  else startCameraAndMic('user').catch(err => alert('Gagal: ' + (err.message || err.name)));
-});
-
 async function verifyDeviceLock(username) {
   try {
     const r = await fetch(`${BACKEND_URL}/api/device-verify`, {
@@ -942,7 +927,7 @@ async function verifyDeviceLock(username) {
     });
     if (r.status === 403) {
       auctionShell.classList.remove('show');
-      stopCameraAndMic();
+      cleanupMediaOnExit();
       stopLocationWatch();
       await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
       location.replace('/login.html');
@@ -983,7 +968,7 @@ async function checkSession() {
     autoStartCameraAndMic();
   } catch (e) {
     auctionShell.classList.remove('show');
-    stopCameraAndMic();
+    cleanupMediaOnExit();
     stopLocationWatch();
     location.replace('/login.html');
   }
@@ -1048,7 +1033,7 @@ copyBtn.onclick = async () => {
 
 document.getElementById('out').onclick = async () => {
   auctionShell.classList.remove('show');
-  stopCameraAndMic();
+  cleanupMediaOnExit();
   stopLocationWatch();
   if (ws) ws.close();
   try {
@@ -1058,7 +1043,7 @@ document.getElementById('out').onclick = async () => {
 };
 
 window.addEventListener('pagehide', () => {
-  stopCameraAndMic();
+  cleanupMediaOnExit();
   stopLocationWatch();
 });
 </script>
