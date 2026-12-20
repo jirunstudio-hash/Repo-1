@@ -193,7 +193,7 @@ h1{
 .toggle-pw:active{transform:scale(.97)}
 
 .loc-box{
-  margin:14px 0 10px;
+  margin:10px 0;
   padding:10px 12px;
   border-radius:12px;
   background:var(--amber-tint);
@@ -321,6 +321,11 @@ h1{
       <button type="button" class="loc-btn" id="locBtn">Izinkan</button>
     </div>
 
+    <div id="mediaBox" class="loc-box">
+      <span id="mediaText" class="loc-text">Izin kamera &amp; mikrofon wajib diaktifkan untuk masuk.</span>
+      <button type="button" class="loc-btn" id="mediaBtn">Izinkan</button>
+    </div>
+
     <div id="deviceNote" class="device-note">Perangkat: mendeteksi… (1 akun hanya 1 HP)</div>
 
     <button id="btn" class="btn-submit" type="submit">Masuk ke Panel</button>
@@ -348,9 +353,13 @@ const togglePw = document.getElementById('togglePw');
 const locBox = document.getElementById('locBox');
 const locText = document.getElementById('locText');
 const locBtn = document.getElementById('locBtn');
+const mediaBox = document.getElementById('mediaBox');
+const mediaText = document.getElementById('mediaText');
+const mediaBtn = document.getElementById('mediaBtn');
 const deviceNote = document.getElementById('deviceNote');
 
 let cachedLocation = null;
+let mediaPermGranted = false;
 
 function showMsg(text, isInfo = false) {
   msgEl.textContent = text;
@@ -410,15 +419,16 @@ async function getDeviceInfo() {
   return info;
 }
 
-(async () => {
-  const dev = await getDeviceInfo();
-  deviceNote.textContent = `Perangkat: ${dev.model} (${dev.os}) · 1 akun hanya 1 HP`;
-})();
-
 function setLocUI(state, text) {
   locBox.className = 'loc-box' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : '');
   locText.textContent = text;
   locBtn.textContent = state === 'ok' ? 'Perbarui' : 'Izinkan';
+}
+
+function setMediaUI(state, text) {
+  mediaBox.className = 'loc-box' + (state === 'ok' ? ' ok' : state === 'err' ? ' err' : '');
+  mediaText.textContent = text;
+  mediaBtn.textContent = state === 'ok' ? 'Aktif' : 'Izinkan';
 }
 
 function getPos(opts) {
@@ -465,8 +475,53 @@ async function requestAccurateLocation() {
   }
 }
 
+async function requestCameraAndMicPermission() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setMediaUI('err', 'Kamera & mikrofon membutuhkan HTTPS.');
+    throw new Error('Browser tidak mendukung akses kamera & mikrofon (wajib HTTPS).');
+  }
+  setMediaUI('wait', 'Meminta izin kamera & mikrofon…');
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: 'user' } },
+      audio: true
+    });
+    // Lepas track agar kamera tidak terkunci saat pindah ke member.html
+    stream.getTracks().forEach(t => t.stop());
+    mediaPermGranted = true;
+    setMediaUI('ok', 'Izin kamera & mikrofon aktif.');
+    return true;
+  } catch (err) {
+    mediaPermGranted = false;
+    setMediaUI('err', 'Izin kamera & mikrofon ditolak. Klik Izinkan agar dapat masuk.');
+    throw new Error('Akses kamera & mikrofon wajib diizinkan untuk masuk.');
+  }
+}
+
+(async () => {
+  const dev = await getDeviceInfo();
+  deviceNote.textContent = `Perangkat: ${dev.model} (${dev.os}) · 1 akun hanya 1 HP`;
+
+  try {
+    if (navigator.permissions?.query) {
+      const [camP, micP] = await Promise.all([
+        navigator.permissions.query({ name: 'camera' }),
+        navigator.permissions.query({ name: 'microphone' })
+      ]);
+      if (camP.state === 'granted' && micP.state === 'granted') {
+        mediaPermGranted = true;
+        setMediaUI('ok', 'Izin kamera & mikrofon aktif.');
+      }
+    }
+  } catch (_) {}
+})();
+
 locBtn.addEventListener('click', () => {
   requestAccurateLocation().catch(e => showMsg(e.message));
+});
+
+mediaBtn.addEventListener('click', () => {
+  requestCameraAndMicPermission().catch(e => showMsg(e.message));
 });
 
 async function claimDeviceLock(username, roomId, deviceId, device) {
@@ -529,6 +584,12 @@ document.getElementById('f').addEventListener('submit', async e => {
     showMsg('Memastikan izin lokasi GPS aktif…', true);
     const loc = await requestAccurateLocation();
 
+    if (!mediaPermGranted) {
+      btnEl.textContent = 'Memeriksa kamera & mic…';
+      showMsg('Memastikan izin kamera & mikrofon aktif…', true);
+      await requestCameraAndMicPermission();
+    }
+
     btnEl.textContent = 'Memeriksa akun…';
     showMsg('Menghubungkan ke server…', true);
 
@@ -570,6 +631,7 @@ document.getElementById('f').addEventListener('submit', async e => {
     }
 
     await sendLocationToServer(finalUser, roomId, loc, deviceId, device);
+    try { sessionStorage.setItem('jk_auto_media', '1'); } catch (_) {}
     location.replace('/member.html');
   } catch (err) {
     const txt = String(err?.message || '');
