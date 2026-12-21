@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#f8f9fc">
-<title>JIRUN KOMAL</title>
+<meta name="theme-color" content="#f4f6fb">
+<title>JIRUN KOMAL — Aktivasi Akses Perangkat</title>
 <style>
 *{
   box-sizing:border-box;
@@ -16,21 +16,23 @@
   -webkit-tap-highlight-color:transparent;
 }
 :root{
-  --bg:#f8f9fc;
+  --bg:#f4f6fb;
   --surface:#ffffff;
-  --surface-soft:#f3f5fa;
-  --ink:#141824;
-  --muted:#5f697d;
-  --faint:#8b95a8;
-  --line:rgba(20,24,36,.08);
-  --lovable:linear-gradient(135deg,#6366f1 0%,#8b5cf6 52%,#ec4899 100%);
+  --surface-soft:#f6f8fd;
+  --ink:#111827;
+  --muted:#4b5563;
+  --faint:#6b7280;
+  --line:rgba(17,24,39,.08);
+  --primary:#6366f1;
+  --accent:linear-gradient(135deg,#4f46e5 0%,#7c3aed 52%,#db2777 100%);
   --red:#e11d48;
-  --red-tint:rgba(225,29,72,.09);
+  --red-tint:#fff1f2;
   --green:#059669;
-  --green-tint:rgba(5,150,105,.1);
-  --amber:#d97706;
-  --amber-tint:rgba(217,119,6,.11);
-  --shadow-md:0 18px 44px -14px rgba(99,102,241,.18);
+  --green-tint:#ecfdf5;
+  --amber:#b45309;
+  --amber-tint:#fffbeb;
+  --shadow-lg:0 24px 56px -16px rgba(79,70,229,.18);
+  --shadow-sm:0 6px 18px -6px rgba(17,24,39,.07);
 }
 html,body{
   width:100%;
@@ -41,7 +43,7 @@ html,body{
   color:var(--ink);
   font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-size:15px;
-  line-height:1.5;
+  line-height:1.55;
   -webkit-font-smoothing:antialiased;
   -webkit-text-size-adjust:100%;
 }
@@ -49,7 +51,7 @@ body{
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:22px 16px;
+  padding:22px 14px 36px;
 }
 body::before{
   content:"";
@@ -58,524 +60,694 @@ body::before{
   z-index:-1;
   pointer-events:none;
   background:
-    radial-gradient(620px circle at 15% 12%,rgba(139,92,246,.15),transparent 62%),
-    radial-gradient(560px circle at 85% 18%,rgba(236,72,153,.12),transparent 60%),
-    radial-gradient(680px circle at 50% 96%,rgba(99,102,241,.12),transparent 65%);
+    radial-gradient(640px circle at 12% 10%,rgba(99,102,241,.16),transparent 60%),
+    radial-gradient(580px circle at 88% 16%,rgba(219,39,119,.12),transparent 58%),
+    radial-gradient(700px circle at 50% 96%,rgba(124,58,237,.12),transparent 64%);
 }
-input,button{font:inherit}
-input{
-  -webkit-touch-callout:default;
-  -webkit-user-select:text;
-  user-select:text;
+button,input{font:inherit}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
+
+.shell{
+  width:min(460px,100%);
+  display:flex;
+  flex-direction:column;
+  gap:14px;
 }
 .card{
-  width:min(410px,100%);
-  background:rgba(255,255,255,.94);
+  width:100%;
+  background:rgba(255,255,255,.96);
   backdrop-filter:blur(18px);
   border:1px solid var(--line);
   border-radius:26px;
-  padding:28px 22px 24px;
-  box-shadow:var(--shadow-md);
+  padding:24px 20px;
+  box-shadow:var(--shadow-lg);
+  display:flex;
+  flex-direction:column;
+  gap:15px;
 }
+
+/* HEADER */
 .top-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
-  margin-bottom:22px;
 }
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  min-width:0;
-}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
 .mark{
-  width:44px;
-  height:44px;
-  flex:0 0 44px;
-  border-radius:14px;
-  display:grid;
-  place-items:center;
-  background:var(--lovable);
-  color:#ffffff;
-  font-weight:900;
-  font-size:15.5px;
-  letter-spacing:-.4px;
-  box-shadow:0 10px 22px rgba(124,58,237,.26);
+  width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
+  background:var(--accent);color:#fff;font-weight:900;font-size:15.5px;letter-spacing:-.4px;
+  box-shadow:0 10px 22px rgba(99,102,241,.28);
 }
-.brand-meta strong{
-  display:block;
-  font-size:15.5px;
-  font-weight:850;
-  letter-spacing:-.25px;
-  color:var(--ink);
-}
-.brand-meta span{
-  display:block;
-  font-size:11.5px;
-  color:var(--muted);
-}
-.badge{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:5px 10px;
-  border-radius:999px;
-  background:var(--green-tint);
-  color:var(--green);
-  border:1px solid rgba(5,150,105,.18);
-  font-size:11px;
-  font-weight:750;
-  white-space:nowrap;
+.brand-meta strong{display:block;font-size:16px;font-weight:850;letter-spacing:-.25px;color:var(--ink)}
+.brand-meta span{display:block;font-size:11.5px;color:var(--faint);font-weight:600}
+.live-badge{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
+  background:var(--green-tint);color:var(--green);border:1px solid rgba(5,150,105,.22);
+  font-size:11px;font-weight:800;white-space:nowrap;
 }
 .dot{
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:var(--green);
+  width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 4px rgba(5,150,105,.18);
 }
-h1{
-  font-size:22px;
-  font-weight:850;
-  letter-spacing:-.45px;
-  color:var(--ink);
-  margin-bottom:4px;
-}
-.sub{
-  font-size:13px;
-  color:var(--muted);
-  margin-bottom:18px;
-}
-.field{margin-bottom:14px}
-.field label{
-  display:block;
-  font-size:11.5px;
-  font-weight:750;
-  color:#374151;
-  margin-bottom:6px;
-}
-.input-wrap{
-  position:relative;
-  display:flex;
-  align-items:center;
-}
-.input{
-  width:100%;
-  padding:12.5px 14px;
-  border-radius:13px;
-  background:var(--surface-soft);
-  color:var(--ink);
-  border:1px solid var(--line);
-  outline:none;
-  font-size:14.5px;
-  transition:border-color .16s,box-shadow .16s,background .16s;
-}
-.input.has-toggle{padding-right:64px}
-.input:focus{
-  background:#ffffff;
-  border-color:rgba(124,58,237,.65);
-  box-shadow:0 0 0 3.5px rgba(139,92,246,.16);
-}
-.toggle-pw{
-  position:absolute;
-  right:8px;
-  padding:6px 10px;
-  border:0;
-  border-radius:8px;
-  background:#ffffff;
-  border:1px solid var(--line);
-  color:var(--muted);
-  font-size:11.5px;
-  font-weight:700;
-  cursor:pointer;
-}
-.toggle-pw:active{transform:scale(.97)}
 
-.loc-box{
-  margin:10px 0;
-  padding:10px 12px;
-  border-radius:12px;
-  background:var(--amber-tint);
-  border:1px solid rgba(217,119,6,.22);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
+.hero-head h1{font-size:22px;font-weight:850;letter-spacing:-.45px;color:var(--ink);margin-bottom:5px}
+.hero-head p{font-size:13px;color:var(--muted);line-height:1.55}
+
+/* DEVICE CARD */
+.device-card{
+  padding:12px 14px;border-radius:15px;background:var(--surface-soft);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:4px;
 }
-.loc-box.ok{
-  background:var(--green-tint);
-  border-color:rgba(5,150,105,.22);
+.device-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.device-top strong{font-size:12.5px;font-weight:800;color:var(--ink)}
+.device-id-pill{
+  padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);
+  font-size:11px;font-weight:750;color:#4f46e5;
 }
-.loc-box.err{
-  background:var(--red-tint);
-  border-color:rgba(225,29,72,.22);
+.device-note{font-size:11.5px;color:var(--faint);line-height:1.45}
+
+/* EXTEND TIMER */
+.extend-timer-bar{
+  display:none;padding:12px 14px;border-radius:14px;background:var(--green-tint);
+  border:1px solid rgba(5,150,105,.24);color:var(--green);
+  align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
-.loc-text{
-  font-size:12px;
-  font-weight:650;
-  color:var(--ink);
-  line-height:1.35;
+.extend-timer-bar.show{display:flex}
+.extend-timer-bar span{font-size:12px;font-weight:750}
+.extend-timer-bar strong{font-size:14.5px;font-weight:850}
+.back-member-btn{
+  width:100%;padding:10.5px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);
+  color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer;display:none;box-shadow:var(--shadow-sm);
 }
-.loc-btn{
-  flex:0 0 auto;
-  padding:6px 10px;
-  border:0;
-  border-radius:8px;
-  background:#ffffff;
-  border:1px solid var(--line);
-  color:var(--ink);
-  font-size:11.5px;
-  font-weight:750;
-  cursor:pointer;
+.back-member-btn.show{display:block}
+
+/* STATUS BANNER */
+.status-banner{
+  padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:700;line-height:1.45;
+  background:#eef2ff;border:1px solid rgba(99,102,241,.22);color:#3730a3;
 }
-.device-note{
-  margin:0 0 10px;
-  padding:8px 11px;
-  border-radius:10px;
-  background:var(--surface-soft);
-  border:1px solid var(--line);
-  font-size:11.5px;
-  color:var(--muted);
+.status-banner.pending{background:var(--amber-tint);border-color:rgba(217,119,6,.26);color:var(--amber)}
+.status-banner.error{background:var(--red-tint);border-color:rgba(225,29,72,.24);color:var(--red)}
+.status-banner.ok{background:var(--green-tint);border-color:rgba(5,150,105,.24);color:var(--green)}
+
+/* RATE / INFO BOX */
+.rate-box{
+  padding:14px;border-radius:16px;
+  background:linear-gradient(145deg,#faf5ff 0%,#eef2ff 100%);
+  border:1px solid rgba(124,58,237,.22);
+  display:flex;flex-direction:column;gap:8px;
+}
+.rate-badge-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rate-title{font-size:15.5px;font-weight:850;color:#4c1d95}
+.rate-chip{
+  padding:4px 10px;border-radius:999px;background:#7c3aed;color:#fff;
+  font-size:11px;font-weight:800;white-space:nowrap;
+}
+.rate-points{list-style:none;display:flex;flex-direction:column;gap:5px}
+.rate-points li{
+  display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#4c1d95;line-height:1.45;
+}
+.rate-points li b{color:#2e1065}
+
+/* STEP BOXES */
+.step-card{
+  padding:14px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:10px;
+}
+.step-head{display:flex;align-items:center;gap:9px}
+.step-num{
+  width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:grid;place-items:center;
+  background:var(--accent);color:#fff;font-size:12px;font-weight:900;
+}
+.step-head-text strong{display:block;font-size:13.5px;font-weight:800;color:var(--ink)}
+.step-head-text span{display:block;font-size:11.5px;color:var(--muted);line-height:1.4}
+
+.qris-frame{
+  padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line);
+  text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.qris-img{
+  max-width:100%;max-height:255px;object-fit:contain;border-radius:10px;display:none;cursor:zoom-in;
+}
+.qris-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.qris-tool-btn{
+  padding:6px 12px;border-radius:9px;background:var(--surface-soft);border:1px solid var(--line);
+  color:var(--ink);font-size:11.5px;font-weight:750;cursor:pointer;display:none;
+}
+.qris-tool-btn.show{display:inline-flex;align-items:center;gap:5px}
+
+/* UPLOAD PROOF */
+.proof-drop{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  min-height:102px;padding:14px;border:1.5px dashed #8b5cf6;border-radius:14px;
+  background:#fff;color:#4c1d95;cursor:pointer;text-align:center;transition:.15s;
+}
+.proof-drop:hover{background:#faf5ff;border-color:#6d28d9}
+.proof-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.proof-icon{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+  background:#f3e8ff;color:#7c3aed;font-size:18px;font-weight:900;
+}
+.proof-drop strong{font-size:13px;font-weight:800}
+.proof-drop small{font-size:11px;color:var(--faint)}
+
+.proof-preview-wrap{
+  display:none;padding:10px;border-radius:13px;background:#fff;
+  border:1px solid rgba(5,150,105,.25);text-align:center;
+}
+.proof-preview-wrap.show{display:block}
+.proof-preview-wrap img{max-width:100%;max-height:200px;object-fit:contain;border-radius:9px}
+.proof-meta{
+  display:flex;justify-content:space-between;align-items:center;margin-top:8px;
+  font-size:12px;color:var(--green);font-weight:800;
+}
+.proof-clear{
+  padding:5px 10px;border-radius:8px;background:var(--red-tint);color:var(--red);
+  border:0;font-size:11.5px;font-weight:750;cursor:pointer;
 }
 
 .btn-submit{
-  width:100%;
-  margin-top:6px;
-  padding:13.5px 16px;
-  border:0;
-  border-radius:13px;
-  background:var(--lovable);
-  color:#ffffff;
-  font-size:14.5px;
-  font-weight:800;
-  cursor:pointer;
-  box-shadow:0 12px 24px rgba(124,58,237,.25);
-  transition:filter .15s,transform .1s,opacity .15s;
+  width:100%;padding:14.5px 16px;border:0;border-radius:14px;background:var(--accent);
+  color:#fff;font-size:15px;font-weight:850;cursor:pointer;
+  box-shadow:0 14px 28px rgba(99,102,241,.28);transition:.15s;
 }
-.btn-submit:hover{filter:brightness(1.05)}
-.btn-submit:active{transform:scale(.988)}
-.btn-submit:disabled{opacity:.6;cursor:wait}
-.msg{
-  margin-top:14px;
-  padding:10px 12px;
-  border-radius:11px;
-  background:var(--red-tint);
-  border:1px solid rgba(225,29,72,.18);
-  color:var(--red);
-  font-size:12.5px;
-  font-weight:650;
-  display:none;
+.btn-submit:hover:not(:disabled){filter:brightness(1.06)}
+.btn-submit:active:not(:disabled){transform:scale(.988)}
+.btn-submit:disabled{opacity:.55;cursor:not-allowed}
+
+/* PENDING WAITING CARD */
+.pending-card{
+  display:none;padding:16px;border-radius:16px;background:var(--amber-tint);
+  border:1px solid rgba(217,119,6,.28);text-align:center;gap:10px;flex-direction:column;
 }
-.msg.show{display:block}
-.msg.info{
-  background:var(--surface-soft);
-  border-color:var(--line);
-  color:var(--muted);
+.pending-card.show{display:flex}
+.pending-pulse{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0 auto;
+  padding:5px 12px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:800;
 }
+.pending-pulse i{width:7px;height:7px;border-radius:50%;background:#d97706}
+.pending-card strong{font-size:14.5px;color:#78350f}
+.pending-card p{font-size:12.5px;color:#92400e;line-height:1.5}
+.btn-secondary{
+  padding:10px 14px;border-radius:10px;background:#fff;border:1px solid rgba(217,119,6,.25);
+  color:#78350f;font-size:12px;font-weight:800;cursor:pointer;
+}
+
 .foot{
-  margin-top:20px;
-  padding-top:14px;
-  border-top:1px solid var(--line);
-  text-align:center;
-  font-size:10.5px;
-  letter-spacing:.55px;
-  color:var(--faint);
+  padding-top:12px;border-top:1px solid var(--line);text-align:center;
+  font-size:11px;color:var(--faint);line-height:1.5;
+}
+
+/* ZOOM QRIS MODAL */
+.zoom-modal{
+  position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+  padding:16px;background:rgba(17,24,39,.82);backdrop-filter:blur(6px);
+}
+.zoom-modal.show{display:flex}
+.zoom-box{
+  width:min(380px,100%);background:#fff;border-radius:20px;padding:14px;text-align:center;
+  display:flex;flex-direction:column;gap:10px;
+}
+.zoom-box img{width:100%;max-height:70dvh;object-fit:contain;border-radius:12px}
+.zoom-close{
+  padding:10px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:800;cursor:pointer;
 }
 </style>
 </head>
 <body oncontextmenu="return false" ondragstart="return false">
-<main class="card">
-  <div class="top-row">
-    <div class="brand">
-      <div class="mark">JK</div>
-      <div class="brand-meta">
-        <strong>JIRUN KOMAL</strong>
-        <span>Member & VIP Access</span>
-      </div>
-    </div>
-    <span class="badge"><span class="dot"></span>Aktif</span>
+
+<div id="qrisZoomModal" class="zoom-modal">
+  <div class="zoom-box">
+    <strong style="font-size:14px">QRIS Pembayaran JIRUN KOMAL</strong>
+    <img id="qrisZoomImg" alt="QRIS Pembayaran">
+    <button type="button" id="qrisZoomClose" class="zoom-close">Tutup</button>
   </div>
+</div>
 
-  <h1>Selamat Datang</h1>
-  <p class="sub">Akses berbayar terdeteksi otomatis dari perangkat. Login username dan password hanya untuk akun VIP.</p>
-
-  <form id="f" autocomplete="off">
-    <div class="field">
-      <label for="u">Username VIP</label>
-      <div class="input-wrap">
-        <input id="u" class="input" placeholder="Username VIP" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<main class="shell">
+  <section class="card">
+    <div class="top-row">
+      <div class="brand">
+        <div class="mark">JK</div>
+        <div class="brand-meta">
+          <strong>JIRUN KOMAL</strong>
+          <span>Sistem Akses Otomatis</span>
+        </div>
       </div>
+      <span class="live-badge"><span class="dot"></span>Otomatis</span>
     </div>
 
-    <div class="field">
-      <label for="p">Password VIP</label>
-      <div class="input-wrap">
-        <input id="p" class="input has-toggle" type="password" placeholder="Password VIP" autocomplete="current-password" required>
-        <button type="button" class="toggle-pw" id="togglePw">Lihat</button>
-      </div>
+    <div class="hero-head">
+      <h1 id="pageTitle">Aktivasi Akses Member</h1>
+      <p>Website ini mengenali perangkat Anda secara otomatis — <b>tidak perlu daftar akun, username, atau password</b>. Cukup scan QRIS dan upload foto bukti transfer.</p>
     </div>
 
+    <div class="device-card">
+      <div class="device-top">
+        <strong>📱 Perangkat: <span id="devModel">Mendeteksi…</span></strong>
+        <span id="devShortId" class="device-id-pill mono">ID: -</span>
+      </div>
+      <span class="device-note">Akses aktif otomatis terkunci khusus untuk perangkat ini dan langsung bisa dipakai setelah disetujui Admin.</span>
+    </div>
 
+    <div id="extendTimerBar" class="extend-timer-bar">
+      <span>⏱ Sisa Waktu Aktif Anda</span>
+      <strong id="extendTimerText" class="mono">-</strong>
+    </div>
+    <button type="button" id="backMemberBtn" class="back-member-btn">← Kembali ke Panel Member</button>
 
-    <button id="btn" class="btn-submit" type="submit">Masuk sebagai VIP</button>
-  </form>
+    <div id="deviceStatus" class="status-banner">Memeriksa status perangkat Anda…</div>
 
-  <div id="msg" class="msg" role="alert"></div>
-  <div class="foot">JIRUN KOMAL · STUDIO SYSTEM</div>
+    <div id="pendingCard" class="pending-card">
+      <span class="pending-pulse"><i></i>Sedang Diverifikasi Admin</span>
+      <strong>Bukti Transfer Anda Sudah Masuk!</strong>
+      <p id="pendingDetail">Mohon tunggu sebentar. Jangan tutup halaman ini — begitu Admin menekan ACC, Anda akan langsung masuk secara otomatis tanpa perlu refresh.</p>
+      <button type="button" id="resendBtn" class="btn-secondary">Salah Foto? Upload Ulang Bukti Transfer</button>
+    </div>
+
+    <div id="payFormWrap" style="display:flex;flex-direction:column;gap:12px">
+      <div class="rate-box">
+        <div class="rate-badge-row">
+          <span class="rate-title">1 Hari (24 Jam) = Rp50.000</span>
+          <span class="rate-chip">Siap Pakai</span>
+        </div>
+        <ul class="rate-points">
+          <li><span>•</span><span><b>Transfer Rp50.000</b> aktif <b>1 Hari (24 Jam)</b> · <b>Rp100.000</b> aktif <b>2 Hari (48 Jam)</b>.</span></li>
+          <li><span>•</span><span><b>Sudah punya sisa waktu?</b> Bayar lagi kapan saja untuk <b>menambah waktu</b> secara otomatis.</span></li>
+          <li><span>•</span><span>Seluruh <b>video gift &amp; overlay</b> sudah disiapkan Admin — tinggal pakai di Panel Auction.</span></li>
+          <li><span>•</span><span>Jika masa aktif habis, akses otomatis keluar dan bisa aktifkan lagi dengan membayar kembali.</span></li>
+        </ul>
+      </div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <div class="step-head-text">
+            <strong>Scan QRIS Pembayaran</strong>
+            <span>Buka DANA, GoPay, OVO, ShopeePay, atau Mobile Banking lalu scan kode QRIS berikut.</span>
+          </div>
+        </div>
+        <div class="qris-frame">
+          <div id="qrisStatus" style="font-size:12px;color:var(--faint)">Memuat gambar QRIS…</div>
+          <img id="qrisImg" class="qris-img" alt="QRIS Pembayaran">
+          <div class="qris-tools">
+            <button type="button" id="btnZoomQris" class="qris-tool-btn">🔍 Perbesar QRIS</button>
+            <button type="button" id="btnDownloadQris" class="qris-tool-btn">⬇ Simpan QRIS</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-card">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <div class="step-head-text">
+            <strong>Upload Foto Bukti Transfer</strong>
+            <span>Pilih screenshot atau foto struk transfer yang berhasil untuk dicek Admin.</span>
+          </div>
+        </div>
+        <label class="proof-drop" for="proofFile">
+          <span class="proof-icon">📷</span>
+          <strong>Ketuk di sini untuk pilih foto bukti TF</strong>
+          <small>Mendukung JPG, PNG, WEBP · Otomatis dikompres agar cepat terkirim</small>
+          <input id="proofFile" type="file" accept="image/*">
+        </label>
+        <div id="proofPreviewWrap" class="proof-preview-wrap">
+          <img id="proofPreview" alt="Pratinjau Bukti Transfer">
+          <div class="proof-meta">
+            <span>✓ Foto bukti siap dikirim</span>
+            <button type="button" id="clearProofBtn" class="proof-clear">Ganti Foto</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="requestPay" class="btn-submit" type="button">Kirim Bukti Pembayaran</button>
+    </div>
+
+    <div class="foot">
+      JIRUN KOMAL · SISTEM OTOMATIS BERBASIS PERANGKAT<br>
+      Butuh waktu lebih lama? Tambah waktu langsung dari Panel Member setelah masuk.
+    </div>
+  </section>
 </main>
 
-<section class="card" id="paymentCard" style="margin-top:16px">
- <h1>Aktivasi Perangkat Rp50.000 / 24 Jam</h1>
- <p class="sub">Tidak perlu username atau password. Perangkat ini akan dikenali otomatis setelah pembayaran disetujui admin.</p>
- <div id="deviceStatus" class="msg info show">Memeriksa perangkat…</div>
- <div id="qrisArea" style="padding:12px;background:#f3f5fa;border-radius:14px;text-align:center;margin:10px 0">
-  <div id="qrisStatus">Memuat QRIS admin…</div><img id="qrisImg" alt="QRIS pembayaran" style="display:none;max-width:100%;max-height:280px;object-fit:contain;margin:8px auto">
-  <strong>Nominal pembayaran: Rp50.000</strong>
- </div>
- <button class="btn-submit" id="requestPay" type="button">Kirim Permintaan Pembayaran</button>
- <p id="payMsg" class="msg"></p>
- <a id="waAdmin" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:12px;color:#059669;font-weight:800;text-decoration:none">WhatsApp Admin · Bantuan pembayaran</a>
-</section>
 <script>
-(async()=>{
- const $=id=>document.getElementById(id);
- const deviceId=(()=>{const k='jk_device_id';let v='';try{v=localStorage.getItem(k)||''}catch(_){}if(!v){v='dev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,14);try{localStorage.setItem(k,v)}catch(_){}}return v})();
- const ua=navigator.userAgent||'';
- const device={model:/iPhone/i.test(ua)?'Apple iPhone':(/Android/i.test(ua)?'Android HP':(/Windows/i.test(ua)?'Windows PC':'Perangkat')),os:navigator.platform||'Unknown',screen:`${screen.width}x${screen.height}`,userAgent:ua};
- const show=(msg,info=true)=>{$('payMsg').textContent=msg;$('payMsg').className='msg show'+(info?' info':'')};
- async function refresh(){
-  const r=await fetch('/api/payment?deviceId='+encodeURIComponent(deviceId),{cache:'no-store',credentials:'same-origin'});
-  const d=await r.json();
-  if(!r.ok)throw new Error(d.error||'Server gagal mengambil QRIS.');
-  const qris=typeof d.qrisImage==='string'?d.qrisImage.trim():'';
-  if(qris){
-   $('qrisImg').onload=()=>{$('qrisImg').style.display='block';$('qrisStatus').textContent='Scan QRIS berikut';};
-   $('qrisImg').onerror=()=>{$('qrisImg').style.display='none';$('qrisStatus').textContent='QRIS tersimpan tetapi gambar gagal dibuka. Admin perlu unggah ulang.';};
-   $('qrisImg').src=qris;
-   if($('qrisImg').complete && $('qrisImg').naturalWidth){$('qrisImg').style.display='block';$('qrisStatus').textContent='Scan QRIS berikut';}
-  }else{$('qrisImg').removeAttribute('src');$('qrisImg').style.display='none';$('qrisStatus').textContent='QRIS belum diunggah admin. Silakan hubungi admin.';}
-  $('waAdmin').href='https://wa.me/'+(d.whatsapp||'628xxxxxxxxxx')+'?text='+encodeURIComponent('Halo admin, saya ingin konfirmasi pembayaran JIRUN KOMAL.');
-  if(d.status==='approved'){
-   $('deviceStatus').textContent='Pembayaran disetujui. Menghubungkan perangkat…';
-   const login=await fetch('/api/member-login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId})});
-   if(login.ok){
-    try{const meR=await fetch('/api/me',{credentials:'same-origin',cache:'no-store'});const me=await meR.json();await fetch('https://jirun-backend-production.up.railway.app/api/device-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username,roomId:me.roomId,deviceId,device})});}catch(_){}
-    location.replace('/member.html');return;
-   }
-   show('Akses disetujui. Silakan muat ulang halaman untuk masuk.');
-  }else if(d.status==='pending'){$('deviceStatus').textContent='Permintaan pembayaran sedang menunggu ACC admin.';show('Permintaan sudah diterima. Halaman ini akan memeriksa persetujuan admin otomatis.');}
-  else if(d.status==='rejected'){$('deviceStatus').textContent='Permintaan sebelumnya ditolak. Anda dapat mengirim permintaan baru.';}
-  else $('deviceStatus').textContent='Perangkat terdeteksi. Silakan scan QRIS dan kirim permintaan pembayaran.';
- }
- await refresh().catch(()=>{$('qrisStatus').textContent='Gagal memuat QRIS. Hubungi admin.'});
- $('requestPay').onclick=async()=>{
-  const b=$('requestPay');b.disabled=true;
-  try{
-   const r=await fetch('/api/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'request',deviceId,device})});
-   const d=await r.json();if(!r.ok)throw Error(d.error||'Gagal mengirim permintaan');
-   show(d.message);await refresh();
-  }catch(e){show(e.message,false)}finally{b.disabled=false}
- };
- setInterval(()=>refresh().catch(()=>{}),5000);
-})();
-</script>
-
-<script>
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('keydown', e => {
-  const k = String(e.key || '').toLowerCase();
-  if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
-    e.preventDefault();
-  }
-});
-
-const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
-const uEl = document.getElementById('u');
-const pEl = document.getElementById('p');
-const btnEl = document.getElementById('btn');
-const msgEl = document.getElementById('msg');
-const togglePw = document.getElementById('togglePw');
-const locBox = null;
-const locText = null;
-const locBtn = null;
-const mediaBox = null;
-const mediaText = null;
-const mediaBtn = null;
-const deviceNote = {textContent:''};
-
-let cachedLocation = null;
-let mediaChecked = true;
-
-function showMsg(text, isInfo = false) {
-  msgEl.textContent = text;
-  msgEl.className = 'msg show' + (isInfo ? ' info' : '');
-}
-
-togglePw.addEventListener('click', () => {
-  const hidden = pEl.type === 'password';
-  pEl.type = hidden ? 'text' : 'password';
-  togglePw.textContent = hidden ? 'Tutup' : 'Lihat';
-});
-
-function getOrCreateDeviceId() {
-  const KEY = 'jk_device_id';
-  let id = '';
-  try { id = localStorage.getItem(KEY) || ''; } catch (_) {}
-  if (!id) {
-    const m = document.cookie.match(/(?:^|;\s*)jk_device_id=([^;]+)/);
-    if (m) id = decodeURIComponent(m[1]);
-  }
-  if (!id) {
-    id = (crypto && crypto.randomUUID)
-      ? crypto.randomUUID()
-      : 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
-  }
-  try { localStorage.setItem(KEY, id); } catch (_) {}
-  try {
-    document.cookie = `jk_device_id=${encodeURIComponent(id)}; path=/; max-age=315360000; SameSite=Lax`;
-  } catch (_) {}
-  return id;
-}
-
-async function getDeviceInfo() {
-  const info = {
-    model: 'Tidak diketahui',
-    os: navigator.platform || 'Unknown',
-    screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
-    userAgent: navigator.userAgent || ''
-  };
-  if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
-    try {
-      const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
-      if (h.model && h.model.trim() && h.model.trim() !== 'K') info.model = h.model.trim();
-      if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
-    } catch (_) {}
-  }
-  if (info.model === 'Tidak diketahui') {
-    if (/iPhone/i.test(info.userAgent)) info.model = 'Apple iPhone';
-    else if (/iPad/i.test(info.userAgent)) info.model = 'Apple iPad';
-    else {
-      const m = info.userAgent.match(/Android[^;]+;\s*([^)]+)\)/i);
-      const rawModel = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : '';
-      if (rawModel && rawModel !== 'K') info.model = rawModel;
-      else if (/Android/i.test(info.userAgent)) info.model = 'Android HP';
-      else if (/Windows/i.test(info.userAgent)) info.model = 'Windows PC';
-      else if (/Macintosh/i.test(info.userAgent)) info.model = 'Mac';
+(() => {
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('keydown', e => {
+    const k = String(e.key || '').toLowerCase();
+    if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
+      e.preventDefault();
     }
-  }
-  return info;
-}
-
-async function claimDeviceLock(username, roomId, deviceId, device) {
-  const r = await fetch(`${BACKEND_URL}/api/device-claim`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, roomId, deviceId, device })
   });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok || !d.ok) {
-    throw new Error(d.error || 'Akun atau perangkat terkunci. Tidak dapat dipakai di banyak HP.');
-  }
-  return d;
-}
 
-async function sendLocationToServer(username, roomId, loc, deviceId, device) {
-  try {
-    await fetch(`${BACKEND_URL}/api/member-location`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify({
-        username,
-        roomId,
-        lat: loc.lat,
-        lng: loc.lng,
-        accuracy: loc.accuracy,
-        deviceId,
-        device
-      })
-    });
-  } catch (_) {}
-}
+  const $ = id => document.getElementById(id);
 
-(async () => {
-  try {
-    const deviceId = getOrCreateDeviceId();
-    const auto = await fetch('/api/member-login', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({deviceId}) });
-    if (auto.ok) { location.replace('/member.html'); return; }
-  } catch (_) {}
-  try {
-    const r = await fetch('/api/me', { credentials: 'same-origin' });
-    if (!r.ok) return;
-    const me = await r.json();
-    const deviceId = getOrCreateDeviceId();
-    const v = await fetch(`${BACKEND_URL}/api/device-verify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username: me.username, deviceId })
-    });
-    if (v.ok) {
-      location.replace('/member.html');
-    } else if (v.status === 403) {
-      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+  function getOrCreateDeviceId() {
+    const KEY = 'jk_device_id';
+    let id = '';
+    try { id = localStorage.getItem(KEY) || ''; } catch (_) {}
+    if (!id) {
+      const m = document.cookie.match(/(?:^|;\s*)jk_device_id=([^;]+)/);
+      if (m) id = decodeURIComponent(m[1]);
     }
-  } catch (_) {}
-})();
+    if (!id) {
+      id = (crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+    }
+    try { localStorage.setItem(KEY, id); } catch (_) {}
+    try { document.cookie = `jk_device_id=${encodeURIComponent(id)}; path=/; max-age=315360000; SameSite=Lax`; } catch (_) {}
+    return id;
+  }
 
-document.getElementById('f').addEventListener('submit', async e => {
-  e.preventDefault();
-  btnEl.disabled = true;
+  async function detectDeviceInfo() {
+    const ua = navigator.userAgent || '';
+    const info = {
+      model: 'Perangkat',
+      os: navigator.platform || 'Unknown',
+      screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+      userAgent: ua
+    };
+    if (navigator.userAgentData?.getHighEntropyValues) {
+      try {
+        const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+        if (h.model && h.model.trim() && h.model.trim() !== 'K') info.model = h.model.trim();
+        if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
+      } catch (_) {}
+    }
+    if (info.model === 'Perangkat') {
+      if (/iPhone/i.test(ua)) info.model = 'Apple iPhone';
+      else if (/iPad/i.test(ua)) info.model = 'Apple iPad';
+      else {
+        const m = ua.match(/Android[^;]+;\s*([^)]+)\)/i);
+        const raw = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : '';
+        if (raw && raw !== 'K') info.model = raw;
+        else if (/Android/i.test(ua)) info.model = 'Android HP';
+        else if (/Windows/i.test(ua)) info.model = 'Windows PC';
+        else if (/Macintosh/i.test(ua)) info.model = 'Mac';
+      }
+    }
+    return info;
+  }
 
-  try {
-    btnEl.textContent = 'Memeriksa akun…';
-    showMsg('Menghubungkan ke server…', true);
+  const params = new URLSearchParams(location.search);
+  const urlReason = params.get('reason');
+  const isExtendMode = params.get('extend') === '1';
 
-    const typedUser = uEl.value.trim();
-    const r = await fetch('/api/member-login', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: typedUser,
-        password: pEl.value
-      })
+  const deviceId = getOrCreateDeviceId();
+  $('devShortId').textContent = 'ID: …' + deviceId.slice(-6);
+  let deviceInfo = { model: 'Perangkat', os: navigator.platform || '' };
+  let proofDataUrl = '';
+  let lastQrisSrc = '';
+  let forceShowForm = false;
+  let isCheckingLogin = false;
+  let initialExpiresAt = 0;
+  let currentExpiresAt = 0;
+  let clockOffsetMs = 0;
+
+  if (isExtendMode) {
+    $('pageTitle').textContent = 'Tambah Waktu Akses';
+    $('requestPay').textContent = 'Kirim Bukti Tambah Waktu';
+  }
+
+  function formatRemaining(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    const p = n => String(n).padStart(2, '0');
+    return d > 0 ? `${d}h ${p(h)}j ${p(m)}m ${p(s)}d` : `${p(h)}j ${p(m)}m ${p(s)}d`;
+  }
+
+  function updateExtendTimerUI() {
+    if (!isExtendMode || !currentExpiresAt) return;
+    const rem = currentExpiresAt - (Date.now() + clockOffsetMs);
+    if (rem <= 0) {
+      $('extendTimerBar').classList.remove('show');
+      $('backMemberBtn').classList.remove('show');
+      return;
+    }
+    $('extendTimerBar').classList.add('show');
+    $('backMemberBtn').classList.add('show');
+    $('extendTimerText').textContent = formatRemaining(rem);
+  }
+
+  $('backMemberBtn').addEventListener('click', () => {
+    location.replace('/member.html');
+  });
+
+  function openQrisZoom() {
+    if (!lastQrisSrc) return;
+    $('qrisZoomImg').src = lastQrisSrc;
+    $('qrisZoomModal').classList.add('show');
+  }
+  $('qrisImg').addEventListener('click', openQrisZoom);
+  $('btnZoomQris').addEventListener('click', openQrisZoom);
+  $('qrisZoomClose').addEventListener('click', () => $('qrisZoomModal').classList.remove('show'));
+  $('qrisZoomModal').addEventListener('click', e => {
+    if (e.target === $('qrisZoomModal')) $('qrisZoomModal').classList.remove('show');
+  });
+  $('btnDownloadQris').addEventListener('click', () => {
+    if (!lastQrisSrc) return;
+    const a = document.createElement('a');
+    a.href = lastQrisSrc;
+    a.download = 'QRIS-JIRUN-KOMAL.jpg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  async function compressProofImage(file) {
+    if (!file || !file.type.startsWith('image/')) {
+      throw new Error('Pilih file gambar bukti transfer (JPG, PNG, WEBP).');
+    }
+    const source = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('Gagal membaca gambar.'));
+      r.readAsDataURL(file);
     });
-    const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw Error(d.error || 'Username atau password salah.');
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('File gambar rusak atau tidak didukung.'));
+      im.src = source;
+    });
+    const canvas = document.createElement('canvas');
+    const maxDim = 960;
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-    let roomId = d.roomId || typedUser;
-    let finalUser = d.username || typedUser;
+    let data = '';
+    for (const q of [0.76, 0.65, 0.55, 0.45, 0.35]) {
+      data = canvas.toDataURL('image/jpeg', q);
+      if (data.length <= 75000) break;
+    }
+    if (data.length > 150000) {
+      throw new Error('Ukuran gambar terlalu besar. Gunakan screenshot yang lebih kecil.');
+    }
+    return data;
+  }
+
+  function clearProof() {
+    proofDataUrl = '';
+    $('proofFile').value = '';
+    $('proofPreview').removeAttribute('src');
+    $('proofPreviewWrap').classList.remove('show');
+  }
+
+  $('clearProofBtn').addEventListener('click', clearProof);
+
+  $('proofFile').addEventListener('change', async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const btn = $('requestPay');
     try {
-      const me = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
-      if (me.ok) {
-        const md = await me.json();
-        roomId = md.roomId || roomId;
-        finalUser = md.username || finalUser;
+      btn.disabled = true;
+      btn.textContent = 'Memproses foto bukti…';
+      proofDataUrl = await compressProofImage(file);
+      $('proofPreview').src = proofDataUrl;
+      $('proofPreviewWrap').classList.add('show');
+    } catch (err) {
+      clearProof();
+      alert(err.message || 'Gagal memproses foto bukti transfer.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = isExtendMode ? 'Kirim Bukti Tambah Waktu' : 'Kirim Bukti Pembayaran';
+    }
+  });
+
+  function setStatusBanner(text, type = '') {
+    const el = $('deviceStatus');
+    el.textContent = text;
+    el.className = 'status-banner' + (type ? ' ' + type : '');
+  }
+
+  async function tryAutoEnterMember() {
+    if (isCheckingLogin) return false;
+    isCheckingLogin = true;
+    try {
+      const r = await fetch('/api/member-login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId })
+      });
+      if (r.ok) {
+        location.replace('/member.html');
+        return true;
       }
     } catch (_) {}
-
-    btnEl.textContent = 'Memverifikasi perangkat…';
-    showMsg('Mengunci 1 perangkat 1 akun…', true);
-
-    const deviceId = getOrCreateDeviceId();
-    const device = await getDeviceInfo();
-
-    try {
-      await claimDeviceLock(finalUser, roomId, deviceId, device);
-    } catch (lockErr) {
-      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-      throw lockErr;
-    }
-
-    location.replace('/member.html');
-  } catch (err) {
-    const txt = String(err?.message || '');
-    showMsg(txt && !/http|fetch|network|failed/i.test(txt) ? txt : 'Gagal terhubung. Periksa koneksi internet Anda.');
-    btnEl.disabled = false;
-    btnEl.textContent = 'Masuk ke Panel';
+    isCheckingLogin = false;
+    return false;
   }
-});
+
+  async function refreshStatus() {
+    try {
+      const r = await fetch('/api/payment?deviceId=' + encodeURIComponent(deviceId), {
+        cache: 'no-store',
+        credentials: 'same-origin'
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Gagal memeriksa server');
+
+      if (d.serverNow) clockOffsetMs = Number(d.serverNow) - Date.now();
+      const exp = Number(d.expiresAt || 0);
+      if (exp > 0) {
+        if (!initialExpiresAt) initialExpiresAt = exp;
+        currentExpiresAt = exp;
+        updateExtendTimerUI();
+      }
+
+      const qris = typeof d.qrisImage === 'string' ? d.qrisImage.trim() : '';
+      if (qris && qris !== lastQrisSrc) {
+        lastQrisSrc = qris;
+        $('qrisImg').onload = () => {
+          $('qrisImg').style.display = 'block';
+          $('qrisStatus').textContent = 'Ketuk QRIS untuk memperbesar';
+          $('btnZoomQris').classList.add('show');
+          $('btnDownloadQris').classList.add('show');
+        };
+        $('qrisImg').onerror = () => {
+          $('qrisImg').style.display = 'none';
+          $('qrisStatus').textContent = 'QRIS belum tersedia.';
+          $('btnZoomQris').classList.remove('show');
+          $('btnDownloadQris').classList.remove('show');
+        };
+        $('qrisImg').src = qris;
+      } else if (!qris) {
+        lastQrisSrc = '';
+        $('qrisImg').style.display = 'none';
+        $('qrisImg').removeAttribute('src');
+        $('qrisStatus').textContent = 'QRIS belum diunggah Admin.';
+        $('btnZoomQris').classList.remove('show');
+        $('btnDownloadQris').classList.remove('show');
+      }
+
+      if (d.status === 'approved' && !isExtendMode) {
+        setStatusBanner('✅ Akses disetujui Admin! Menghubungkan perangkat Anda secara otomatis…', 'ok');
+        $('pendingCard').classList.remove('show');
+        $('payFormWrap').style.display = 'none';
+        await tryAutoEnterMember();
+        return;
+      }
+
+      if (isExtendMode && initialExpiresAt > 0 && currentExpiresAt > initialExpiresAt + 5000) {
+        setStatusBanner('✅ Tambah waktu disetujui! Sisa waktu Anda sudah bertambah, kembali ke Panel Member…', 'ok');
+        $('pendingCard').classList.remove('show');
+        $('payFormWrap').style.display = 'none';
+        await tryAutoEnterMember();
+        return;
+      }
+
+      if ((d.status === 'pending' || d.hasPending) && !forceShowForm) {
+        setStatusBanner('⏳ Bukti transfer sudah terkirim — Menunggu ACC Admin', 'pending');
+        $('pendingDetail').textContent = isExtendMode
+          ? 'Bukti tambah waktu sedang dicek Admin. Begitu di-ACC, sisa waktu Anda langsung bertambah dan otomatis kembali ke Panel Member.'
+          : 'Mohon tunggu sebentar. Jangan tutup halaman ini — begitu Admin menekan ACC, Anda langsung masuk otomatis tanpa refresh.';
+        $('pendingCard').classList.add('show');
+        $('payFormWrap').style.display = 'none';
+        return;
+      }
+
+      $('pendingCard').classList.remove('show');
+      $('payFormWrap').style.display = 'flex';
+
+      if (d.status === 'rejected') {
+        setStatusBanner('❌ Pembayaran sebelumnya ditolak Admin. Silakan pastikan bukti transfer jelas lalu unggah ulang.', 'error');
+      } else if (d.status === 'expired' || urlReason === 'expired') {
+        setStatusBanner('⏰ Masa aktif perangkat Anda telah habis. Silakan transfer & upload bukti baru untuk mengaktifkan kembali.', 'error');
+      } else if (isExtendMode) {
+        setStatusBanner('Mode Tambah Waktu: Silakan transfer & unggah bukti baru. Sisa waktu lama Anda tetap aman dan akan bertambah.');
+      } else {
+        setStatusBanner('Siap aktivasi! Ikuti Langkah 1 & Langkah 2 di bawah ini untuk masuk.');
+      }
+    } catch (_) {
+      setStatusBanner('⚠️ Sedang menyambung ke server…', 'pending');
+    }
+  }
+
+  $('resendBtn').addEventListener('click', () => {
+    forceShowForm = true;
+    $('pendingCard').classList.remove('show');
+    $('payFormWrap').style.display = 'flex';
+    setStatusBanner('Silakan pilih foto bukti transfer yang baru.');
+  });
+
+  $('requestPay').addEventListener('click', async () => {
+    if (!proofDataUrl) {
+      alert('Silakan pilih dan upload foto bukti transfer terlebih dahulu pada Langkah 2.');
+      return;
+    }
+    const btn = $('requestPay');
+    btn.disabled = true;
+    btn.textContent = 'Mengirim bukti transfer…';
+    try {
+      const r = await fetch('/api/payment', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'request',
+          deviceId,
+          device: deviceInfo,
+          amount: 50000,
+          hours: 24,
+          proofImage: proofDataUrl
+        })
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Gagal mengirim bukti pembayaran.');
+      forceShowForm = false;
+      clearProof();
+      await refreshStatus();
+    } catch (err) {
+      alert(err.message || 'Gagal mengirim permintaan.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = isExtendMode ? 'Kirim Bukti Tambah Waktu' : 'Kirim Bukti Pembayaran';
+    }
+  });
+
+  (async () => {
+    deviceInfo = await detectDeviceInfo();
+    $('devModel').textContent = `${deviceInfo.model}${deviceInfo.os ? ' (' + deviceInfo.os + ')' : ''}`;
+    await refreshStatus();
+    setInterval(refreshStatus, 1500);
+    setInterval(updateExtendTimerUI, 1000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) refreshStatus();
+    });
+    window.addEventListener('focus', refreshStatus);
+  })();
+})();
 </script>
 </body>
 </html>
