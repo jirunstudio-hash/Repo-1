@@ -474,6 +474,25 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 </head>
 
 <body>
+<section class="panel" id="paymentAdminPanel" style="margin:18px 0;padding:18px;border:1px solid #e5e7eb;border-radius:16px;background:#fff">
+ <h2 style="margin-bottom:10px">Pembayaran & Akses VIP</h2>
+ <div style="display:grid;gap:10px">
+  <label>Upload gambar QRIS (galeri)<input id="adminQrisFile" type="file" accept="image/*"></label>
+  <img id="adminQrisPreview" style="display:none;max-width:220px;max-height:220px;object-fit:contain">
+  <button type="button" id="saveAdminQris">Simpan QRIS</button>
+  <label>WhatsApp Admin (format 62...)<input id="adminWhatsapp" placeholder="6281234567890"></label>
+  <button type="button" id="saveAdminWhatsapp">Simpan WhatsApp</button>
+  <hr>
+  <h3>Buat akun VIP permanen</h3>
+  <input id="vipUsername" placeholder="Username VIP">
+  <input id="vipPassword" type="password" placeholder="Password minimal 8 karakter">
+  <button type="button" id="createVip">Buat VIP</button>
+  <hr>
+  <h3>Permintaan pembayaran</h3>
+  <div id="pendingPayments">Memuat permintaan…</div>
+ </div>
+</section>
+
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -602,7 +621,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 </div>
 
 <script>
-const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/Repo-3/overlay.html';
+const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const AUCTION_PATH = '/auction.html?room=admin_studio';
 const MPEGTS_CDN = 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js';
@@ -995,7 +1014,7 @@ function notify(text) {
 }
 
 function makeOverlayUrl(roomId) {
-  return `${OVERLAY_BASE}?room=admin_studio`;
+  return `${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
 }
 
 function defaultAvatar(name) {
@@ -1754,6 +1773,41 @@ async function initDashboard() {
 }
 
 initDashboard();
+</script>
+
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ let qrisData='';
+ const api=async(body)=>{const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Permintaan gagal');return d};
+ const loadPayments=async()=>{
+  try{
+   const r=await fetch('/api/admin',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
+   $('adminWhatsapp').value=d.settings?.whatsappAdmin||'';
+   if(d.settings?.qrisImage){$('adminQrisPreview').src=d.settings.qrisImage;$('adminQrisPreview').style.display='block';}
+   const pending=(d.payments||[]).filter(x=>x.status==='pending');
+   $('pendingPayments').innerHTML=pending.length?'':'Tidak ada pembayaran menunggu.';
+   pending.forEach(p=>{
+    const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;border:1px solid #eee;border-radius:10px;margin:8px 0';
+    const label=document.createElement('span');label.textContent=p.username+' · Rp50.000 · '+new Date(p.createdAt).toLocaleString('id-ID');
+    const ok=document.createElement('button');ok.textContent='ACC 24 Jam';ok.onclick=async()=>{try{await api({action:'approve_payment',id:p.id});await loadPayments();alert('Akses aktif selama 24 jam sejak ACC.')}catch(e){alert(e.message)}};
+    const no=document.createElement('button');no.textContent='Tolak';no.onclick=async()=>{try{await api({action:'reject_payment',id:p.id});await loadPayments()}catch(e){alert(e.message)}};
+    row.append(label,ok,no);$('pendingPayments').append(row);
+   });
+  }catch(e){$('pendingPayments').textContent='Gagal memuat: '+e.message}
+ };
+ $('adminQrisFile').onchange=async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  if(f.size>3_500_000){alert('Ukuran gambar maksimal 3,5 MB');return}
+  qrisData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});
+  $('adminQrisPreview').src=qrisData;$('adminQrisPreview').style.display='block';
+ };
+ $('saveAdminQris').onclick=async()=>{try{await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});alert('QRIS disimpan')}catch(e){alert(e.message)}};
+ $('saveAdminWhatsapp').onclick=async()=>{try{await api({action:'set_whatsapp',whatsapp:$('adminWhatsapp').value});alert('WhatsApp disimpan')}catch(e){alert(e.message)}};
+ $('createVip').onclick=async()=>{try{await api({action:'add_vip',username:$('vipUsername').value,password:$('vipPassword').value});$('vipUsername').value='';$('vipPassword').value='';alert('Akun VIP permanen dibuat')}catch(e){alert(e.message)}};
+ loadPayments();setInterval(loadPayments,15000);
+})();
 </script>
 
 </body>
