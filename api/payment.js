@@ -12,7 +12,7 @@ module.exports=async(req,res)=>{
    const deviceId=cleanDeviceId(url.searchParams.get('deviceId'));
    const active=db.members.find(m=>m.deviceId===deviceId&&m.active&&!m.vip&&m.expiresAt&&Date.parse(m.expiresAt)>Date.now());
    const p=deviceId?db.payments.filter(x=>x.deviceId===deviceId).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)))[0]:null;
-   return res.status(200).json({price:PRICE,qrisImage:db.settings.qrisImage||'',whatsapp:db.settings.whatsappAdmin||'628xxxxxxxxxx',status:active?'approved':(p?.status||'none'),expiresAt:active?.expiresAt||p?.expiresAt||null});
+   return res.status(200).json({ok:true,price:PRICE,qrisImage:typeof db.settings.qrisImage==='string'?db.settings.qrisImage:'',whatsapp:db.settings.whatsappAdmin||'628xxxxxxxxxx',status:active?'approved':(p?.status||'none'),expiresAt:active?.expiresAt||p?.expiresAt||null});
   }
   if(req.method!=='POST')return res.status(405).json({error:'Method tidak diizinkan'});
   const {action}=req.body||{};
