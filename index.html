@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#080d1c">
-  <meta name="description" content="Informasi akses VIP Komputer Jirun Komal. Hubungi admin melalui WhatsApp untuk detail dan aktivasi.">
-  <title>VIP Komputer — Jirun Komal</title>
+  <meta name="description" content="Akses panel Jirun Komal berbasis perangkat otomatis dengan pembayaran QRIS.">
+  <title>Jirun Komal — Akses Otomatis</title>
   <style>
     :root{
-      --bg:#080d1c;--panel:#101a30;--panel2:#14213b;--text:#f5f7ff;
+      --bg:#080d1c;--panel:#101a30;--text:#f5f7ff;
       --muted:#a9b5ce;--cyan:#53e6ff;--blue:#6388ff;--gold:#ffd477;
     }
     *{box-sizing:border-box}
@@ -21,43 +21,42 @@
         radial-gradient(ellipse at 90% 35%,rgba(52,222,255,.13),transparent 30%),var(--bg);
     }
     a{color:inherit;text-decoration:none}
-    .wrap{width:min(1100px,92%);margin:auto}
+    .wrap{width:min(1040px,92%);margin:auto}
     header{padding:22px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
     .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.3px}
     .logo{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;
       color:#07101f;font-weight:950;font-size:20px;background:linear-gradient(135deg,var(--cyan),#8e9cff);
       box-shadow:0 8px 30px #53e6ff30}
     .top-tag{font-size:12px;color:#c6d4ef;border:1px solid #ffffff20;border-radius:30px;padding:8px 13px}
-    main{padding:54px 0 76px}
-    .hero{text-align:center;max-width:850px;margin:0 auto 38px}
+    main{padding:48px 0 72px}
+    .hero{text-align:center;max-width:820px;margin:0 auto 38px}
     .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:30px;
       border:1px solid #53e6ff55;background:#53e6ff10;color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:1.3px}
     .dot{width:7px;height:7px;border-radius:50%;background:#62f5bb;box-shadow:0 0 12px #62f5bb}
-    h1{font-size:clamp(38px,7vw,72px);line-height:1.04;letter-spacing:-2.5px;margin:22px 0 16px}
+    h1{font-size:clamp(36px,6.5vw,64px);line-height:1.05;letter-spacing:-2px;margin:22px 0 16px}
     h1 span{background:linear-gradient(90deg,var(--cyan),#9baaff 65%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-    .intro{max-width:650px;margin:auto;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.8}
-    .card{max-width:720px;margin:38px auto 0;padding:1px;border-radius:28px;
+    .intro{max-width:620px;margin:auto;color:var(--muted);font-size:clamp(15px,2vw,18px);line-height:1.75}
+    .card{max-width:720px;margin:34px auto 0;padding:1px;border-radius:28px;
       background:linear-gradient(135deg,#53e6ff88,#6388ff66,#ffd47755);
       box-shadow:0 25px 90px #0008}
-    .card-inner{border-radius:27px;padding:clamp(25px,5vw,46px);background:linear-gradient(145deg,#121f38,#0d1528)}
+    .card-inner{border-radius:27px;padding:clamp(25px,5vw,44px);background:linear-gradient(145deg,#121f38,#0d1528)}
     .plan-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .plan-name{font-size:13px;letter-spacing:2px;color:var(--cyan);font-weight:900}
     .limited{font-size:11px;color:var(--gold);border:1px solid #ffd47755;border-radius:20px;padding:7px 10px}
-    .price{margin:24px 0 5px;font-size:clamp(43px,8vw,64px);font-weight:900;letter-spacing:-2px}
+    .price{margin:22px 0 5px;font-size:clamp(40px,7vw,58px);font-weight:900;letter-spacing:-2px}
     .price small{font-size:15px;letter-spacing:0;color:var(--muted);font-weight:500}
     .sub{color:var(--muted);font-size:14px}
-    .line{height:1px;background:#ffffff16;margin:27px 0}
-    .features{display:grid;grid-template-columns:1fr 1fr;gap:15px 20px;margin:0;padding:0;list-style:none}
+    .line{height:1px;background:#ffffff16;margin:26px 0}
+    .features{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;margin:0;padding:0;list-style:none}
     .features li{display:flex;gap:10px;align-items:flex-start;color:#dce5f7;font-size:14px;line-height:1.5}
     .check{flex:none;width:20px;height:20px;border-radius:7px;display:grid;place-items:center;
       color:#07101f;background:linear-gradient(135deg,var(--cyan),#a0b1ff);font-size:12px;font-weight:900}
-    .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:32px;
-      padding:17px 22px;border-radius:15px;background:linear-gradient(100deg,#25d366,#12b85a);
-      color:#04170b;font-weight:900;font-size:16px;box-shadow:0 12px 32px #25d36635;transition:.2s}
-    .cta:hover{transform:translateY(-2px);filter:brightness(1.06)}
-    .wa-icon{width:22px;height:22px;display:inline-grid;place-items:center;border:2px solid currentColor;border-radius:50%;font-size:13px}
-    .note{text-align:center;color:#8492ad;font-size:12px;line-height:1.7;margin:15px auto 0;max-width:540px}
-    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:55px auto 0;max-width:900px}
+    .cta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:30px;
+      padding:17px 22px;border-radius:15px;background:linear-gradient(100deg,#6366f1,#8b5cf6,#ec4899);
+      color:#ffffff;font-weight:900;font-size:16px;box-shadow:0 12px 32px rgba(139,92,246,.35);transition:.2s}
+    .cta:hover{transform:translateY(-2px);filter:brightness(1.07)}
+    .note{text-align:center;color:#8492ad;font-size:12px;line-height:1.7;margin:14px auto 0;max-width:540px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:48px auto 0;max-width:880px}
     .step{padding:20px;border:1px solid #ffffff14;border-radius:18px;background:#ffffff08}
     .num{font-size:12px;color:var(--cyan);font-weight:900;letter-spacing:1px}
     .step h3{font-size:15px;margin:10px 0 7px}
@@ -65,9 +64,9 @@
     footer{border-top:1px solid #ffffff12;padding:22px 0;color:#7f8da8;font-size:12px;text-align:center}
     @media(max-width:620px){
       header{padding:17px 0}.top-tag{font-size:10px}
-      main{padding:38px 0 55px}h1{letter-spacing:-1.5px}
-      .features{grid-template-columns:1fr}.steps{grid-template-columns:1fr;margin-top:35px}
-      .card-inner{padding:25px 21px}.price{letter-spacing:-1.5px}
+      main{padding:36px 0 52px}h1{letter-spacing:-1.5px}
+      .features{grid-template-columns:1fr}.steps{grid-template-columns:1fr;margin-top:32px}
+      .card-inner{padding:24px 20px}.price{letter-spacing:-1.5px}
     }
   </style>
 </head>
@@ -75,50 +74,47 @@
   <div class="wrap">
     <header>
       <div class="brand"><div class="logo">JK</div><span>JIRUN KOMAL</span></div>
-      <div class="top-tag">INFORMASI AKSES VIP</div>
+      <div class="top-tag">AKSES OTOMATIS</div>
     </header>
 
     <main>
       <section class="hero">
-        <div class="eyebrow"><span class="dot"></span> VIP COMPUTER ACCESS</div>
-        <h1>Upgrade pengalaman<br><span>VIP Komputer</span></h1>
+        <div class="eyebrow"><span class="dot"></span> AUTO DEVICE LOGIN</div>
+        <h1>Langsung Pakai<br><span>Tanpa Ribet</span></h1>
         <p class="intro">
-          Dapatkan informasi akses VIP Komputer Jirun Komal.
-          Hubungi admin melalui WhatsApp untuk mengetahui detail fasilitas,
-          persyaratan, dan proses aktivasi sebelum melakukan pembayaran.
+          Tanpa username dan password. Scan QRIS, upload foto bukti transfer,
+          dan setelah di-ACC admin perangkat Anda otomatis masuk secara realtime.
         </p>
       </section>
 
-      <section class="card" aria-label="Paket VIP Komputer">
+      <section class="card" aria-label="Paket Akses Harian">
         <div class="card-inner">
           <div class="plan-head">
-            <div class="plan-name">PAKET VIP KOMPUTER</div>
-            <div class="limited">AKSES VIP</div>
+            <div class="plan-name">PAKET AKSES FLEKSIBEL</div>
+            <div class="limited">REALTIME</div>
           </div>
-          <div class="price">Rp500.000 <small>/ paket</small></div>
-          <div class="sub">Harga paket — detail masa aktif dan fasilitas dikonfirmasi admin.</div>
+          <div class="price">Rp50.000 <small>/ 24 jam</small></div>
+          <div class="sub">Transfer Rp100.000 otomatis 2 hari (48 jam), Rp150.000 = 3 hari (72 jam), dst.</div>
           <div class="line"></div>
           <ul class="features">
-            <li><span class="check">✓</span><span>Informasi fasilitas VIP secara langsung</span></li>
-            <li><span class="check">✓</span><span>Konsultasi sebelum aktivasi</span></li>
-            <li><span class="check">✓</span><span>Panduan proses akses dari admin</span></li>
-            <li><span class="check">✓</span><span>Konfirmasi detail paket melalui WhatsApp</span></li>
+            <li><span class="check">✓</span><span>Deteksi perangkat otomatis tanpa login ulang</span></li>
+            <li><span class="check">✓</span><span>Upload bukti transfer langsung di halaman</span></li>
+            <li><span class="check">✓</span><span>Video gift sudah disiapkan admin (siap pakai)</span></li>
+            <li><span class="check">✓</span><span>Tanpa izin lokasi, kamera, atau mikrofon</span></li>
           </ul>
-          <a class="cta" href="https://wa.me/6283854950734?text=Halo%20Admin%2C%20saya%20tertarik%20dengan%20akses%20VIP%20Komputer%20Rp500.000.%20Mohon%20informasi%20fasilitas%2C%20masa%20aktif%2C%20dan%20cara%20aktivasinya." target="_blank" rel="noopener noreferrer">
-            <span class="wa-icon">↗</span> HUBUNGI ADMIN VIA WHATSAPP
-          </a>
-          <p class="note">Tombol akan membuka WhatsApp dengan pesan otomatis. Pastikan detail paket, masa aktif, dan ketentuan sudah jelas sebelum membayar.</p>
+          <a class="cta" href="/login.html">BAYAR &amp; MASUK SEKARANG →</a>
+          <p class="note">Setelah admin menyetujui bukti transfer, halaman akan otomatis mengarahkan perangkat Anda masuk ke panel.</p>
         </div>
       </section>
 
-      <section class="steps" aria-label="Cara mendapatkan informasi">
-        <article class="step"><div class="num">01 / HUBUNGI</div><h3>Chat admin</h3><p>Tekan tombol WhatsApp untuk memulai percakapan.</p></article>
-        <article class="step"><div class="num">02 / KONFIRMASI</div><h3>Cek detail paket</h3><p>Tanyakan fasilitas, masa aktif, syarat, dan ketentuan akses.</p></article>
-        <article class="step"><div class="num">03 / AKTIVASI</div><h3>Lanjutkan dengan jelas</h3><p>Ikuti instruksi resmi setelah seluruh detail disepakati.</p></article>
+      <section class="steps" aria-label="Cara akses">
+        <article class="step"><div class="num">01 / SCAN</div><h3>Scan QRIS &amp; pilih durasi</h3><p>Rp50.000 untuk 24 jam, kelipatan Rp50.000 menambah 24 jam.</p></article>
+        <article class="step"><div class="num">02 / UPLOAD</div><h3>Kirim bukti transfer</h3><p>Upload foto bukti transfer langsung dari galeri HP Anda.</p></article>
+        <article class="step"><div class="num">03 / MASUK</div><h3>Otomatis aktif</h3><p>Begitu admin ACC, perangkat langsung masuk tanpa refresh.</p></article>
       </section>
     </main>
 
-    <footer>© 2026 Jirun Komal · Informasi akses VIP Komputer</footer>
+    <footer>© 2026 Jirun Komal · Sistem Akses Otomatis</footer>
   </div>
 </body>
 </html>
