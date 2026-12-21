@@ -10,12 +10,18 @@ function makeRoomId(username){
 module.exports=async(req,res)=>{
   if(req.method!=='POST')return res.status(405).json({error:'Method tidak diizinkan'});
   try{
-    const {username,password}=req.body||{};
-    if(!username||!password)return res.status(400).json({error:'Isi username dan password'});
+    const {username,password,deviceId}=req.body||{};
     const db=await readDb();
-    const m=(db.members||[]).find(x=>x.username.toLowerCase()===String(username).trim().toLowerCase());
-    if(!m||!m.active||(!m.vip&&(!m.expiresAt||Date.parse(m.expiresAt)<=Date.now()))||!checkPassword(password,m.salt,m.passwordHash)){
-      return res.status(401).json({error:'Akun tidak ditemukan, password salah, atau akses 24 jam telah habis. Silakan bayar kembali.'});
+    let m=null;
+    if(deviceId){
+      m=(db.members||[]).find(x=>x.deviceId===String(deviceId).trim()&&!x.vip);
+      if(!m||!m.active||!m.expiresAt||Date.parse(m.expiresAt)<=Date.now())return res.status(401).json({error:'Belum ada pembayaran yang disetujui untuk perangkat ini, atau akses 24 jam telah habis.'});
+    }else{
+      if(!username||!password)return res.status(400).json({error:'Masukkan akun VIP.'});
+      m=(db.members||[]).find(x=>x.username.toLowerCase()===String(username).trim().toLowerCase());
+      if(!m||!m.active||(!m.vip&&(!m.expiresAt||Date.parse(m.expiresAt)<=Date.now()))||!checkPassword(password,m.salt,m.passwordHash)){
+        return res.status(401).json({error:'Akun tidak ditemukan, password salah, atau akses 24 jam telah habis.'});
+      }
     }
     if(!m.roomId){
       m.roomId=makeRoomId(m.username);
