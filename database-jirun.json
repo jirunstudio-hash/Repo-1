@@ -6,12 +6,15 @@
     "memberRegistration": false,
     "auctionEnabled": true,
     "overlayEnabled": true,
-    "announcement": "Selamat datang di JIRUN KOMAL"
+    "announcement": "Selamat datang di JIRUN KOMAL",
+    "qrisImage": "",
+    "whatsappAdmin": "6283854950734"
   },
   "members": [],
   "activityLogs": [],
   "links": {
     "auction": "/auction.html",
-    "overlay": "https://jirunstudio-hash.github.io/Repo-3/overlay.html"
-  }
+    "overlay": "https://jirunstudio-hash.github.io/overlay/overlay.html"
+  },
+  "payments": []
 }
