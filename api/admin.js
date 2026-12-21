@@ -44,6 +44,8 @@ module.exports=async(req,res)=>{
   try{
     const db=await readDb();
     db.members=Array.isArray(db.members)?db.members:[];
+    db.payments=Array.isArray(db.payments)?db.payments:[];
+    db.settings=db.settings||{};
     let changed=false;
     db.members.forEach(m=>{
       if(!m.roomId){
@@ -56,12 +58,16 @@ module.exports=async(req,res)=>{
     if(req.method==='GET'){
       const roomsStatus=await fetchRailwayRoomsStatus();
       return res.status(200).json({
-        members:db.members.map(({id,username,plainPassword,roomId,active,createdAt})=>({
+        payments:db.payments.map(({id,username,amount,status,createdAt,expiresAt})=>({id,username,amount,status,createdAt,expiresAt})),
+        settings:{qrisImage:db.settings.qrisImage||'',whatsappAdmin:db.settings.whatsappAdmin||'628xxxxxxxxxx'},
+        members:db.members.map(({id,username,plainPassword,roomId,active,createdAt,expiresAt,vip})=>({
           id,
           username,
           plainPassword:plainPassword||'',
           roomId,
           active,
+          vip:!!vip,
+          expiresAt:expiresAt||null,
           createdAt,
           tiktok:roomsStatus[roomId]||null
         }))
@@ -70,6 +76,39 @@ module.exports=async(req,res)=>{
 
     if(req.method!=='POST')return res.status(405).json({error:'Method tidak diizinkan'});
     const {action,id,username,password}=req.body||{};
+    if(action==='save_qris'){
+      const image=String(req.body.image||'');
+      if(image && (!image.startsWith('data:image/') || image.length>5_000_000))return res.status(400).json({error:'File QRIS tidak valid atau terlalu besar (maksimal sekitar 3,5 MB).'});
+      db.settings.qrisImage=image; await writeDb(db); return res.status(200).json({ok:true});
+    }
+    if(action==='set_whatsapp'){
+      const wa=String(req.body.whatsapp||'').replace(/[^0-9]/g,'');
+      if(!/^62[0-9]{8,15}$/.test(wa))return res.status(400).json({error:'Gunakan format 62xxxxxxxxxx.'});
+      db.settings.whatsappAdmin=wa; await writeDb(db); return res.status(200).json({ok:true});
+    }
+    if(action==='approve_payment'){
+      const pay=db.payments.find(x=>x.id===id);
+      if(!pay)return res.status(404).json({error:'Pembayaran tidak ditemukan'});
+      if(pay.status!=='pending')return res.status(409).json({error:'Permintaan ini sudah diproses'});
+      const expiresAt=new Date(Date.now()+24*60*60*1000).toISOString();
+      const member={id:crypto.randomUUID(),username:pay.username,plainPassword:'',roomId:pay.roomId,active:true,vip:false,createdAt:new Date().toISOString(),expiresAt,salt:pay.salt,passwordHash:pay.passwordHash};
+      db.members.push(member); pay.status='approved'; pay.expiresAt=expiresAt; pay.approvedAt=new Date().toISOString();
+      await writeDb(db); return res.status(200).json({ok:true,expiresAt});
+    }
+    if(action==='reject_payment'){
+      const pay=db.payments.find(x=>x.id===id);
+      if(!pay)return res.status(404).json({error:'Pembayaran tidak ditemukan'});
+      pay.status='rejected'; pay.rejectedAt=new Date().toISOString(); await writeDb(db); return res.status(200).json({ok:true});
+    }
+    if(action==='add_vip'){
+      const u=String(username||'').trim();
+      if(!/^[a-zA-Z0-9._-]{3,30}$/.test(u)||String(password||'').length<8)return res.status(400).json({error:'Username/password tidak valid (password minimal 8 karakter).'});
+      if(db.members.some(m=>m.username.toLowerCase()===u.toLowerCase()))return res.status(409).json({error:'Username sudah digunakan'});
+      const h=hashPassword(password), roomId=makeRoomId(u);
+      const m={id:crypto.randomUUID(),username:u,plainPassword:String(password),roomId,active:true,vip:true,createdAt:new Date().toISOString(),salt:h.salt,passwordHash:h.hash};
+      db.members.push(m); await writeDb(db); return res.status(200).json({ok:true,member:{id:m.id,username:m.username,roomId}});
+    }
+
 
     if(action==='add'){
       const u=String(username||'').trim();
