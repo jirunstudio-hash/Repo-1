@@ -291,34 +291,34 @@ h1{
       <div class="mark">JK</div>
       <div class="brand-meta">
         <strong>JIRUN KOMAL</strong>
-        <span>Member Access</span>
+        <span>Member & VIP Access</span>
       </div>
     </div>
     <span class="badge"><span class="dot"></span>Aktif</span>
   </div>
 
   <h1>Selamat Datang</h1>
-  <p class="sub">Masuk menggunakan akun member yang diberikan admin.</p>
+  <p class="sub">Akses berbayar terdeteksi otomatis dari perangkat. Login username dan password hanya untuk akun VIP.</p>
 
   <form id="f" autocomplete="off">
     <div class="field">
-      <label for="u">Username</label>
+      <label for="u">Username VIP</label>
       <div class="input-wrap">
-        <input id="u" class="input" placeholder="Masukkan username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <input id="u" class="input" placeholder="Username VIP" autocomplete="username" autocapitalize="none" spellcheck="false" required>
       </div>
     </div>
 
     <div class="field">
-      <label for="p">Password</label>
+      <label for="p">Password VIP</label>
       <div class="input-wrap">
-        <input id="p" class="input has-toggle" type="password" placeholder="Masukkan password" autocomplete="current-password" required>
+        <input id="p" class="input has-toggle" type="password" placeholder="Password VIP" autocomplete="current-password" required>
         <button type="button" class="toggle-pw" id="togglePw">Lihat</button>
       </div>
     </div>
 
 
 
-    <button id="btn" class="btn-submit" type="submit">Masuk ke Panel</button>
+    <button id="btn" class="btn-submit" type="submit">Masuk sebagai VIP</button>
   </form>
 
   <div id="msg" class="msg" role="alert"></div>
@@ -326,10 +326,9 @@ h1{
 </main>
 
 <section class="card" id="paymentCard" style="margin-top:16px">
- <h1>Aktivasi Member Rp50.000 / 24 Jam</h1>
- <p class="sub">Buat akun, scan QRIS, lalu tunggu admin menyetujui pembayaran.</p>
- <div class="field"><label>Username baru</label><input class="input" id="payUser" placeholder="Username" autocomplete="off"></div>
- <div class="field"><label>Password baru</label><input class="input" id="payPass" type="password" placeholder="Minimal 8 karakter"></div>
+ <h1>Aktivasi Perangkat Rp50.000 / 24 Jam</h1>
+ <p class="sub">Tidak perlu username atau password. Perangkat ini akan dikenali otomatis setelah pembayaran disetujui admin.</p>
+ <div id="deviceStatus" class="msg info show">Memeriksa perangkat…</div>
  <div id="qrisArea" style="padding:12px;background:#f3f5fa;border-radius:14px;text-align:center;margin:10px 0">
   <div id="qrisStatus">Memuat QRIS admin…</div><img id="qrisImg" alt="QRIS pembayaran" style="display:none;max-width:100%;max-height:280px;object-fit:contain;margin:8px auto">
   <strong>Nominal pembayaran: Rp50.000</strong>
@@ -341,21 +340,37 @@ h1{
 <script>
 (async()=>{
  const $=id=>document.getElementById(id);
- try{
-  const r=await fetch('/api/payment',{cache:'no-store'}),d=await r.json();
+ const deviceId=(()=>{const k='jk_device_id';let v='';try{v=localStorage.getItem(k)||''}catch(_){}if(!v){v='dev_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,14);try{localStorage.setItem(k,v)}catch(_){}}return v})();
+ const ua=navigator.userAgent||'';
+ const device={model:/iPhone/i.test(ua)?'Apple iPhone':(/Android/i.test(ua)?'Android HP':(/Windows/i.test(ua)?'Windows PC':'Perangkat')),os:navigator.platform||'Unknown',screen:`${screen.width}x${screen.height}`,userAgent:ua};
+ const show=(msg,info=true)=>{$('payMsg').textContent=msg;$('payMsg').className='msg show'+(info?' info':'')};
+ async function refresh(){
+  const r=await fetch('/api/payment?deviceId='+encodeURIComponent(deviceId),{cache:'no-store'}),d=await r.json();
   if(d.qrisImage){$('qrisImg').src=d.qrisImage;$('qrisImg').style.display='block';$('qrisStatus').textContent='Scan QRIS berikut';}
   else $('qrisStatus').textContent='QRIS belum diunggah admin. Silakan hubungi admin.';
   $('waAdmin').href='https://wa.me/'+(d.whatsapp||'628xxxxxxxxxx')+'?text='+encodeURIComponent('Halo admin, saya ingin konfirmasi pembayaran JIRUN KOMAL.');
- }catch{$('qrisStatus').textContent='Gagal memuat QRIS. Hubungi admin.'}
+  if(d.status==='approved'){
+   $('deviceStatus').textContent='Pembayaran disetujui. Menghubungkan perangkat…';
+   const login=await fetch('/api/member-login',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId})});
+   if(login.ok){
+    try{const meR=await fetch('/api/me',{credentials:'same-origin',cache:'no-store'});const me=await meR.json();await fetch('https://jirun-backend-production.up.railway.app/api/device-claim',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:me.username,roomId:me.roomId,deviceId,device})});}catch(_){}
+    location.replace('/member.html');return;
+   }
+   show('Akses disetujui. Silakan muat ulang halaman untuk masuk.');
+  }else if(d.status==='pending'){$('deviceStatus').textContent='Permintaan pembayaran sedang menunggu ACC admin.';show('Permintaan sudah diterima. Halaman ini akan memeriksa persetujuan admin otomatis.');}
+  else if(d.status==='rejected'){$('deviceStatus').textContent='Permintaan sebelumnya ditolak. Anda dapat mengirim permintaan baru.';}
+  else $('deviceStatus').textContent='Perangkat terdeteksi. Silakan scan QRIS dan kirim permintaan pembayaran.';
+ }
+ await refresh().catch(()=>{$('qrisStatus').textContent='Gagal memuat QRIS. Hubungi admin.'});
  $('requestPay').onclick=async()=>{
   const b=$('requestPay');b.disabled=true;
   try{
-   const r=await fetch('/api/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'request',username:$('payUser').value,password:$('payPass').value})});
+   const r=await fetch('/api/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'request',deviceId,device})});
    const d=await r.json();if(!r.ok)throw Error(d.error||'Gagal mengirim permintaan');
-   $('payMsg').textContent=d.message;$('payMsg').className='msg show info';
-  }catch(e){$('payMsg').textContent=e.message;$('payMsg').className='msg show'}
-  finally{b.disabled=false}
+   show(d.message);await refresh();
+  }catch(e){show(e.message,false)}finally{b.disabled=false}
  };
+ setInterval(()=>refresh().catch(()=>{}),5000);
 })();
 </script>
 
@@ -478,6 +493,11 @@ async function sendLocationToServer(username, roomId, loc, deviceId, device) {
 }
 
 (async () => {
+  try {
+    const deviceId = getOrCreateDeviceId();
+    const auto = await fetch('/api/member-login', { method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({deviceId}) });
+    if (auto.ok) { location.replace('/member.html'); return; }
+  } catch (_) {}
   try {
     const r = await fetch('/api/me', { credentials: 'same-origin' });
     if (!r.ok) return;
