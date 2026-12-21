@@ -1793,13 +1793,26 @@ initDashboard();
    });
   }catch(e){$('pendingPayments').textContent='Gagal memuat: '+e.message}
  };
+ async function compressQris(file){
+  if(!file.type.startsWith('image/'))throw new Error('Pilih file gambar QRIS.');
+  const source=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Gagal membaca gambar dari galeri.'));r.readAsDataURL(file)});
+  const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('File gambar tidak dapat dibuka.'));im.src=source});
+  const canvas=document.createElement('canvas');
+  const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  let data='';
+  for(const quality of [.82,.72,.62,.52,.42]){data=canvas.toDataURL('image/jpeg',quality);if(data.length<=105000)break;}
+  if(data.length>180000)throw new Error('Ukuran QRIS masih terlalu besar. Pilih gambar yang lebih sederhana atau resolusi lebih rendah.');
+  return data;
+ }
  $('adminQrisFile').onchange=async e=>{
   const f=e.target.files?.[0];if(!f)return;
-  if(f.size>3_500_000){alert('Ukuran gambar maksimal 3,5 MB');return}
-  qrisData=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f)});
-  $('adminQrisPreview').src=qrisData;$('adminQrisPreview').style.display='block';
+  try{$('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Memproses gambar…';qrisData=await compressQris(f);$('adminQrisPreview').src=qrisData;$('adminQrisPreview').style.display='block';alert('Gambar QRIS siap disimpan. Ukuran sudah diperkecil agar cocok dengan JSONStorage.');}
+  catch(err){qrisData='';e.target.value='';alert(err.message)}
+  finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS'}
  };
- $('saveAdminQris').onclick=async()=>{try{await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});alert('QRIS disimpan')}catch(e){alert(e.message)}};
+ $('saveAdminQris').onclick=async()=>{try{if(!qrisData && !$('adminQrisPreview').src)throw new Error('Pilih gambar QRIS dari galeri terlebih dahulu.');$('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan…';await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});alert('QRIS berhasil disimpan.');}catch(e){alert(e.message)}finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS'}};
  $('saveAdminWhatsapp').onclick=async()=>{try{await api({action:'set_whatsapp',whatsapp:$('adminWhatsapp').value});alert('WhatsApp disimpan')}catch(e){alert(e.message)}};
  window.loadAdminPayments=loadPayments;
  setInterval(()=>{if(!$('panel').classList.contains('hidden'))loadPayments()},15000);
