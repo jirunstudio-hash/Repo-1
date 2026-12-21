@@ -91,7 +91,7 @@ button:disabled{opacity:.65;cursor:wait}
   <span id="roomIdBadge" class="room-badge">Room: -</span>
 </div>
 <div class="room-overlay-row">
-  <div id="roomOverlayUrl" class="room-overlay-url">https://jirunstudio-hash.github.io/overlay/overlay.html</div>
+  <div id="roomOverlayUrl" class="room-overlay-url">https://jirunstudio-hash.github.io/Repo-3/overlay.html</div>
   <button type="button" id="btnCopyRoomOverlay" class="btn-green" style="font-size:.75rem;padding:8px 10px" onclick="copyMemberOverlayLink()">Salin Link Overlay</button>
   <button type="button" id="btnOpenRoomOverlay" class="btn-blue" style="font-size:.75rem;padding:8px 10px" onclick="openMemberOverlayLink()">Buka Overlay</button>
 </div>
@@ -214,7 +214,7 @@ button:disabled{opacity:.65;cursor:wait}
 'use strict';
 
 const API_BASE='https://jirun-backend-production.up.railway.app';
-const OVERLAY_BASE='https://jirunstudio-hash.github.io/overlay/overlay.html';
+const OVERLAY_BASE='https://jirunstudio-hash.github.io/Repo-3/overlay.html';
 const HAS_BACKEND_URL=Boolean(API_BASE&&!API_BASE.includes('GANTI-DENGAN'));
 
 function sanitizeRoomId(raw){
@@ -461,8 +461,7 @@ return `${base}_${ACTIVE_ROOM_ID}`;
 }
 
 function getMemberOverlayUrl(){
-const overlayRoom = ACTIVE_ROLE === 'admin' ? 'admin_studio' : ACTIVE_ROOM_ID;
-return `${OVERLAY_BASE}?room=${encodeURIComponent(overlayRoom)}`;
+return `${OVERLAY_BASE}?room=admin_studio`;
 }
 
 function renderRoomBanner(username='',role=''){
