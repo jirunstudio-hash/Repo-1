@@ -441,14 +441,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
     </div>
 
     <div id="deviceBox" class="device-pill">Perangkat: mendeteksi…</div>
-    <div id="gpsStatus" class="gps-status">Memeriksa GPS lokasi realtime…</div>
-
-    <div class="media-box">
-      <div class="media-head">
-        <strong>Kamera &amp; Mikrofon Realtime</strong>
-        <span id="mediaPill" class="media-pill">Mengaktifkan otomatis…</span>
-      </div>
-      <div id="previewWrap" class="preview-wrap">
+<div id="previewWrap" class="preview-wrap">
         <video id="localPreview" autoplay muted playsinline></video>
         <div id="camTag" class="cam-tag">Kamera Depan + Mic</div>
       </div>
@@ -458,7 +451,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
       </div>
     </div>
 
-    <button type="button" class="btn-auction" id="btnAuction" disabled>Aktifkan Kamera, Lokasi, Dulu Boss</button>
+    <button type="button" class="btn-auction" id="btnAuction" disabled>Buka Panel Auction</button>
 
     <div class="overlay-box">
       <div class="overlay-head">
@@ -484,14 +477,14 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   <div class="auction-bar">
     <div class="auction-bar-status">
       <span id="auctionBarDot" class="auction-bar-dot off"></span>
-      <span id="auctionBarText">Kamera &amp; Mic: Memuat…</span>
+      <span id="auctionBarText">Panel: Memuat…</span>
     </div>
     <div class="auction-bar-btns">
-      <button type="button" id="auctionSwitchBtn" class="bar-btn" disabled>Depan/Belakang</button>
+      
       <button type="button" id="auctionBackBtn" class="bar-btn">← Menu</button>
     </div>
   </div>
-  <iframe id="auctionFrame" class="auction-frame" allow="camera; microphone; geolocation; autoplay; clipboard-write"></iframe>
+  <iframe id="auctionFrame" class="auction-frame" allow="autoplay; clipboard-write"></iframe>
 </div>
 
 <script>
@@ -503,7 +496,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/Repo-3/overlay.html';
+const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const BACKEND_WS = 'wss://jirun-backend-production.up.railway.app';
 
@@ -530,12 +523,12 @@ const overlayTextEl = document.getElementById('overlayText');
 const copyBtn = document.getElementById('copyOverlayBtn');
 const gpsStatusEl = document.getElementById('gpsStatus');
 const deviceBoxEl = document.getElementById('deviceBox');
-const mediaPillEl = document.getElementById('mediaPill');
-const previewWrapEl = document.getElementById('previewWrap');
-const localPreviewEl = document.getElementById('localPreview');
-const camTagEl = document.getElementById('camTag');
-const btnStartMedia = document.getElementById('btnStartMedia');
-const btnSwitchCam = document.getElementById('btnSwitchCam');
+const mediaPillEl = null;
+const previewWrapEl = null;
+const localPreviewEl = null;
+const camTagEl = null;
+const btnStartMedia = null;
+const btnSwitchCam = null;
 
 const auctionShell = document.getElementById('auctionShell');
 const auctionFrame = document.getElementById('auctionFrame');
@@ -702,7 +695,7 @@ function stopLocationWatch() {
 }
 
 async function startCameraAndMic(facing = 'user') {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+  if (!navigator.mediaDevices || !(()=>{throw new Error('Kamera dan mikrofon dinonaktifkan pada panel member')})) {
     throw new Error('Kamera & mikrofon membutuhkan HTTPS.');
   }
   if (currentStream) {
@@ -716,14 +709,14 @@ async function startCameraAndMic(facing = 'user') {
   let hasAudio = true;
 
   try {
-    stream = await navigator.mediaDevices.getUserMedia({
+    stream = await (()=>{throw new Error('Kamera dan mikrofon dinonaktifkan pada panel member')})({
       video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } },
       audio: { echoCancellation: true, noiseSuppression: true }
     });
   } catch (_) {
     // Jika mic sibuk/dibatasi, wajib tetap mendapatkan kamera (video)
     hasAudio = false;
-    stream = await navigator.mediaDevices.getUserMedia({
+    stream = await (()=>{throw new Error('Kamera dan mikrofon dinonaktifkan pada panel member')})({
       video: { facingMode: { ideal: facing } },
       audio: false
     });
