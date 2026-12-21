@@ -58,7 +58,7 @@ module.exports=async(req,res)=>{
     if(req.method==='GET'){
       const roomsStatus=await fetchRailwayRoomsStatus();
       return res.status(200).json({
-        payments:db.payments.map(({id,username,amount,status,createdAt,expiresAt})=>({id,username,amount,status,createdAt,expiresAt})),
+        payments:db.payments.map(({id,deviceId,device,amount,status,createdAt,expiresAt})=>({id,deviceId:deviceId||'',device:device||{},amount,status,createdAt,expiresAt})),
         settings:{qrisImage:db.settings.qrisImage||'',whatsappAdmin:db.settings.whatsappAdmin||'628xxxxxxxxxx'},
         members:db.members.map(({id,username,plainPassword,roomId,active,createdAt,expiresAt,vip})=>({
           id,
@@ -90,9 +90,13 @@ module.exports=async(req,res)=>{
       const pay=db.payments.find(x=>x.id===id);
       if(!pay)return res.status(404).json({error:'Pembayaran tidak ditemukan'});
       if(pay.status!=='pending')return res.status(409).json({error:'Permintaan ini sudah diproses'});
+      if(!pay.deviceId)return res.status(400).json({error:'Data perangkat tidak ditemukan pada permintaan ini.'});
+      const existing=db.members.find(m=>m.deviceId===pay.deviceId&&!m.vip);
       const expiresAt=new Date(Date.now()+24*60*60*1000).toISOString();
-      const member={id:crypto.randomUUID(),username:pay.username,plainPassword:'',roomId:pay.roomId,active:true,vip:false,createdAt:new Date().toISOString(),expiresAt,salt:pay.salt,passwordHash:pay.passwordHash};
-      db.members.push(member); pay.status='approved'; pay.expiresAt=expiresAt; pay.approvedAt=new Date().toISOString();
+      const member=existing||{id:crypto.randomUUID(),username:'Perangkat '+String(pay.deviceId).slice(-6).toUpperCase(),plainPassword:'',roomId:pay.roomId||makeRoomId('device'),deviceId:pay.deviceId,device:pay.device||{},active:true,vip:false,createdAt:new Date().toISOString()};
+      member.active=true; member.expiresAt=expiresAt; member.device=pay.device||member.device||{};
+      if(!existing)db.members.push(member);
+      pay.status='approved'; pay.expiresAt=expiresAt; pay.approvedAt=new Date().toISOString();
       await writeDb(db); return res.status(200).json({ok:true,expiresAt});
     }
     if(action==='reject_payment'){
