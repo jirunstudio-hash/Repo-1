@@ -470,6 +470,14 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 @media(min-width:1120px){
   .members-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* Premium payment dashboard */
+.payment-console{padding:0!important;overflow:hidden;border:1px solid rgba(99,102,241,.14)!important;background:linear-gradient(145deg,#fff 0%,#fbfbff 100%)!important;box-shadow:0 18px 48px rgba(31,41,88,.07)!important}
+.payment-console-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 25px;border-bottom:1px solid #edf0f7;background:radial-gradient(circle at 95% 0%,rgba(139,92,246,.12),transparent 38%),#fff}
+.payment-console-head h2{margin:4px 0 3px;font-size:20px;font-weight:850;letter-spacing:-.4px;color:#171a2b}.payment-console-head p,.pending-heading p{margin:0;color:#7b8498;font-size:12px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.4px;color:#7c3aed}.payment-live{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:11px;font-weight:800;white-space:nowrap}.payment-live i{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px #d1fae5}
+.payment-console-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:14px;padding:17px 20px}.payment-setting-card{min-width:0;padding:17px;border:1px solid #edf0f6;border-radius:17px;background:#fff}.setting-title{display:flex;align-items:center;gap:11px;margin-bottom:15px}.setting-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#f2edff;color:#7546d8;font-size:22px;font-weight:900}.setting-title strong{display:block;color:#20243a;font-size:13px}.setting-title small{display:block;color:#8b93a5;font-size:11px;margin-top:2px}.upload-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:105px;border:1.5px dashed #c9c5ed;border-radius:14px;background:#faf9ff;color:#55516d;cursor:pointer;text-align:center}.upload-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload-symbol{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#eee9ff;color:#7546d8;font-size:21px}.upload-drop strong{font-size:12px}.upload-drop small{font-size:10px;color:#9296a8}.qris-preview-wrap{display:flex;align-items:center;justify-content:center;min-height:130px;margin-top:12px;padding:10px;border:1px solid #edf0f6;border-radius:13px;background:repeating-linear-gradient(45deg,#fafbfe,#fafbfe 8px,#f5f6fa 8px,#f5f6fa 16px);color:#9aa1b1;font-size:11px}.qris-preview-wrap img{max-width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#fff}.payment-save{width:100%;margin-top:12px;min-height:42px}.contact-card .field-lbl{display:block;margin:20px 0 7px;font-size:11px;font-weight:800;color:#555d70}.contact-card .input{background:#f8f9fc;border-radius:11px}.payment-note{margin-top:13px;padding:10px;border-radius:10px;background:#f7f5ff;color:#77718f;font-size:10px}.pending-section{padding:18px 22px 22px;border-top:1px solid #edf0f7;background:#fcfcff}.pending-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.pending-heading h3{margin:0 0 3px;font-size:14px;color:#20243a}.pending-tag{padding:6px 9px;border-radius:8px;background:#fff7ed;color:#c26112;font-size:10px;font-weight:850;white-space:nowrap}#pendingPayments:empty:after{content:'Tidak ada permintaan pembayaran yang menunggu.';display:block;padding:17px;border:1px dashed #e2e5ee;border-radius:12px;color:#9aa1b1;font-size:12px;text-align:center}
+@media(max-width:700px){.payment-console-head{align-items:flex-start;flex-direction:column;padding:18px}.payment-console-grid{grid-template-columns:1fr;padding:12px}.pending-section{padding:15px 13px}.payment-live{align-self:flex-start}}
+
 </style>
 </head>
 
@@ -569,20 +577,28 @@ button{cursor:pointer;border:0;background:none;color:inherit}
       </div>
     </div>
 
-    <section class="composer" id="paymentAdminPanel">
- <div class="composer-top"><h2>Pembayaran &amp; Aktivasi Perangkat</h2><span>ACC member berbayar</span></div>
- <div style="display:grid;gap:10px">
-  <label style="display:grid;gap:7px;font-weight:700;font-size:13px">Upload gambar QRIS (galeri)<input class="input" id="adminQrisFile" type="file" accept="image/*"></label>
-  <img id="adminQrisPreview" style="display:none;max-width:220px;max-height:220px;object-fit:contain">
-  <button class="submit-btn" type="button" id="saveAdminQris">Simpan QRIS</button>
-  <label style="display:grid;gap:7px;font-weight:700;font-size:13px">WhatsApp Admin (format 62...)<input class="input" id="adminWhatsapp" placeholder="6281234567890"></label>
-  <button class="action-btn" type="button" id="saveAdminWhatsapp">Simpan WhatsApp</button>
-  <hr>
-  <hr>
-  <h3>Permintaan pembayaran perangkat</h3>
-  <div id="pendingPayments">Memuat permintaan…</div>
- </div>
-</section>
+    <section class="composer payment-console" id="paymentAdminPanel">
+      <div class="payment-console-head">
+        <div><span class="eyebrow">PAYMENT CONTROL</span><h2>Pembayaran &amp; Aktivasi</h2><p>Kelola QRIS, kontak bantuan, dan persetujuan akses perangkat.</p></div>
+        <span class="payment-live"><i></i> Pemantauan aktif</span>
+      </div>
+      <div class="payment-console-grid">
+        <div class="payment-setting-card">
+          <div class="setting-title"><span class="setting-icon">▦</span><div><strong>QRIS Pembayaran</strong><small>Gambar ini ditampilkan pada halaman login member.</small></div></div>
+          <label class="upload-drop" for="adminQrisFile"><span class="upload-symbol">＋</span><strong>Pilih gambar dari galeri</strong><small>JPG, PNG atau WEBP · otomatis dikompres</small><input id="adminQrisFile" type="file" accept="image/*"></label>
+          <div class="qris-preview-wrap"><img id="adminQrisPreview" alt="Pratinjau QRIS" style="display:none"><span id="adminQrisEmpty">Belum ada QRIS tersimpan</span></div>
+          <button class="submit-btn payment-save" type="button" id="saveAdminQris">Simpan QRIS</button>
+        </div>
+        <div class="payment-setting-card contact-card">
+          <div class="setting-title"><span class="setting-icon">◉</span><div><strong>Kontak Admin</strong><small>Nomor ini dipakai tombol bantuan di halaman login.</small></div></div>
+          <label class="field-lbl" for="adminWhatsapp">WhatsApp Admin</label>
+          <input class="input" id="adminWhatsapp" placeholder="6281234567890" inputmode="numeric">
+          <button class="action-btn payment-save" type="button" id="saveAdminWhatsapp">Simpan Nomor WhatsApp</button>
+          <div class="payment-note">Gunakan format internasional, contoh: <b>6281234567890</b>.</div>
+        </div>
+      </div>
+      <div class="pending-section"><div class="pending-heading"><div><h3>Permintaan Pembayaran</h3><p>Periksa perangkat sebelum memberikan akses 24 jam.</p></div><span class="pending-tag">ACC manual</span></div><div id="pendingPayments">Memuat permintaan…</div></div>
+    </section>
 
     <section class="composer">
       <div class="composer-top">
@@ -1781,7 +1797,7 @@ initDashboard();
   try{
    const r=await fetch('/api/admin',{credentials:'same-origin',cache:'no-store'}),d=await r.json();
    $('adminWhatsapp').value=d.settings?.whatsappAdmin||'';
-   if(d.settings?.qrisImage){$('adminQrisPreview').src=d.settings.qrisImage;$('adminQrisPreview').style.display='block';}
+   if(d.settings?.qrisImage){$('adminQrisPreview').src=d.settings.qrisImage;$('adminQrisPreview').style.display='block';$('adminQrisEmpty').style.display='none';} else {$('adminQrisPreview').style.display='none';$('adminQrisEmpty').style.display='block';}
    const pending=(d.payments||[]).filter(x=>x.status==='pending');
    $('pendingPayments').innerHTML=pending.length?'':'Tidak ada pembayaran menunggu.';
    pending.forEach(p=>{
@@ -1808,11 +1824,11 @@ initDashboard();
  }
  $('adminQrisFile').onchange=async e=>{
   const f=e.target.files?.[0];if(!f)return;
-  try{$('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Memproses gambar…';qrisData=await compressQris(f);$('adminQrisPreview').src=qrisData;$('adminQrisPreview').style.display='block';alert('Gambar QRIS siap disimpan. Ukuran sudah diperkecil agar cocok dengan JSONStorage.');}
+  try{$('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Memproses gambar…';qrisData=await compressQris(f);$('adminQrisPreview').src=qrisData;$('adminQrisPreview').style.display='block';$('adminQrisEmpty').style.display='none';alert('Gambar QRIS siap disimpan. Ukuran sudah diperkecil agar cocok dengan JSONStorage.');}
   catch(err){qrisData='';e.target.value='';alert(err.message)}
   finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS'}
  };
- $('saveAdminQris').onclick=async()=>{try{if(!qrisData && !$('adminQrisPreview').src)throw new Error('Pilih gambar QRIS dari galeri terlebih dahulu.');$('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan…';await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});alert('QRIS berhasil disimpan.');}catch(e){alert(e.message)}finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS'}};
+ $('saveAdminQris').onclick=async()=>{try{if(!qrisData && !$('adminQrisPreview').src)throw new Error('Pilih gambar QRIS dari galeri terlebih dahulu.');$('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan…';await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});$('adminQrisEmpty').style.display='none';alert('QRIS berhasil disimpan.');}catch(e){alert(e.message)}finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS'}};
  $('saveAdminWhatsapp').onclick=async()=>{try{await api({action:'set_whatsapp',whatsapp:$('adminWhatsapp').value});alert('WhatsApp disimpan')}catch(e){alert(e.message)}};
  window.loadAdminPayments=loadPayments;
  setInterval(()=>{if(!$('panel').classList.contains('hidden'))loadPayments()},15000);
