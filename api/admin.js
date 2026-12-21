@@ -78,7 +78,7 @@ module.exports=async(req,res)=>{
     const {action,id,username,password}=req.body||{};
     if(action==='save_qris'){
       const image=String(req.body.image||'');
-      if(image && (!image.startsWith('data:image/') || image.length>5_000_000))return res.status(400).json({error:'File QRIS tidak valid atau terlalu besar (maksimal sekitar 3,5 MB).'});
+      if(image && (!image.startsWith('data:image/jpeg;') || image.length>180_000))return res.status(400).json({error:'Data QRIS tidak valid atau terlalu besar. Pilih ulang gambar agar diproses otomatis.'});
       db.settings.qrisImage=image; await writeDb(db); return res.status(200).json({ok:true});
     }
     if(action==='set_whatsapp'){
