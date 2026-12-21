@@ -3,55 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#f4f6fb">
-<title>JIRUN KOMAL — Aktivasi Akses Perangkat</title>
+<meta name="theme-color" content="#f8f9fc">
+<title>JIRUN KOMAL — Akses Perangkat</title>
 <style>
 *{
   box-sizing:border-box;
   margin:0;
   padding:0;
-  -webkit-touch-callout:none;
-  -webkit-user-select:none;
-  user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
 :root{
-  --bg:#f4f6fb;
+  --bg:#f8f9fc;
   --surface:#ffffff;
-  --surface-soft:#f6f8fd;
-  --ink:#111827;
-  --muted:#4b5563;
-  --faint:#6b7280;
-  --line:rgba(17,24,39,.08);
-  --primary:#6366f1;
-  --accent:linear-gradient(135deg,#4f46e5 0%,#7c3aed 52%,#db2777 100%);
+  --surface-soft:#f3f5fa;
+  --ink:#141824;
+  --muted:#5f697d;
+  --faint:#8b95a8;
+  --line:rgba(20,24,36,.09);
+  --lovable:linear-gradient(135deg,#6366f1 0%,#8b5cf6 52%,#ec4899 100%);
   --red:#e11d48;
-  --red-tint:#fff1f2;
+  --red-tint:rgba(225,29,72,.09);
   --green:#059669;
-  --green-tint:#ecfdf5;
-  --amber:#b45309;
-  --amber-tint:#fffbeb;
-  --shadow-lg:0 24px 56px -16px rgba(79,70,229,.18);
-  --shadow-sm:0 6px 18px -6px rgba(17,24,39,.07);
+  --green-tint:rgba(5,150,105,.1);
+  --amber:#d97706;
+  --amber-tint:rgba(217,119,6,.11);
+  --shadow-md:0 18px 44px -14px rgba(99,102,241,.2);
 }
 html,body{
   width:100%;
   min-height:100vh;
   min-height:100dvh;
-  overflow-x:hidden;
   background:var(--bg);
   color:var(--ink);
   font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-size:15px;
-  line-height:1.55;
+  line-height:1.5;
   -webkit-font-smoothing:antialiased;
-  -webkit-text-size-adjust:100%;
 }
 body{
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:22px 14px 36px;
+  padding:20px 14px;
 }
 body::before{
   content:"";
@@ -60,348 +53,449 @@ body::before{
   z-index:-1;
   pointer-events:none;
   background:
-    radial-gradient(640px circle at 12% 10%,rgba(99,102,241,.16),transparent 60%),
-    radial-gradient(580px circle at 88% 16%,rgba(219,39,119,.12),transparent 58%),
-    radial-gradient(700px circle at 50% 96%,rgba(124,58,237,.12),transparent 64%);
+    radial-gradient(620px circle at 15% 12%,rgba(139,92,246,.15),transparent 62%),
+    radial-gradient(560px circle at 85% 18%,rgba(236,72,153,.12),transparent 60%),
+    radial-gradient(680px circle at 50% 96%,rgba(99,102,241,.12),transparent 65%);
 }
-button,input{font:inherit}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
-
-.shell{
-  width:min(460px,100%);
-  display:flex;
-  flex-direction:column;
-  gap:14px;
-}
+input,button,select{font:inherit}
 .card{
-  width:100%;
+  width:min(440px,100%);
   background:rgba(255,255,255,.96);
   backdrop-filter:blur(18px);
   border:1px solid var(--line);
   border-radius:26px;
-  padding:24px 20px;
-  box-shadow:var(--shadow-lg);
-  display:flex;
-  flex-direction:column;
-  gap:15px;
+  padding:24px 20px 22px;
+  box-shadow:var(--shadow-md);
 }
-
-/* HEADER */
 .top-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
+  margin-bottom:18px;
 }
-.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
 .mark{
-  width:44px;height:44px;flex:0 0 44px;border-radius:14px;display:grid;place-items:center;
-  background:var(--accent);color:#fff;font-weight:900;font-size:15.5px;letter-spacing:-.4px;
-  box-shadow:0 10px 22px rgba(99,102,241,.28);
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  background:var(--lovable);
+  color:#ffffff;
+  font-weight:900;
+  font-size:15px;
+  box-shadow:0 10px 22px rgba(124,58,237,.26);
 }
-.brand-meta strong{display:block;font-size:16px;font-weight:850;letter-spacing:-.25px;color:var(--ink)}
-.brand-meta span{display:block;font-size:11.5px;color:var(--faint);font-weight:600}
-.live-badge{
-  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;
-  background:var(--green-tint);color:var(--green);border:1px solid rgba(5,150,105,.22);
-  font-size:11px;font-weight:800;white-space:nowrap;
+.brand-meta strong{
+  display:block;
+  font-size:15px;
+  font-weight:850;
+  color:var(--ink);
+}
+.brand-meta span{
+  display:block;
+  font-size:11.5px;
+  color:var(--muted);
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:5px 10px;
+  border-radius:999px;
+  background:var(--green-tint);
+  color:var(--green);
+  border:1px solid rgba(5,150,105,.18);
+  font-size:11px;
+  font-weight:750;
+  white-space:nowrap;
 }
 .dot{
-  width:7px;height:7px;border-radius:50%;background:var(--green);
-  box-shadow:0 0 0 4px rgba(5,150,105,.18);
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--green);
+  animation:pulse 1.5s infinite;
 }
-
-.hero-head h1{font-size:22px;font-weight:850;letter-spacing:-.45px;color:var(--ink);margin-bottom:5px}
-.hero-head p{font-size:13px;color:var(--muted);line-height:1.55}
-
-/* DEVICE CARD */
-.device-card{
-  padding:12px 14px;border-radius:15px;background:var(--surface-soft);border:1px solid var(--line);
-  display:flex;flex-direction:column;gap:4px;
+@keyframes pulse{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.45;transform:scale(.85)}
 }
-.device-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.device-top strong{font-size:12.5px;font-weight:800;color:var(--ink)}
-.device-id-pill{
-  padding:3px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);
-  font-size:11px;font-weight:750;color:#4f46e5;
+h1{
+  font-size:21px;
+  font-weight:850;
+  letter-spacing:-.4px;
+  color:var(--ink);
+  margin-bottom:4px;
 }
-.device-note{font-size:11.5px;color:var(--faint);line-height:1.45}
-
-/* EXTEND TIMER */
-.extend-timer-bar{
-  display:none;padding:12px 14px;border-radius:14px;background:var(--green-tint);
-  border:1px solid rgba(5,150,105,.24);color:var(--green);
-  align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+.sub{
+  font-size:12.8px;
+  color:var(--muted);
+  margin-bottom:14px;
 }
-.extend-timer-bar.show{display:flex}
-.extend-timer-bar span{font-size:12px;font-weight:750}
-.extend-timer-bar strong{font-size:14.5px;font-weight:850}
-.back-member-btn{
-  width:100%;padding:10.5px 14px;border-radius:12px;background:#fff;border:1px solid var(--line);
-  color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer;display:none;box-shadow:var(--shadow-sm);
+.alert-banner{
+  padding:11px 13px;
+  border-radius:12px;
+  font-size:12.5px;
+  font-weight:700;
+  margin-bottom:12px;
+  line-height:1.4;
+  display:none;
 }
-.back-member-btn.show{display:block}
-
-/* STATUS BANNER */
-.status-banner{
-  padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:700;line-height:1.45;
-  background:#eef2ff;border:1px solid rgba(99,102,241,.22);color:#3730a3;
+.alert-banner.show{display:block}
+.alert-banner.expired{
+  background:var(--red-tint);
+  border:1px solid rgba(225,29,72,.22);
+  color:var(--red);
 }
-.status-banner.pending{background:var(--amber-tint);border-color:rgba(217,119,6,.26);color:var(--amber)}
-.status-banner.error{background:var(--red-tint);border-color:rgba(225,29,72,.24);color:var(--red)}
-.status-banner.ok{background:var(--green-tint);border-color:rgba(5,150,105,.24);color:var(--green)}
-
-/* RATE / INFO BOX */
-.rate-box{
-  padding:14px;border-radius:16px;
-  background:linear-gradient(145deg,#faf5ff 0%,#eef2ff 100%);
-  border:1px solid rgba(124,58,237,.22);
-  display:flex;flex-direction:column;gap:8px;
+.alert-banner.pending{
+  background:var(--amber-tint);
+  border:1px solid rgba(217,119,6,.25);
+  color:#92400e;
 }
-.rate-badge-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.rate-title{font-size:15.5px;font-weight:850;color:#4c1d95}
-.rate-chip{
-  padding:4px 10px;border-radius:999px;background:#7c3aed;color:#fff;
-  font-size:11px;font-weight:800;white-space:nowrap;
+.alert-banner.ok{
+  background:var(--green-tint);
+  border:1px solid rgba(5,150,105,.25);
+  color:var(--green);
 }
-.rate-points{list-style:none;display:flex;flex-direction:column;gap:5px}
-.rate-points li{
-  display:flex;align-items:flex-start;gap:7px;font-size:12px;color:#4c1d95;line-height:1.45;
+.device-pill{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:9px 12px;
+  border-radius:12px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  font-size:11.8px;
+  color:var(--muted);
+  margin-bottom:14px;
 }
-.rate-points li b{color:#2e1065}
-
-/* STEP BOXES */
-.step-card{
-  padding:14px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--line);
-  display:flex;flex-direction:column;gap:10px;
+.device-pill strong{color:var(--ink);font-weight:750}
+.qris-box{
+  padding:14px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  border-radius:16px;
+  text-align:center;
+  margin-bottom:14px;
 }
-.step-head{display:flex;align-items:center;gap:9px}
-.step-num{
-  width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:grid;place-items:center;
-  background:var(--accent);color:#fff;font-size:12px;font-weight:900;
+.qris-box img{
+  display:none;
+  max-width:100%;
+  max-height:260px;
+  object-fit:contain;
+  margin:10px auto 6px;
+  border-radius:10px;
+  background:#fff;
+  padding:6px;
+  border:1px solid var(--line);
 }
-.step-head-text strong{display:block;font-size:13.5px;font-weight:800;color:var(--ink)}
-.step-head-text span{display:block;font-size:11.5px;color:var(--muted);line-height:1.4}
-
-.qris-frame{
-  padding:12px;border-radius:14px;background:#fff;border:1px solid var(--line);
-  text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;
+.qris-status{
+  font-size:12.5px;
+  font-weight:700;
+  color:var(--ink);
 }
-.qris-img{
-  max-width:100%;max-height:255px;object-fit:contain;border-radius:10px;display:none;cursor:zoom-in;
+.qris-rate{
+  font-size:11.5px;
+  color:var(--muted);
+  margin-top:4px;
 }
-.qris-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.qris-tool-btn{
-  padding:6px 12px;border-radius:9px;background:var(--surface-soft);border:1px solid var(--line);
-  color:var(--ink);font-size:11.5px;font-weight:750;cursor:pointer;display:none;
+.section-lbl{
+  display:block;
+  font-size:12px;
+  font-weight:800;
+  color:#374151;
+  margin-bottom:7px;
 }
-.qris-tool-btn.show{display:inline-flex;align-items:center;gap:5px}
-
-/* UPLOAD PROOF */
-.proof-drop{
-  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-  min-height:102px;padding:14px;border:1.5px dashed #8b5cf6;border-radius:14px;
-  background:#fff;color:#4c1d95;cursor:pointer;text-align:center;transition:.15s;
+.pkg-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:10px;
 }
-.proof-drop:hover{background:#faf5ff;border-color:#6d28d9}
-.proof-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.proof-icon{
-  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
-  background:#f3e8ff;color:#7c3aed;font-size:18px;font-weight:900;
+.pkg-btn{
+  padding:10px 6px;
+  border-radius:12px;
+  border:1.5px solid var(--line);
+  background:#fff;
+  color:var(--ink);
+  cursor:pointer;
+  text-align:center;
+  transition:.15s;
 }
-.proof-drop strong{font-size:13px;font-weight:800}
-.proof-drop small{font-size:11px;color:var(--faint)}
-
-.proof-preview-wrap{
-  display:none;padding:10px;border-radius:13px;background:#fff;
-  border:1px solid rgba(5,150,105,.25);text-align:center;
+.pkg-btn strong{
+  display:block;
+  font-size:12.5px;
+  font-weight:850;
 }
-.proof-preview-wrap.show{display:block}
-.proof-preview-wrap img{max-width:100%;max-height:200px;object-fit:contain;border-radius:9px}
+.pkg-btn span{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:2px;
+}
+.pkg-btn.active{
+  border-color:#7c3aed;
+  background:rgba(124,58,237,.08);
+  color:#5b21b6;
+}
+.pkg-btn.active span{color:#6d28d9;font-weight:700}
+.custom-amt{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.custom-amt input{
+  flex:1;
+  min-width:0;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--line);
+  background:var(--surface-soft);
+  color:var(--ink);
+  font-size:14px;
+  font-weight:700;
+  outline:none;
+}
+.custom-amt input:focus{
+  background:#fff;
+  border-color:#7c3aed;
+  box-shadow:0 0 0 3px rgba(139,92,246,.15);
+}
+.calc-chip{
+  padding:9px 11px;
+  border-radius:12px;
+  background:var(--green-tint);
+  border:1px solid rgba(5,150,105,.2);
+  color:var(--green);
+  font-size:11.5px;
+  font-weight:800;
+  white-space:nowrap;
+}
+.upload-box{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  padding:14px 12px;
+  border-radius:14px;
+  border:1.5px dashed #a78bfa;
+  background:#faf8ff;
+  color:#4c1d95;
+  text-align:center;
+  cursor:pointer;
+  margin-bottom:12px;
+}
+.upload-box input{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  opacity:0;
+  cursor:pointer;
+}
+.upload-box strong{font-size:13px;font-weight:800}
+.upload-box small{font-size:11px;color:#6b7280}
+.proof-preview{
+  display:none;
+  margin:0 auto 12px;
+  padding:8px;
+  border-radius:12px;
+  background:var(--surface-soft);
+  border:1px solid var(--line);
+  text-align:center;
+}
+.proof-preview.show{display:block}
+.proof-preview img{
+  max-width:100%;
+  max-height:190px;
+  border-radius:8px;
+  object-fit:contain;
+}
 .proof-meta{
-  display:flex;justify-content:space-between;align-items:center;margin-top:8px;
-  font-size:12px;color:var(--green);font-weight:800;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-top:6px;
+  font-size:11.5px;
+  color:var(--green);
+  font-weight:750;
 }
 .proof-clear{
-  padding:5px 10px;border-radius:8px;background:var(--red-tint);color:var(--red);
-  border:0;font-size:11.5px;font-weight:750;cursor:pointer;
+  border:0;
+  background:var(--red-tint);
+  color:var(--red);
+  padding:4px 8px;
+  border-radius:7px;
+  font-size:11px;
+  font-weight:750;
+  cursor:pointer;
 }
-
 .btn-submit{
-  width:100%;padding:14.5px 16px;border:0;border-radius:14px;background:var(--accent);
-  color:#fff;font-size:15px;font-weight:850;cursor:pointer;
-  box-shadow:0 14px 28px rgba(99,102,241,.28);transition:.15s;
+  width:100%;
+  padding:14px 16px;
+  border:0;
+  border-radius:13px;
+  background:var(--lovable);
+  color:#ffffff;
+  font-size:14.5px;
+  font-weight:850;
+  cursor:pointer;
+  box-shadow:0 12px 24px rgba(124,58,237,.25);
+  transition:filter .15s,transform .1s,opacity .15s;
 }
-.btn-submit:hover:not(:disabled){filter:brightness(1.06)}
-.btn-submit:active:not(:disabled){transform:scale(.988)}
+.btn-submit:hover{filter:brightness(1.05)}
+.btn-submit:active{transform:scale(.988)}
 .btn-submit:disabled{opacity:.55;cursor:not-allowed}
-
-/* PENDING WAITING CARD */
-.pending-card{
-  display:none;padding:16px;border-radius:16px;background:var(--amber-tint);
-  border:1px solid rgba(217,119,6,.28);text-align:center;gap:10px;flex-direction:column;
+.msg{
+  margin-top:12px;
+  padding:10px 12px;
+  border-radius:11px;
+  background:var(--red-tint);
+  border:1px solid rgba(225,29,72,.18);
+  color:var(--red);
+  font-size:12.5px;
+  font-weight:650;
+  display:none;
 }
-.pending-card.show{display:flex}
-.pending-pulse{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;margin:0 auto;
-  padding:5px 12px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:11.5px;font-weight:800;
+.msg.show{display:block}
+.msg.info{
+  background:var(--surface-soft);
+  border-color:var(--line);
+  color:var(--muted);
 }
-.pending-pulse i{width:7px;height:7px;border-radius:50%;background:#d97706}
-.pending-card strong{font-size:14.5px;color:#78350f}
-.pending-card p{font-size:12.5px;color:#92400e;line-height:1.5}
-.btn-secondary{
-  padding:10px 14px;border-radius:10px;background:#fff;border:1px solid rgba(217,119,6,.25);
-  color:#78350f;font-size:12px;font-weight:800;cursor:pointer;
+.msg.ok{
+  background:var(--green-tint);
+  border-color:rgba(5,150,105,.22);
+  color:var(--green);
 }
-
+.pending-box{
+  display:none;
+  padding:16px 14px;
+  border-radius:16px;
+  background:var(--amber-tint);
+  border:1px solid rgba(217,119,6,.25);
+  text-align:center;
+  margin-bottom:10px;
+}
+.pending-box.show{display:block}
+.pending-box strong{display:block;font-size:14.5px;color:#92400e;margin-bottom:4px}
+.pending-box p{font-size:12.5px;color:#78350f;line-height:1.45}
+.spinner{
+  width:24px;
+  height:24px;
+  margin:0 auto 8px;
+  border-radius:50%;
+  border:3px solid rgba(217,119,6,.25);
+  border-top-color:#d97706;
+  animation:spin .8s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
 .foot{
-  padding-top:12px;border-top:1px solid var(--line);text-align:center;
-  font-size:11px;color:var(--faint);line-height:1.5;
-}
-
-/* ZOOM QRIS MODAL */
-.zoom-modal{
-  position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
-  padding:16px;background:rgba(17,24,39,.82);backdrop-filter:blur(6px);
-}
-.zoom-modal.show{display:flex}
-.zoom-box{
-  width:min(380px,100%);background:#fff;border-radius:20px;padding:14px;text-align:center;
-  display:flex;flex-direction:column;gap:10px;
-}
-.zoom-box img{width:100%;max-height:70dvh;object-fit:contain;border-radius:12px}
-.zoom-close{
-  padding:10px;border-radius:10px;background:var(--ink);color:#fff;font-size:13px;font-weight:800;cursor:pointer;
+  margin-top:18px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  text-align:center;
+  font-size:10.5px;
+  letter-spacing:.55px;
+  color:var(--faint);
 }
 </style>
 </head>
-<body oncontextmenu="return false" ondragstart="return false">
-
-<div id="qrisZoomModal" class="zoom-modal">
-  <div class="zoom-box">
-    <strong style="font-size:14px">QRIS Pembayaran JIRUN KOMAL</strong>
-    <img id="qrisZoomImg" alt="QRIS Pembayaran">
-    <button type="button" id="qrisZoomClose" class="zoom-close">Tutup</button>
+<body>
+<main class="card">
+  <div class="top-row">
+    <div class="brand">
+      <div class="mark">JK</div>
+      <div class="brand-meta">
+        <strong>JIRUN KOMAL</strong>
+        <span>Akses Perangkat Otomatis</span>
+      </div>
+    </div>
+    <span class="badge"><span class="dot"></span>Realtime</span>
   </div>
-</div>
 
-<main class="shell">
-  <section class="card">
-    <div class="top-row">
-      <div class="brand">
-        <div class="mark">JK</div>
-        <div class="brand-meta">
-          <strong>JIRUN KOMAL</strong>
-          <span>Sistem Akses Otomatis</span>
-        </div>
+  <h1>Aktivasi Akses</h1>
+  <p class="sub">Tanpa username &amp; password. Scan QRIS, upload bukti transfer, dan setelah di-ACC admin perangkat langsung masuk otomatis.</p>
+
+  <div id="statusBanner" class="alert-banner"></div>
+
+  <div class="device-pill">
+    <span>Perangkat: <strong id="devName">Mendeteksi…</strong></span>
+    <span id="devShort">ID: -</span>
+  </div>
+
+  <div id="pendingView" class="pending-box">
+    <div class="spinner"></div>
+    <strong>Menunggu ACC Admin</strong>
+    <p id="pendingDesc">Bukti transfer Anda sedang diperiksa. Begitu di-ACC admin, perangkat ini otomatis masuk tanpa perlu refresh.</p>
+  </div>
+
+  <div id="paymentFormWrap">
+    <div class="qris-box">
+      <div id="qrisStatus" class="qris-status">Memuat QRIS…</div>
+      <img id="qrisImg" alt="QRIS Pembayaran">
+      <div class="qris-rate">Tarif: <strong>Rp50.000 = 1 Hari (24 Jam)</strong> · Rp100.000 = 2 Hari (48 Jam)</div>
+    </div>
+
+    <span class="section-lbl">1. Pilih Durasi / Nominal Transfer</span>
+    <div class="pkg-grid" id="pkgGrid">
+      <button type="button" class="pkg-btn active" data-amount="50000"><strong>1 Hari</strong><span>Rp50.000</span></button>
+      <button type="button" class="pkg-btn" data-amount="100000"><strong>2 Hari</strong><span>Rp100.000</span></button>
+      <button type="button" class="pkg-btn" data-amount="150000"><strong>3 Hari</strong><span>Rp150.000</span></button>
+    </div>
+
+    <div class="custom-amt">
+      <input id="amountInput" type="number" min="50000" step="50000" value="50000" inputmode="numeric" placeholder="Nominal Rp (kelipatan 50.000)">
+      <div id="calcChip" class="calc-chip">1 Hari · 24 Jam</div>
+    </div>
+
+    <span class="section-lbl">2. Upload Foto Bukti Transfer</span>
+    <label class="upload-box" for="proofFile">
+      <strong>📷 Pilih Foto Bukti Transfer</strong>
+      <small>JPG, PNG, atau WEBP · otomatis dikompres agar cepat</small>
+      <input id="proofFile" type="file" accept="image/*">
+    </label>
+
+    <div id="proofPreview" class="proof-preview">
+      <img id="proofImg" alt="Preview Bukti Transfer">
+      <div class="proof-meta">
+        <span>✅ Bukti siap dikirim</span>
+        <button type="button" class="proof-clear" id="clearProof">Ganti Foto</button>
       </div>
-      <span class="live-badge"><span class="dot"></span>Otomatis</span>
     </div>
 
-    <div class="hero-head">
-      <h1 id="pageTitle">Aktivasi Akses Member</h1>
-      <p>Website ini mengenali perangkat Anda secara otomatis — <b>tidak perlu daftar akun, username, atau password</b>. Cukup scan QRIS dan upload foto bukti transfer.</p>
-    </div>
+    <button class="btn-submit" id="submitPay" type="button">Kirim Bukti Transfer</button>
+  </div>
 
-    <div class="device-card">
-      <div class="device-top">
-        <strong>📱 Perangkat: <span id="devModel">Mendeteksi…</span></strong>
-        <span id="devShortId" class="device-id-pill mono">ID: -</span>
-      </div>
-      <span class="device-note">Akses aktif otomatis terkunci khusus untuk perangkat ini dan langsung bisa dipakai setelah disetujui Admin.</span>
-    </div>
-
-    <div id="extendTimerBar" class="extend-timer-bar">
-      <span>⏱ Sisa Waktu Aktif Anda</span>
-      <strong id="extendTimerText" class="mono">-</strong>
-    </div>
-    <button type="button" id="backMemberBtn" class="back-member-btn">← Kembali ke Panel Member</button>
-
-    <div id="deviceStatus" class="status-banner">Memeriksa status perangkat Anda…</div>
-
-    <div id="pendingCard" class="pending-card">
-      <span class="pending-pulse"><i></i>Sedang Diverifikasi Admin</span>
-      <strong>Bukti Transfer Anda Sudah Masuk!</strong>
-      <p id="pendingDetail">Mohon tunggu sebentar. Jangan tutup halaman ini — begitu Admin menekan ACC, Anda akan langsung masuk secara otomatis tanpa perlu refresh.</p>
-      <button type="button" id="resendBtn" class="btn-secondary">Salah Foto? Upload Ulang Bukti Transfer</button>
-    </div>
-
-    <div id="payFormWrap" style="display:flex;flex-direction:column;gap:12px">
-      <div class="rate-box">
-        <div class="rate-badge-row">
-          <span class="rate-title">1 Hari (24 Jam) = Rp50.000</span>
-          <span class="rate-chip">Siap Pakai</span>
-        </div>
-        <ul class="rate-points">
-          <li><span>•</span><span><b>Transfer Rp50.000</b> aktif <b>1 Hari (24 Jam)</b> · <b>Rp100.000</b> aktif <b>2 Hari (48 Jam)</b>.</span></li>
-          <li><span>•</span><span><b>Sudah punya sisa waktu?</b> Bayar lagi kapan saja untuk <b>menambah waktu</b> secara otomatis.</span></li>
-          <li><span>•</span><span>Seluruh <b>video gift &amp; overlay</b> sudah disiapkan Admin — tinggal pakai di Panel Auction.</span></li>
-          <li><span>•</span><span>Jika masa aktif habis, akses otomatis keluar dan bisa aktifkan lagi dengan membayar kembali.</span></li>
-        </ul>
-      </div>
-
-      <div class="step-card">
-        <div class="step-head">
-          <span class="step-num">1</span>
-          <div class="step-head-text">
-            <strong>Scan QRIS Pembayaran</strong>
-            <span>Buka DANA, GoPay, OVO, ShopeePay, atau Mobile Banking lalu scan kode QRIS berikut.</span>
-          </div>
-        </div>
-        <div class="qris-frame">
-          <div id="qrisStatus" style="font-size:12px;color:var(--faint)">Memuat gambar QRIS…</div>
-          <img id="qrisImg" class="qris-img" alt="QRIS Pembayaran">
-          <div class="qris-tools">
-            <button type="button" id="btnZoomQris" class="qris-tool-btn">🔍 Perbesar QRIS</button>
-            <button type="button" id="btnDownloadQris" class="qris-tool-btn">⬇ Simpan QRIS</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="step-card">
-        <div class="step-head">
-          <span class="step-num">2</span>
-          <div class="step-head-text">
-            <strong>Upload Foto Bukti Transfer</strong>
-            <span>Pilih screenshot atau foto struk transfer yang berhasil untuk dicek Admin.</span>
-          </div>
-        </div>
-        <label class="proof-drop" for="proofFile">
-          <span class="proof-icon">📷</span>
-          <strong>Ketuk di sini untuk pilih foto bukti TF</strong>
-          <small>Mendukung JPG, PNG, WEBP · Otomatis dikompres agar cepat terkirim</small>
-          <input id="proofFile" type="file" accept="image/*">
-        </label>
-        <div id="proofPreviewWrap" class="proof-preview-wrap">
-          <img id="proofPreview" alt="Pratinjau Bukti Transfer">
-          <div class="proof-meta">
-            <span>✓ Foto bukti siap dikirim</span>
-            <button type="button" id="clearProofBtn" class="proof-clear">Ganti Foto</button>
-          </div>
-        </div>
-      </div>
-
-      <button id="requestPay" class="btn-submit" type="button">Kirim Bukti Pembayaran</button>
-    </div>
-
-    <div class="foot">
-      JIRUN KOMAL · SISTEM OTOMATIS BERBASIS PERANGKAT<br>
-      Butuh waktu lebih lama? Tambah waktu langsung dari Panel Member setelah masuk.
-    </div>
-  </section>
+  <div id="payMsg" class="msg" role="alert"></div>
+  <div class="foot">JIRUN KOMAL · REALTIME ACCESS SYSTEM</div>
 </main>
 
 <script>
 (() => {
-  document.addEventListener('contextmenu', e => e.preventDefault());
-  document.addEventListener('keydown', e => {
-    const k = String(e.key || '').toLowerCase();
-    if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
-      e.preventDefault();
-    }
-  });
-
   const $ = id => document.getElementById(id);
+  const PRICE_PER_DAY = 50000;
+  const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
+
+  let proofDataUrl = '';
+  let selectedAmount = 50000;
+  let isChecking = false;
+  let isRedirecting = false;
+
+  const urlParams = new URLSearchParams(location.search);
+  const expiredFlag = urlParams.get('expired') === '1';
 
   function getOrCreateDeviceId() {
     const KEY = 'jk_device_id';
@@ -414,14 +508,16 @@ button,input{font:inherit}
     if (!id) {
       id = (crypto && crypto.randomUUID)
         ? crypto.randomUUID()
-        : 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 12);
+        : 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 14);
     }
     try { localStorage.setItem(KEY, id); } catch (_) {}
-    try { document.cookie = `jk_device_id=${encodeURIComponent(id)}; path=/; max-age=315360000; SameSite=Lax`; } catch (_) {}
+    try {
+      document.cookie = `jk_device_id=${encodeURIComponent(id)}; path=/; max-age=315360000; SameSite=Lax`;
+    } catch (_) {}
     return id;
   }
 
-  async function detectDeviceInfo() {
+  async function detectDevice() {
     const ua = navigator.userAgent || '';
     const info = {
       model: 'Perangkat',
@@ -451,264 +547,247 @@ button,input{font:inherit}
     return info;
   }
 
-  const params = new URLSearchParams(location.search);
-  const urlReason = params.get('reason');
-  const isExtendMode = params.get('extend') === '1';
-
   const deviceId = getOrCreateDeviceId();
-  $('devShortId').textContent = 'ID: …' + deviceId.slice(-6);
-  let deviceInfo = { model: 'Perangkat', os: navigator.platform || '' };
-  let proofDataUrl = '';
-  let lastQrisSrc = '';
-  let forceShowForm = false;
-  let isCheckingLogin = false;
-  let initialExpiresAt = 0;
-  let currentExpiresAt = 0;
-  let clockOffsetMs = 0;
+  let deviceInfo = { model: 'Perangkat', os: navigator.platform || 'Unknown', screen: `${screen.width}x${screen.height}`, userAgent: navigator.userAgent || '' };
+  $('devShort').textContent = 'ID: …' + deviceId.slice(-6).toUpperCase();
 
-  if (isExtendMode) {
-    $('pageTitle').textContent = 'Tambah Waktu Akses';
-    $('requestPay').textContent = 'Kirim Bukti Tambah Waktu';
+  function showMsg(text, type = 'err') {
+    const el = $('payMsg');
+    el.textContent = text;
+    el.className = 'msg show' + (type === 'info' ? ' info' : (type === 'ok' ? ' ok' : ''));
   }
 
-  function formatRemaining(ms) {
-    const totalSec = Math.max(0, Math.floor(ms / 1000));
-    const d = Math.floor(totalSec / 86400);
-    const h = Math.floor((totalSec % 86400) / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = totalSec % 60;
-    const p = n => String(n).padStart(2, '0');
-    return d > 0 ? `${d}h ${p(h)}j ${p(m)}m ${p(s)}d` : `${p(h)}j ${p(m)}m ${p(s)}d`;
+  function hideMsg() {
+    $('payMsg').className = 'msg';
   }
 
-  function updateExtendTimerUI() {
-    if (!isExtendMode || !currentExpiresAt) return;
-    const rem = currentExpiresAt - (Date.now() + clockOffsetMs);
-    if (rem <= 0) {
-      $('extendTimerBar').classList.remove('show');
-      $('backMemberBtn').classList.remove('show');
+  function setBanner(text, type) {
+    const b = $('statusBanner');
+    if (!text) {
+      b.className = 'alert-banner';
+      b.textContent = '';
       return;
     }
-    $('extendTimerBar').classList.add('show');
-    $('backMemberBtn').classList.add('show');
-    $('extendTimerText').textContent = formatRemaining(rem);
+    b.textContent = text;
+    b.className = 'alert-banner show ' + type;
   }
 
-  $('backMemberBtn').addEventListener('click', () => {
-    location.replace('/member.html');
-  });
-
-  function openQrisZoom() {
-    if (!lastQrisSrc) return;
-    $('qrisZoomImg').src = lastQrisSrc;
-    $('qrisZoomModal').classList.add('show');
+  function formatDuration(amount) {
+    const num = Number(amount) || 0;
+    const days = Math.floor(num / PRICE_PER_DAY);
+    if (days < 1) return { valid: false, text: 'Min. Rp50.000', days: 0, hours: 0 };
+    return { valid: true, text: `${days} Hari · ${days * 24} Jam`, days, hours: days * 24, amount: days * PRICE_PER_DAY };
   }
-  $('qrisImg').addEventListener('click', openQrisZoom);
-  $('btnZoomQris').addEventListener('click', openQrisZoom);
-  $('qrisZoomClose').addEventListener('click', () => $('qrisZoomModal').classList.remove('show'));
-  $('qrisZoomModal').addEventListener('click', e => {
-    if (e.target === $('qrisZoomModal')) $('qrisZoomModal').classList.remove('show');
-  });
-  $('btnDownloadQris').addEventListener('click', () => {
-    if (!lastQrisSrc) return;
-    const a = document.createElement('a');
-    a.href = lastQrisSrc;
-    a.download = 'QRIS-JIRUN-KOMAL.jpg';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+
+  function syncAmountUI(val) {
+    const num = Math.max(0, Math.round(Number(val) || 0));
+    selectedAmount = num;
+    $('amountInput').value = num || '';
+    const d = formatDuration(num);
+    $('calcChip').textContent = d.text;
+    document.querySelectorAll('.pkg-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.amount) === num);
+    });
+  }
+
+  document.querySelectorAll('.pkg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      syncAmountUI(Number(btn.dataset.amount));
+      hideMsg();
+    });
   });
 
-  async function compressProofImage(file) {
+  $('amountInput').addEventListener('input', e => {
+    const v = Math.max(0, Math.round(Number(e.target.value) || 0));
+    selectedAmount = v;
+    const d = formatDuration(v);
+    $('calcChip').textContent = d.text;
+    document.querySelectorAll('.pkg-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.amount) === v);
+    });
+  });
+
+  async function compressProof(file) {
     if (!file || !file.type.startsWith('image/')) {
-      throw new Error('Pilih file gambar bukti transfer (JPG, PNG, WEBP).');
+      throw new Error('Pilih file gambar foto bukti transfer.');
     }
     const source = await new Promise((resolve, reject) => {
       const r = new FileReader();
       r.onload = () => resolve(r.result);
-      r.onerror = () => reject(new Error('Gagal membaca gambar.'));
+      r.onerror = () => reject(new Error('Gagal membaca foto dari galeri.'));
       r.readAsDataURL(file);
     });
     const img = await new Promise((resolve, reject) => {
       const im = new Image();
       im.onload = () => resolve(im);
-      im.onerror = () => reject(new Error('File gambar rusak atau tidak didukung.'));
+      im.onerror = () => reject(new Error('Foto tidak dapat dibuka.'));
       im.src = source;
     });
     const canvas = document.createElement('canvas');
     const maxDim = 960;
-    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    canvas.width = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    canvas.height = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
     const ctx = canvas.getContext('2d', { alpha: false });
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
     let data = '';
     for (const q of [0.76, 0.65, 0.55, 0.45, 0.35]) {
       data = canvas.toDataURL('image/jpeg', q);
-      if (data.length <= 75000) break;
+      if (data.length <= 120000) break;
     }
-    if (data.length > 150000) {
-      throw new Error('Ukuran gambar terlalu besar. Gunakan screenshot yang lebih kecil.');
+    if (data.length > 155000) {
+      throw new Error('Ukuran foto terlalu besar. Coba screenshot bukti transfer atau pilih foto lain.');
     }
     return data;
   }
 
-  function clearProof() {
-    proofDataUrl = '';
-    $('proofFile').value = '';
-    $('proofPreview').removeAttribute('src');
-    $('proofPreviewWrap').classList.remove('show');
-  }
-
-  $('clearProofBtn').addEventListener('click', clearProof);
-
   $('proofFile').addEventListener('change', async e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const btn = $('requestPay');
+    const f = e.target.files?.[0];
+    if (!f) return;
+    hideMsg();
     try {
-      btn.disabled = true;
-      btn.textContent = 'Memproses foto bukti…';
-      proofDataUrl = await compressProofImage(file);
-      $('proofPreview').src = proofDataUrl;
-      $('proofPreviewWrap').classList.add('show');
+      $('submitPay').disabled = true;
+      $('submitPay').textContent = 'Memproses foto…';
+      proofDataUrl = await compressProof(f);
+      $('proofImg').src = proofDataUrl;
+      $('proofPreview').classList.add('show');
     } catch (err) {
-      clearProof();
-      alert(err.message || 'Gagal memproses foto bukti transfer.');
+      proofDataUrl = '';
+      e.target.value = '';
+      $('proofPreview').classList.remove('show');
+      showMsg(err.message || 'Gagal memproses foto.');
     } finally {
-      btn.disabled = false;
-      btn.textContent = isExtendMode ? 'Kirim Bukti Tambah Waktu' : 'Kirim Bukti Pembayaran';
+      $('submitPay').disabled = false;
+      $('submitPay').textContent = 'Kirim Bukti Transfer';
     }
   });
 
-  function setStatusBanner(text, type = '') {
-    const el = $('deviceStatus');
-    el.textContent = text;
-    el.className = 'status-banner' + (type ? ' ' + type : '');
-  }
+  $('clearProof').addEventListener('click', () => {
+    proofDataUrl = '';
+    $('proofFile').value = '';
+    $('proofPreview').classList.remove('show');
+    $('proofImg').removeAttribute('src');
+  });
 
-  async function tryAutoEnterMember() {
-    if (isCheckingLogin) return false;
-    isCheckingLogin = true;
+  async function autoEnterMember() {
+    if (isRedirecting) return;
+    isRedirecting = true;
+    setBanner('Akses aktif! Menghubungkan perangkat otomatis…', 'ok');
+    $('pendingView').classList.remove('show');
+    $('paymentFormWrap').style.display = 'none';
     try {
-      const r = await fetch('/api/member-login', {
+      const login = await fetch('/api/member-login', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ deviceId })
       });
-      if (r.ok) {
+      if (login.ok) {
+        const d = await login.json().catch(() => ({}));
+        try {
+          await fetch(`${BACKEND_URL}/api/device-claim`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username: d.username, roomId: d.roomId, deviceId, device: deviceInfo })
+          });
+        } catch (_) {}
         location.replace('/member.html');
-        return true;
+        return;
       }
-    } catch (_) {}
-    isCheckingLogin = false;
-    return false;
+      isRedirecting = false;
+      setBanner('Gagal masuk otomatis. Silakan tunggu beberapa detik.', 'expired');
+    } catch (_) {
+      isRedirecting = false;
+    }
   }
 
-  async function refreshStatus() {
+  async function checkPaymentStatus() {
+    if (isChecking || isRedirecting) return;
+    isChecking = true;
     try {
       const r = await fetch('/api/payment?deviceId=' + encodeURIComponent(deviceId), {
         cache: 'no-store',
         credentials: 'same-origin'
       });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || 'Gagal memeriksa server');
-
-      if (d.serverNow) clockOffsetMs = Number(d.serverNow) - Date.now();
-      const exp = Number(d.expiresAt || 0);
-      if (exp > 0) {
-        if (!initialExpiresAt) initialExpiresAt = exp;
-        currentExpiresAt = exp;
-        updateExtendTimerUI();
-      }
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Gagal memuat status.');
 
       const qris = typeof d.qrisImage === 'string' ? d.qrisImage.trim() : '';
-      if (qris && qris !== lastQrisSrc) {
-        lastQrisSrc = qris;
-        $('qrisImg').onload = () => {
+      if (qris) {
+        if ($('qrisImg').getAttribute('src') !== qris) {
+          $('qrisImg').onload = () => {
+            $('qrisImg').style.display = 'block';
+            $('qrisStatus').textContent = 'Scan QRIS untuk Transfer';
+          };
+          $('qrisImg').onerror = () => {
+            $('qrisImg').style.display = 'none';
+            $('qrisStatus').textContent = 'QRIS gagal dimuat. Tunggu admin upload ulang.';
+          };
+          $('qrisImg').src = qris;
+        }
+        if ($('qrisImg').complete && $('qrisImg').naturalWidth) {
           $('qrisImg').style.display = 'block';
-          $('qrisStatus').textContent = 'Ketuk QRIS untuk memperbesar';
-          $('btnZoomQris').classList.add('show');
-          $('btnDownloadQris').classList.add('show');
-        };
-        $('qrisImg').onerror = () => {
-          $('qrisImg').style.display = 'none';
-          $('qrisStatus').textContent = 'QRIS belum tersedia.';
-          $('btnZoomQris').classList.remove('show');
-          $('btnDownloadQris').classList.remove('show');
-        };
-        $('qrisImg').src = qris;
-      } else if (!qris) {
-        lastQrisSrc = '';
-        $('qrisImg').style.display = 'none';
+          $('qrisStatus').textContent = 'Scan QRIS untuk Transfer';
+        }
+      } else {
         $('qrisImg').removeAttribute('src');
-        $('qrisStatus').textContent = 'QRIS belum diunggah Admin.';
-        $('btnZoomQris').classList.remove('show');
-        $('btnDownloadQris').classList.remove('show');
+        $('qrisImg').style.display = 'none';
+        $('qrisStatus').textContent = 'QRIS belum diunggah admin.';
       }
 
-      if (d.status === 'approved' && !isExtendMode) {
-        setStatusBanner('✅ Akses disetujui Admin! Menghubungkan perangkat Anda secara otomatis…', 'ok');
-        $('pendingCard').classList.remove('show');
-        $('payFormWrap').style.display = 'none';
-        await tryAutoEnterMember();
+      if (d.status === 'approved') {
+        await autoEnterMember();
         return;
       }
 
-      if (isExtendMode && initialExpiresAt > 0 && currentExpiresAt > initialExpiresAt + 5000) {
-        setStatusBanner('✅ Tambah waktu disetujui! Sisa waktu Anda sudah bertambah, kembali ke Panel Member…', 'ok');
-        $('pendingCard').classList.remove('show');
-        $('payFormWrap').style.display = 'none';
-        await tryAutoEnterMember();
+      if (d.status === 'pending') {
+        $('pendingView').classList.add('show');
+        $('paymentFormWrap').style.display = 'none';
+        const amt = Number(d.pendingAmount || 50000);
+        const days = Number(d.pendingDays || 1);
+        const hrs = Number(d.pendingHours || days * 24);
+        $('pendingDesc').textContent =
+          `Bukti transfer Rp${amt.toLocaleString('id-ID')} (${days} hari / ${hrs} jam) sedang diperiksa admin. Begitu di-ACC, perangkat ini langsung masuk otomatis.`;
+        setBanner('Menunggu persetujuan admin (cek realtime setiap 2 detik).', 'pending');
+        hideMsg();
         return;
       }
 
-      if ((d.status === 'pending' || d.hasPending) && !forceShowForm) {
-        setStatusBanner('⏳ Bukti transfer sudah terkirim — Menunggu ACC Admin', 'pending');
-        $('pendingDetail').textContent = isExtendMode
-          ? 'Bukti tambah waktu sedang dicek Admin. Begitu di-ACC, sisa waktu Anda langsung bertambah dan otomatis kembali ke Panel Member.'
-          : 'Mohon tunggu sebentar. Jangan tutup halaman ini — begitu Admin menekan ACC, Anda langsung masuk otomatis tanpa refresh.';
-        $('pendingCard').classList.add('show');
-        $('payFormWrap').style.display = 'none';
-        return;
-      }
-
-      $('pendingCard').classList.remove('show');
-      $('payFormWrap').style.display = 'flex';
+      $('pendingView').classList.remove('show');
+      $('paymentFormWrap').style.display = 'block';
 
       if (d.status === 'rejected') {
-        setStatusBanner('❌ Pembayaran sebelumnya ditolak Admin. Silakan pastikan bukti transfer jelas lalu unggah ulang.', 'error');
-      } else if (d.status === 'expired' || urlReason === 'expired') {
-        setStatusBanner('⏰ Masa aktif perangkat Anda telah habis. Silakan transfer & upload bukti baru untuk mengaktifkan kembali.', 'error');
-      } else if (isExtendMode) {
-        setStatusBanner('Mode Tambah Waktu: Silakan transfer & unggah bukti baru. Sisa waktu lama Anda tetap aman dan akan bertambah.');
+        setBanner('Bukti transfer sebelumnya ditolak. Silakan upload ulang bukti transfer yang jelas.', 'expired');
+      } else if (d.status === 'expired' || expiredFlag) {
+        setBanner('Waktu akses Anda sudah habis. Silakan bayar & upload bukti transfer lagi untuk masuk.', 'expired');
       } else {
-        setStatusBanner('Siap aktivasi! Ikuti Langkah 1 & Langkah 2 di bawah ini untuk masuk.');
+        setBanner('', '');
       }
     } catch (_) {
-      setStatusBanner('⚠️ Sedang menyambung ke server…', 'pending');
+      $('qrisStatus').textContent = 'Memeriksa koneksi ke server…';
+    } finally {
+      isChecking = false;
     }
   }
 
-  $('resendBtn').addEventListener('click', () => {
-    forceShowForm = true;
-    $('pendingCard').classList.remove('show');
-    $('payFormWrap').style.display = 'flex';
-    setStatusBanner('Silakan pilih foto bukti transfer yang baru.');
-  });
-
-  $('requestPay').addEventListener('click', async () => {
-    if (!proofDataUrl) {
-      alert('Silakan pilih dan upload foto bukti transfer terlebih dahulu pada Langkah 2.');
+  $('submitPay').addEventListener('click', async () => {
+    hideMsg();
+    const dur = formatDuration(selectedAmount);
+    if (!dur.valid) {
+      showMsg('Minimal transfer Rp50.000 (1 hari / 24 jam). Kelipatan Rp50.000 menambah 24 jam.');
       return;
     }
-    const btn = $('requestPay');
+    if (!proofDataUrl) {
+      showMsg('Wajib upload foto bukti transfer terlebih dahulu.');
+      return;
+    }
+
+    const btn = $('submitPay');
     btn.disabled = true;
-    btn.textContent = 'Mengirim bukti transfer…';
+    btn.textContent = 'Mengirim bukti…';
     try {
       const r = await fetch('/api/payment', {
         method: 'POST',
@@ -718,34 +797,37 @@ button,input{font:inherit}
           action: 'request',
           deviceId,
           device: deviceInfo,
-          amount: 50000,
-          hours: 24,
+          amount: dur.amount,
           proofImage: proofDataUrl
         })
       });
-      const d = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(d.error || 'Gagal mengirim bukti pembayaran.');
-      forceShowForm = false;
-      clearProof();
-      await refreshStatus();
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Gagal mengirim bukti transfer.');
+      proofDataUrl = '';
+      $('proofFile').value = '';
+      $('proofPreview').classList.remove('show');
+      showMsg(d.message, 'ok');
+      await checkPaymentStatus();
     } catch (err) {
-      alert(err.message || 'Gagal mengirim permintaan.');
+      showMsg(err.message || 'Gagal mengirim bukti transfer.');
     } finally {
       btn.disabled = false;
-      btn.textContent = isExtendMode ? 'Kirim Bukti Tambah Waktu' : 'Kirim Bukti Pembayaran';
+      btn.textContent = 'Kirim Bukti Transfer';
     }
   });
 
   (async () => {
-    deviceInfo = await detectDeviceInfo();
-    $('devModel').textContent = `${deviceInfo.model}${deviceInfo.os ? ' (' + deviceInfo.os + ')' : ''}`;
-    await refreshStatus();
-    setInterval(refreshStatus, 1500);
-    setInterval(updateExtendTimerUI, 1000);
+    if (expiredFlag) {
+      setBanner('Waktu akses Anda sudah habis. Silakan bayar & upload bukti transfer lagi untuk masuk.', 'expired');
+    }
+    deviceInfo = await detectDevice();
+    $('devName').textContent = `${deviceInfo.model}`;
+    await checkPaymentStatus();
+    setInterval(checkPaymentStatus, 2000);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) refreshStatus();
+      if (!document.hidden) checkPaymentStatus();
     });
-    window.addEventListener('focus', refreshStatus);
+    window.addEventListener('focus', checkPaymentStatus);
   })();
 })();
 </script>
