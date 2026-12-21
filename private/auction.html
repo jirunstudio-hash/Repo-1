@@ -461,7 +461,8 @@ return `${base}_${ACTIVE_ROOM_ID}`;
 }
 
 function getMemberOverlayUrl(){
-return `${OVERLAY_BASE}?room=admin_studio`;
+const overlayRoom = ACTIVE_ROLE === 'admin' ? 'admin_studio' : ACTIVE_ROOM_ID;
+return `${OVERLAY_BASE}?room=${encodeURIComponent(overlayRoom)}`;
 }
 
 function renderRoomBanner(username='',role=''){
