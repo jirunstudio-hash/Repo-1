@@ -474,26 +474,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 </head>
 
 <body>
-<section class="panel" id="paymentAdminPanel" style="margin:18px 0;padding:18px;border:1px solid #e5e7eb;border-radius:16px;background:#fff">
- <h2 style="margin-bottom:10px">Pembayaran & Akses VIP</h2>
- <div style="display:grid;gap:10px">
-  <label>Upload gambar QRIS (galeri)<input id="adminQrisFile" type="file" accept="image/*"></label>
-  <img id="adminQrisPreview" style="display:none;max-width:220px;max-height:220px;object-fit:contain">
-  <button type="button" id="saveAdminQris">Simpan QRIS</button>
-  <label>WhatsApp Admin (format 62...)<input id="adminWhatsapp" placeholder="6281234567890"></label>
-  <button type="button" id="saveAdminWhatsapp">Simpan WhatsApp</button>
-  <hr>
-  <h3>Buat akun VIP permanen</h3>
-  <input id="vipUsername" placeholder="Username VIP">
-  <input id="vipPassword" type="password" placeholder="Password minimal 8 karakter">
-  <button type="button" id="createVip">Buat VIP</button>
-  <hr>
-  <h3>Permintaan pembayaran</h3>
-  <div id="pendingPayments">Memuat permintaan…</div>
- </div>
-</section>
-
-
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <div id="watchModal" class="watch-modal hidden" role="dialog" aria-modal="true" aria-label="Layar LIVE Member">
@@ -588,6 +568,25 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <button class="action-btn rose" id="logout">Keluar</button>
       </div>
     </div>
+
+    <section class="composer" id="paymentAdminPanel">
+ <h2 style="margin-bottom:10px">Pembayaran & Akses VIP</h2>
+ <div style="display:grid;gap:10px">
+  <label>Upload gambar QRIS (galeri)<input id="adminQrisFile" type="file" accept="image/*"></label>
+  <img id="adminQrisPreview" style="display:none;max-width:220px;max-height:220px;object-fit:contain">
+  <button type="button" id="saveAdminQris">Simpan QRIS</button>
+  <label>WhatsApp Admin (format 62...)<input id="adminWhatsapp" placeholder="6281234567890"></label>
+  <button type="button" id="saveAdminWhatsapp">Simpan WhatsApp</button>
+  <hr>
+  <h3>Buat akun VIP permanen</h3>
+  <input id="vipUsername" placeholder="Username VIP">
+  <input id="vipPassword" type="password" placeholder="Password minimal 8 karakter">
+  <button type="button" id="createVip">Buat VIP</button>
+  <hr>
+  <h3>Permintaan pembayaran</h3>
+  <div id="pendingPayments">Memuat permintaan…</div>
+ </div>
+</section>
 
     <section class="composer">
       <div class="composer-top">
@@ -1261,6 +1260,7 @@ function showDashboard() {
   $('panel').classList.remove('hidden');
   preloadPlayers();
   startLivePolling();
+  if (window.loadAdminPayments) window.loadAdminPayments();
 }
 
 function showLogin() {
@@ -1806,7 +1806,8 @@ initDashboard();
  $('saveAdminQris').onclick=async()=>{try{await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});alert('QRIS disimpan')}catch(e){alert(e.message)}};
  $('saveAdminWhatsapp').onclick=async()=>{try{await api({action:'set_whatsapp',whatsapp:$('adminWhatsapp').value});alert('WhatsApp disimpan')}catch(e){alert(e.message)}};
  $('createVip').onclick=async()=>{try{await api({action:'add_vip',username:$('vipUsername').value,password:$('vipPassword').value});$('vipUsername').value='';$('vipPassword').value='';alert('Akun VIP permanen dibuat')}catch(e){alert(e.message)}};
- loadPayments();setInterval(loadPayments,15000);
+ window.loadAdminPayments=loadPayments;
+ setInterval(()=>{if(!$('panel').classList.contains('hidden'))loadPayments()},15000);
 })();
 </script>
 
