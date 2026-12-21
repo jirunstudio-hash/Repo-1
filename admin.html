@@ -570,20 +570,16 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     </div>
 
     <section class="composer" id="paymentAdminPanel">
- <h2 style="margin-bottom:10px">Pembayaran & Akses VIP</h2>
+ <div class="composer-top"><h2>Pembayaran &amp; Aktivasi Perangkat</h2><span>ACC member berbayar</span></div>
  <div style="display:grid;gap:10px">
-  <label>Upload gambar QRIS (galeri)<input id="adminQrisFile" type="file" accept="image/*"></label>
+  <label style="display:grid;gap:7px;font-weight:700;font-size:13px">Upload gambar QRIS (galeri)<input class="input" id="adminQrisFile" type="file" accept="image/*"></label>
   <img id="adminQrisPreview" style="display:none;max-width:220px;max-height:220px;object-fit:contain">
-  <button type="button" id="saveAdminQris">Simpan QRIS</button>
-  <label>WhatsApp Admin (format 62...)<input id="adminWhatsapp" placeholder="6281234567890"></label>
-  <button type="button" id="saveAdminWhatsapp">Simpan WhatsApp</button>
+  <button class="submit-btn" type="button" id="saveAdminQris">Simpan QRIS</button>
+  <label style="display:grid;gap:7px;font-weight:700;font-size:13px">WhatsApp Admin (format 62...)<input class="input" id="adminWhatsapp" placeholder="6281234567890"></label>
+  <button class="action-btn" type="button" id="saveAdminWhatsapp">Simpan WhatsApp</button>
   <hr>
-  <h3>Buat akun VIP permanen</h3>
-  <input id="vipUsername" placeholder="Username VIP">
-  <input id="vipPassword" type="password" placeholder="Password minimal 8 karakter">
-  <button type="button" id="createVip">Buat VIP</button>
   <hr>
-  <h3>Permintaan pembayaran</h3>
+  <h3>Permintaan pembayaran perangkat</h3>
   <div id="pendingPayments">Memuat permintaan…</div>
  </div>
 </section>
@@ -1790,9 +1786,9 @@ initDashboard();
    $('pendingPayments').innerHTML=pending.length?'':'Tidak ada pembayaran menunggu.';
    pending.forEach(p=>{
     const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px;border:1px solid #eee;border-radius:10px;margin:8px 0';
-    const label=document.createElement('span');label.textContent=p.username+' · Rp50.000 · '+new Date(p.createdAt).toLocaleString('id-ID');
-    const ok=document.createElement('button');ok.textContent='ACC 24 Jam';ok.onclick=async()=>{try{await api({action:'approve_payment',id:p.id});await loadPayments();alert('Akses aktif selama 24 jam sejak ACC.')}catch(e){alert(e.message)}};
-    const no=document.createElement('button');no.textContent='Tolak';no.onclick=async()=>{try{await api({action:'reject_payment',id:p.id});await loadPayments()}catch(e){alert(e.message)}};
+    const label=document.createElement('span');const dev=p.device||{};label.textContent=(dev.model||'Perangkat tidak diketahui')+' · '+(dev.os||'OS tidak diketahui')+' · ID …'+String(p.deviceId||'').slice(-6)+' · Rp50.000 · '+new Date(p.createdAt).toLocaleString('id-ID');label.style.cssText='min-width:0;flex:1;font-size:13px;overflow-wrap:anywhere';
+    const ok=document.createElement('button');ok.className='action-btn emerald';ok.textContent='ACC 24 Jam';ok.onclick=async()=>{try{await api({action:'approve_payment',id:p.id});await loadPayments();alert('Akses aktif selama 24 jam sejak ACC.')}catch(e){alert(e.message)}};
+    const no=document.createElement('button');no.className='action-btn rose';no.textContent='Tolak';no.onclick=async()=>{try{await api({action:'reject_payment',id:p.id});await loadPayments()}catch(e){alert(e.message)}};
     row.append(label,ok,no);$('pendingPayments').append(row);
    });
   }catch(e){$('pendingPayments').textContent='Gagal memuat: '+e.message}
@@ -1805,7 +1801,6 @@ initDashboard();
  };
  $('saveAdminQris').onclick=async()=>{try{await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});alert('QRIS disimpan')}catch(e){alert(e.message)}};
  $('saveAdminWhatsapp').onclick=async()=>{try{await api({action:'set_whatsapp',whatsapp:$('adminWhatsapp').value});alert('WhatsApp disimpan')}catch(e){alert(e.message)}};
- $('createVip').onclick=async()=>{try{await api({action:'add_vip',username:$('vipUsername').value,password:$('vipPassword').value});$('vipUsername').value='';$('vipPassword').value='';alert('Akun VIP permanen dibuat')}catch(e){alert(e.message)}};
  window.loadAdminPayments=loadPayments;
  setInterval(()=>{if(!$('panel').classList.contains('hidden'))loadPayments()},15000);
 })();
