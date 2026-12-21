@@ -4,15 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#f8f9fc">
-<title>JIRUN KOMAL</title>
+<title>JIRUN KOMAL · Member</title>
 <style>
 *{
   box-sizing:border-box;
   margin:0;
   padding:0;
-  -webkit-touch-callout:none;
-  -webkit-user-select:none;
-  user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
 :root{
@@ -23,13 +20,11 @@
   --muted:#5f697d;
   --faint:#8b95a8;
   --line:rgba(20,24,36,.08);
-  --line-accent:rgba(124,58,237,.28);
   --lovable:linear-gradient(135deg,#6366f1 0%,#8b5cf6 52%,#ec4899 100%);
-  --lovable-tint:rgba(139,92,246,.1);
   --green:#059669;
   --green-tint:rgba(5,150,105,.1);
   --amber:#d97706;
-  --amber-tint:rgba(217,119,6,.11);
+  --amber-tint:rgba(217,119,6,.12);
   --red:#e11d48;
   --red-tint:rgba(225,29,72,.09);
   --shadow-md:0 18px 44px -14px rgba(99,102,241,.18);
@@ -38,20 +33,18 @@ html,body{
   width:100%;
   min-height:100vh;
   min-height:100dvh;
-  overflow-x:hidden;
   background:var(--bg);
   color:var(--ink);
   font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   font-size:15px;
   line-height:1.5;
   -webkit-font-smoothing:antialiased;
-  -webkit-text-size-adjust:100%;
 }
 body{
   display:flex;
   align-items:center;
   justify-content:center;
-  padding:22px 14px;
+  padding:18px 14px;
 }
 body::before{
   content:"";
@@ -64,361 +57,121 @@ body::before{
     radial-gradient(560px circle at 85% 18%,rgba(236,72,153,.12),transparent 60%),
     radial-gradient(680px circle at 50% 96%,rgba(99,102,241,.12),transparent 65%);
 }
-button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+button{font:inherit;cursor:pointer;border:0}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
-
-.wrap{width:min(480px,100%)}
+.wrap{width:min(440px,100%)}
 .card{
-  width:100%;
-  background:rgba(255,255,255,.94);
+  background:rgba(255,255,255,.95);
   backdrop-filter:blur(18px);
   border:1px solid var(--line);
   border-radius:26px;
-  padding:24px 20px;
+  padding:22px 20px;
   box-shadow:var(--shadow-md);
-  display:flex;
-  flex-direction:column;
-  gap:14px;
 }
 .top-row{
   display:flex;
   align-items:center;
   justify-content:space-between;
   gap:10px;
+  margin-bottom:16px;
 }
-.brand{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  min-width:0;
-}
+.brand{display:flex;align-items:center;gap:12px}
 .mark{
-  width:42px;
-  height:42px;
-  flex:0 0 42px;
-  border-radius:13px;
-  display:grid;
-  place-items:center;
-  background:var(--lovable);
-  color:#ffffff;
-  font-weight:900;
-  font-size:15px;
-  letter-spacing:-.4px;
-  box-shadow:0 10px 22px rgba(124,58,237,.25);
+  width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+  background:var(--lovable);color:#fff;font-weight:900;font-size:15px;
+  box-shadow:0 10px 22px rgba(124,58,237,.24);
 }
-.brand-meta strong{
-  display:block;
-  font-size:15.5px;
-  font-weight:850;
-  letter-spacing:-.25px;
-  color:var(--ink);
-}
-.brand-meta span{
-  display:block;
-  font-size:11.5px;
-  color:var(--muted);
-}
+.brand-meta strong{display:block;font-size:15px;font-weight:850}
+.brand-meta span{display:block;font-size:11.5px;color:var(--muted)}
 .badge{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:5px 11px;
-  border-radius:999px;
-  background:var(--green-tint);
-  color:var(--green);
-  border:1px solid rgba(5,150,105,.18);
-  font-size:11px;
-  font-weight:750;
-  white-space:nowrap;
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:var(--green-tint);color:var(--green);border:1px solid rgba(5,150,105,.18);
+  font-size:11px;font-weight:750;white-space:nowrap;
 }
 .dot{width:6px;height:6px;border-radius:50%;background:var(--green)}
-
 .user-box{
-  padding:12px 14px;
-  border-radius:14px;
-  background:var(--surface-soft);
-  border:1px solid var(--line);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 14px;border-radius:14px;background:var(--surface-soft);border:1px solid var(--line);
+  margin-bottom:10px;
 }
-.user-box-left span{
-  display:block;
-  font-size:10.5px;
-  font-weight:750;
-  text-transform:uppercase;
-  letter-spacing:.45px;
-  color:var(--faint);
-}
-.user-box-left strong{
-  display:block;
-  font-size:15px;
-  font-weight:800;
-  color:var(--ink);
-}
+.user-box-left span{display:block;font-size:11px;color:var(--muted);font-weight:650}
+.user-box-left strong{display:block;font-size:14px;font-weight:850;color:var(--ink)}
 .room-pill{
-  padding:4px 10px;
-  border-radius:999px;
-  background:#ffffff;
-  border:1px solid var(--line);
-  color:var(--muted);
-  font-size:11.5px;
-  font-weight:700;
+  padding:5px 9px;border-radius:9px;background:#fff;border:1px solid var(--line);
+  font-size:11px;font-weight:750;color:#4f46e5;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
+.timer-box{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 14px;border-radius:14px;background:var(--green-tint);border:1px solid rgba(5,150,105,.22);
+  margin-bottom:10px;
+}
+.timer-box.warn{background:var(--amber-tint);border-color:rgba(217,119,6,.28)}
+.timer-box.danger{background:var(--red-tint);border-color:rgba(225,29,72,.28)}
+.timer-box span{font-size:11.5px;font-weight:750;color:var(--muted)}
+.timer-box strong{font-size:14px;font-weight:900;color:var(--green)}
+.timer-box.warn strong{color:var(--amber)}
+.timer-box.danger strong{color:var(--red)}
 .device-pill{
-  padding:8px 12px;
-  border-radius:12px;
-  background:var(--surface-soft);
-  border:1px solid var(--line);
-  color:var(--muted);
-  font-size:12px;
-  font-weight:650;
+  padding:9px 12px;border-radius:11px;background:var(--surface-soft);border:1px solid var(--line);
+  font-size:11.8px;color:var(--muted);margin-bottom:14px;
 }
-.gps-status{
-  padding:9px 12px;
-  border-radius:12px;
-  background:var(--green-tint);
-  border:1px solid rgba(5,150,105,.18);
-  color:var(--green);
-  font-size:12px;
-  font-weight:700;
-}
-.gps-status.off{
-  background:var(--red-tint);
-  border-color:rgba(225,29,72,.18);
-  color:var(--red);
-}
-
-.media-box{
-  padding:14px;
-  border-radius:16px;
-  background:var(--surface-soft);
-  border:1px solid var(--line);
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-}
-.media-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-.media-head strong{font-size:12.5px;font-weight:800;color:var(--ink)}
-.media-pill{
-  font-size:10.5px;font-weight:750;padding:3px 8px;border-radius:999px;
-  background:var(--amber-tint);color:var(--amber);
-}
-.media-pill.on{background:var(--green-tint);color:var(--green)}
-.media-pill.err{background:var(--red-tint);color:var(--red)}
-.preview-wrap{
-  position:relative;
-  width:100%;
-  aspect-ratio:16/9;
-  border-radius:12px;
-  overflow:hidden;
-  background:#111827;
-  display:none;
-}
-.preview-wrap.show{display:block}
-.preview-wrap video{width:100%;height:100%;object-fit:cover;display:block}
-.cam-tag{
-  position:absolute;top:8px;left:8px;
-  padding:3px 8px;border-radius:7px;
-  background:rgba(0,0,0,.65);color:#fff;font-size:11px;font-weight:700;
-}
-.media-btns{display:grid;grid-template-columns:1fr;gap:8px}
-.btn-media{
-  width:100%;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:750;
-  background:#ffffff;color:var(--ink);border:1px solid var(--line);
-}
-.btn-media.primary{background:#141824;color:#ffffff;border-color:#141824}
-.btn-media:disabled{opacity:.45;cursor:not-allowed}
-.hidden{display:none!important}
-
 .btn-auction{
-  width:100%;
-  padding:16px;
-  border-radius:14px;
-  background:var(--lovable);
-  color:#ffffff;
-  font-size:15px;
-  font-weight:800;
-  text-align:center;
-  box-shadow:0 12px 24px rgba(124,58,237,.25);
+  width:100%;padding:14.5px 16px;border-radius:14px;background:var(--lovable);
+  color:#fff;font-size:14.5px;font-weight:850;
+  box-shadow:0 12px 26px rgba(124,58,237,.25);margin-bottom:14px;
   transition:filter .15s,transform .1s,opacity .15s;
 }
-.btn-auction:hover:not(:disabled){filter:brightness(1.05)}
-.btn-auction:active:not(:disabled){transform:scale(.988)}
-.btn-auction:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
-
+.btn-auction:hover{filter:brightness(1.05)}
+.btn-auction:active{transform:scale(.988)}
+.btn-auction:disabled{opacity:.55;cursor:wait}
 .overlay-box{
-  padding:14px;
-  border-radius:16px;
-  background:var(--surface-soft);
-  border:1px solid var(--line);
-  display:flex;
-  flex-direction:column;
-  gap:10px;
+  padding:14px;border-radius:16px;background:var(--surface-soft);border:1px solid var(--line);
 }
 .overlay-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;
 }
-.overlay-head strong{
-  font-size:12.5px;
-  font-weight:800;
-  color:var(--ink);
-}
-.overlay-head span{
-  font-size:10.5px;
-  font-weight:700;
-  color:#6d28d9;
-  background:var(--lovable-tint);
-  padding:3px 8px;
-  border-radius:999px;
-}
+.overlay-head strong{font-size:13px;font-weight:800}
+.overlay-head span{font-size:10.5px;font-weight:750;color:#6366f1;background:rgba(99,102,241,.1);padding:3px 8px;border-radius:999px}
 .overlay-url{
-  padding:10px 12px;
-  border-radius:10px;
-  background:#ffffff;
-  border:1px solid var(--line);
-  font-size:12.5px;
-  font-weight:650;
-  color:#315efb;
-  word-break:break-all;
-  -webkit-user-select:text;
-  user-select:text;
+  padding:9px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);
+  font-size:11.5px;color:#334155;word-break:break-all;margin-bottom:8px;
 }
-.overlay-note{
-  font-size:11.5px;
-  color:var(--muted);
-  line-height:1.45;
+.overlay-note{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.btn-row{display:flex;gap:8px}
+.btn-copy,.btn-open-ov{
+  flex:1;padding:10px 12px;border-radius:11px;font-size:12.5px;font-weight:800;
 }
-.btn-row{
-  display:grid;
-  grid-template-columns:1fr auto;
-  gap:8px;
-}
-.btn-copy{
-  padding:11px 14px;
-  border-radius:11px;
-  background:var(--green);
-  color:#ffffff;
-  font-size:13px;
-  font-weight:800;
-  transition:filter .15s,transform .1s;
-}
-.btn-copy:hover{filter:brightness(1.06)}
-.btn-copy:active{transform:scale(.985)}
-.btn-open-ov{
-  padding:11px 14px;
-  border-radius:11px;
-  background:#ffffff;
-  color:var(--ink);
-  border:1px solid var(--line);
-  font-size:13px;
-  font-weight:750;
-}
-.btn-open-ov:hover{border-color:var(--line-accent)}
-
+.btn-copy{background:#111827;color:#fff}
+.btn-open-ov{flex:0 0 auto;padding:10px 16px;background:#fff;color:var(--ink);border:1px solid var(--line)}
 .foot{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  padding-top:12px;
-  border-top:1px solid var(--line);
+  margin-top:16px;padding-top:12px;border-top:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
 }
-.foot-note{
-  font-size:10.5px;
-  letter-spacing:.45px;
-  color:var(--faint);
-}
+.foot-note{font-size:10.5px;letter-spacing:.5px;color:var(--faint)}
 .btn-out{
-  padding:8.5px 14px;
-  border-radius:10px;
-  background:var(--red-tint);
-  color:var(--red);
-  border:1px solid rgba(225,29,72,.2);
-  font-size:12.5px;
-  font-weight:750;
+  padding:7px 12px;border-radius:9px;background:var(--red-tint);color:var(--red);
+  font-size:12px;font-weight:800;
 }
-.btn-out:active{transform:scale(.98)}
 
-/* WORKSPACE AUCTION AGAR KAMERA, MIC & GPS TETAP ON */
 .auction-shell{
-  position:fixed;
-  inset:0;
-  z-index:60;
-  background:#0b0f19;
-  display:none;
-  flex-direction:column;
-  width:100%;
-  height:100dvh;
+  position:fixed;inset:0;z-index:100;background:#0b0f19;display:none;flex-direction:column;
 }
 .auction-shell.show{display:flex}
 .auction-bar{
-  flex:0 0 auto;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  padding:max(34px,env(safe-area-inset-top)) 12px 10px;
-  background:#141824;
-  color:#ffffff;
-  border-bottom:1px solid rgba(255,255,255,.12);
+  flex:0 0 auto;height:46px;padding:0 12px;background:#111827;border-bottom:1px solid rgba(255,255,255,.1);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;color:#f8fafc;
 }
-.auction-bar-status{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  min-width:0;
-  font-size:11.5px;
-  font-weight:700;
-}
-.auction-bar-status span{
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-.auction-bar-dot{
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#10b981;
-  flex:0 0 7px;
-}
-.auction-bar-dot.off{background:#e11d48}
-.auction-bar-btns{
-  display:flex;
-  align-items:center;
-  gap:6px;
-  flex:0 0 auto;
-}
+.auction-bar-status{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:750;min-width:0}
+.auction-bar-dot{width:8px;height:8px;border-radius:50%;background:#10b981;flex:0 0 8px}
+.auction-bar-btns{display:flex;gap:6px}
 .bar-btn{
-  padding:8px 11px;
-  border-radius:8px;
-  font-size:11.5px;
-  font-weight:750;
-  background:rgba(255,255,255,.14);
-  color:#ffffff;
+  padding:7px 12px;border-radius:8px;font-size:11.5px;font-weight:800;
+  background:rgba(255,255,255,.14);color:#fff;
 }
-.bar-btn:disabled{opacity:.45;cursor:not-allowed}
-.auction-frame{
-  flex:1 1 auto;
-  width:100%;
-  height:100%;
-  border:0;
-  background:#0b0f19;
-}
+.auction-frame{flex:1 1 auto;width:100%;height:100%;border:0;background:#0b0f19}
 </style>
 </head>
-<body oncontextmenu="return false" ondragstart="return false">
+<body>
 <main class="wrap">
   <section class="card">
     <div class="top-row">
@@ -426,7 +179,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
         <div class="mark">JK</div>
         <div class="brand-meta">
           <strong>JIRUN KOMAL</strong>
-          <span>Panel Member</span>
+          <span>Panel Member · Siap Pakai</span>
         </div>
       </div>
       <span class="badge"><span class="dot"></span>Aktif</span>
@@ -434,24 +187,20 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 
     <div class="user-box">
       <div class="user-box-left">
-        <span>Akun Member</span>
+        <span>Perangkat Aktif</span>
         <strong id="who">Memeriksa sesi…</strong>
       </div>
       <span class="room-pill mono" id="roomBadge">Room: -</span>
     </div>
 
-    <div id="deviceBox" class="device-pill">Perangkat: mendeteksi…</div>
-<div id="previewWrap" class="preview-wrap">
-        <video id="localPreview" autoplay muted playsinline></video>
-        <div id="camTag" class="cam-tag">Kamera Depan + Mic</div>
-      </div>
-      <div class="media-btns">
-        <button type="button" id="btnStartMedia" class="btn-media primary hidden">Aktifkan Kamera + Mic</button>
-        <button type="button" id="btnSwitchCam" class="btn-media" disabled>Ganti Depan / Belakang</button>
-      </div>
+    <div id="timerBox" class="timer-box">
+      <span>Sisa Waktu Akses</span>
+      <strong id="timeLeft" class="mono">Memuat…</strong>
     </div>
 
-    <button type="button" class="btn-auction" id="btnAuction" disabled>Buka Panel Auction</button>
+    <div id="deviceBox" class="device-pill">Perangkat: mendeteksi…</div>
+
+    <button type="button" class="btn-auction" id="btnAuction" disabled>Memuat Panel Auction…</button>
 
     <div class="overlay-box">
       <div class="overlay-head">
@@ -459,7 +208,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
         <span>Privat Room</span>
       </div>
       <div class="overlay-url mono" id="overlayText">Memuat link overlay…</div>
-      <p class="overlay-note">Link overlay ini khusus untuk akun Anda agar tidak bertabrakan dengan member lain.</p>
+      <p class="overlay-note">Link overlay ini khusus untuk perangkat Anda agar tidak bertabrakan dengan member lain.</p>
       <div class="btn-row">
         <button type="button" class="btn-copy" id="copyOverlayBtn">Salin Link Overlay</button>
         <button type="button" class="btn-open-ov" id="openOverlayBtn">Buka</button>
@@ -476,11 +225,10 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 <div id="auctionShell" class="auction-shell">
   <div class="auction-bar">
     <div class="auction-bar-status">
-      <span id="auctionBarDot" class="auction-bar-dot off"></span>
-      <span id="auctionBarText">Panel: Memuat…</span>
+      <span class="auction-bar-dot"></span>
+      <span id="auctionBarText">Sisa Waktu: --:--:--</span>
     </div>
     <div class="auction-bar-btns">
-      
       <button type="button" id="auctionBackBtn" class="bar-btn">← Menu</button>
     </div>
   </div>
@@ -488,14 +236,6 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 </div>
 
 <script>
-document.addEventListener('contextmenu', e => e.preventDefault());
-document.addEventListener('keydown', e => {
-  const k = String(e.key || '').toLowerCase();
-  if (e.key === 'F12' || (e.ctrlKey && ['u', 's', 'i', 'j'].includes(k)) || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(k))) {
-    e.preventDefault();
-  }
-});
-
 const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/overlay/overlay.html';
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const BACKEND_WS = 'wss://jirun-backend-production.up.railway.app';
@@ -504,74 +244,26 @@ let currentOverlayUrl = OVERLAY_BASE;
 let currentAuctionPath = '/auction.html';
 let lastRoomId = '';
 let activeUsername = '';
-let gpsWatchId = null;
-let lastSentAt = 0;
 let deviceId = '';
 let deviceInfo = { model: 'Tidak diketahui', os: '', userAgent: '' };
-let verifyTick = 0;
-
+let expiresAtMs = null;
+let serverOffsetMs = 0;
+let isVip = false;
+let kicked = false;
 let ws = null;
-let pc = null;
-let iceQueue = [];
-let currentStream = null;
-let currentFacing = 'user';
-let mediaActive = false;
-let autoMediaTried = false;
+let sessionTimer = null;
+let countdownTimer = null;
 
 const btnAuction = document.getElementById('btnAuction');
 const overlayTextEl = document.getElementById('overlayText');
 const copyBtn = document.getElementById('copyOverlayBtn');
-const gpsStatusEl = document.getElementById('gpsStatus');
 const deviceBoxEl = document.getElementById('deviceBox');
-const mediaPillEl = null;
-const previewWrapEl = null;
-const localPreviewEl = null;
-const camTagEl = null;
-const btnStartMedia = null;
-const btnSwitchCam = null;
-
+const timerBoxEl = document.getElementById('timerBox');
+const timeLeftEl = document.getElementById('timeLeft');
 const auctionShell = document.getElementById('auctionShell');
 const auctionFrame = document.getElementById('auctionFrame');
-const auctionBarDot = document.getElementById('auctionBarDot');
 const auctionBarText = document.getElementById('auctionBarText');
-const auctionSwitchBtn = document.getElementById('auctionSwitchBtn');
 const auctionBackBtn = document.getElementById('auctionBackBtn');
-
-function hasLiveCamera() {
-  return Boolean(
-    mediaActive &&
-    currentStream &&
-    currentStream.getVideoTracks().some(t => t.readyState === 'live')
-  );
-}
-
-function updateAuctionButtonState() {
-  const camOk = hasLiveCamera();
-  const roomOk = Boolean(lastRoomId);
-  btnAuction.disabled = !(camOk && roomOk);
-
-  if (!camOk) {
-    btnAuction.textContent = 'Aktifkan Kamera, Lokasi Dulu Boss';
-  } else if (!roomOk) {
-    btnAuction.textContent = 'Memuat Room Member…';
-  } else {
-    btnAuction.textContent = 'Buka Auction Member';
-  }
-}
-
-function updateAuctionBar() {
-  if (hasLiveCamera()) {
-    const camTxt = currentFacing === 'environment' ? 'Belakang' : 'Depan';
-    const hasAud = Boolean(currentStream?.getAudioTracks()?.length);
-    auctionBarDot.className = 'auction-bar-dot';
-    auctionBarText.textContent = `Kamera ${camTxt}${hasAud ? ' + Mic' : ''} & GPS ON`;
-    auctionSwitchBtn.disabled = false;
-  } else {
-    auctionBarDot.className = 'auction-bar-dot off';
-    auctionBarText.textContent = 'Kamera Belum Aktif · GPS ON';
-    auctionSwitchBtn.disabled = true;
-  }
-}
 
 function getDeviceId() {
   const KEY = 'jk_device_id';
@@ -591,11 +283,12 @@ function getDeviceId() {
 }
 
 async function detectDevice() {
+  const ua = navigator.userAgent || '';
   const info = {
-    model: 'Tidak diketahui',
+    model: 'Perangkat',
     os: navigator.platform || 'Unknown',
     screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
-    userAgent: navigator.userAgent || ''
+    userAgent: ua
   };
   if (navigator.userAgentData?.getHighEntropyValues) {
     try {
@@ -604,431 +297,139 @@ async function detectDevice() {
       if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
     } catch (_) {}
   }
-  if (info.model === 'Tidak diketahui') {
-    if (/iPhone/i.test(info.userAgent)) info.model = 'Apple iPhone';
-    else if (/iPad/i.test(info.userAgent)) info.model = 'Apple iPad';
+  if (info.model === 'Perangkat') {
+    if (/iPhone/i.test(ua)) info.model = 'Apple iPhone';
+    else if (/iPad/i.test(ua)) info.model = 'Apple iPad';
     else {
-      const m = info.userAgent.match(/Android[^;]+;\s*([^)]+)\)/i);
-      const rawModel = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : '';
-      if (rawModel && rawModel !== 'K') info.model = rawModel;
-      else if (/Android/i.test(info.userAgent)) info.model = 'Android HP';
-      else if (/Windows/i.test(info.userAgent)) info.model = 'Windows PC';
-      else if (/Macintosh/i.test(info.userAgent)) info.model = 'Mac';
+      const m = ua.match(/Android[^;]+;\s*([^)]+)\)/i);
+      const raw = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : '';
+      if (raw && raw !== 'K') info.model = raw;
+      else if (/Android/i.test(ua)) info.model = 'Android HP';
+      else if (/Windows/i.test(ua)) info.model = 'Windows PC';
+      else if (/Macintosh/i.test(ua)) info.model = 'Mac';
     }
   }
   return info;
 }
 
-function sendTelemetry() {
-  if (!ws || ws.readyState !== WebSocket.OPEN || !lastRoomId) return;
-  ws.send(JSON.stringify({
-    type: 'MEMBER_TELEMETRY',
-    roomId: lastRoomId,
-    username: activeUsername,
-    deviceId,
-    device: deviceInfo,
-    mediaActive: hasLiveCamera(),
-    facing: currentFacing
-  }));
+function fmtRemaining(ms) {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const days = Math.floor(totalSec / 86400);
+  const hrs = Math.floor((totalSec % 86400) / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return days > 0
+    ? `${days}h ${pad(hrs)}:${pad(mins)}:${pad(secs)}`
+    : `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
 }
 
-function sendRealtimeLocation(pos) {
-  if (!activeUsername && !lastRoomId) return;
-  const now = Date.now();
-  if (now - lastSentAt < 4000) return;
-  lastSentAt = now;
-
-  const lat = pos.coords.latitude;
-  const lng = pos.coords.longitude;
-  const accuracy = Math.round(pos.coords.accuracy || 0);
-
-  gpsStatusEl.className = 'gps-status';
-  gpsStatusEl.textContent = `Lokasi GPS realtime aktif (±${accuracy} m)`;
-
-  const payload = {
-    username: activeUsername,
-    roomId: lastRoomId,
-    lat,
-    lng,
-    accuracy,
-    deviceId,
-    device: deviceInfo
-  };
-
-  if (ws && ws.readyState === WebSocket.OPEN) {
-    ws.send(JSON.stringify({ type: 'MEMBER_LOCATION', ...payload }));
-  } else {
-    fetch(`${BACKEND_URL}/api/member-location`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      keepalive: true,
-      body: JSON.stringify(payload)
-    }).catch(() => {});
-  }
+async function kickToLogin(expired = false) {
+  if (kicked) return;
+  kicked = true;
+  clearInterval(sessionTimer);
+  clearInterval(countdownTimer);
+  auctionShell.classList.remove('show');
+  try { auctionFrame.src = 'about:blank'; } catch (_) {}
+  if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+  await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
+  location.replace(expired ? '/login.html?expired=1' : '/login.html');
 }
 
-function startLocationWatch() {
-  if (gpsWatchId !== null || !navigator.geolocation) {
-    if (!navigator.geolocation) {
-      gpsStatusEl.className = 'gps-status off';
-      gpsStatusEl.textContent = 'Perangkat tidak mendukung GPS.';
-    }
+function updateCountdown() {
+  if (isVip) {
+    timeLeftEl.textContent = 'VIP Unlimited';
+    timerBoxEl.className = 'timer-box';
+    auctionBarText.textContent = 'Panel Siap Pakai · VIP';
     return;
   }
-  gpsWatchId = navigator.geolocation.watchPosition(
-    sendRealtimeLocation,
-    err => {
-      gpsStatusEl.className = 'gps-status off';
-      gpsStatusEl.textContent = err && err.code === 1
-        ? 'Izin lokasi ditolak. Aktifkan izin lokasi di pengaturan.'
-        : 'Menunggu sinyal GPS akurat…';
-    },
-    { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
-  );
-}
-
-function stopLocationWatch() {
-  if (gpsWatchId !== null && navigator.geolocation) {
-    navigator.geolocation.clearWatch(gpsWatchId);
-    gpsWatchId = null;
+  if (!expiresAtMs) {
+    timeLeftEl.textContent = 'Memuat…';
+    return;
   }
-}
-
-async function startCameraAndMic(facing = 'user') {
-  if (!navigator.mediaDevices || !(()=>{throw new Error('Kamera dan mikrofon dinonaktifkan pada panel member')})) {
-    throw new Error('Kamera & mikrofon membutuhkan HTTPS.');
+  const rem = expiresAtMs - (Date.now() + serverOffsetMs);
+  if (rem <= 0) {
+    timeLeftEl.textContent = '00:00:00';
+    timerBoxEl.className = 'timer-box danger';
+    auctionBarText.textContent = 'Waktu Habis!';
+    kickToLogin(true);
+    return;
   }
-  if (currentStream) {
-    currentStream.getTracks().forEach(t => {
-      try { t.onended = null; t.enabled = false; t.stop(); } catch (_) {}
-    });
-    currentStream = null;
-  }
-
-  let stream = null;
-  let hasAudio = true;
-
-  try {
-    stream = await (()=>{throw new Error('Kamera dan mikrofon dinonaktifkan pada panel member')})({
-      video: { facingMode: { ideal: facing }, width: { ideal: 640 }, height: { ideal: 480 } },
-      audio: { echoCancellation: true, noiseSuppression: true }
-    });
-  } catch (_) {
-    // Jika mic sibuk/dibatasi, wajib tetap mendapatkan kamera (video)
-    hasAudio = false;
-    stream = await (()=>{throw new Error('Kamera dan mikrofon dinonaktifkan pada panel member')})({
-      video: { facingMode: { ideal: facing } },
-      audio: false
-    });
-  }
-
-  const vTrack = stream.getVideoTracks()[0];
-  if (!vTrack) {
-    stream.getTracks().forEach(t => { try { t.stop(); } catch (_) {} });
-    throw new Error('Kamera tidak tersedia.');
-  }
-
-  currentStream = stream;
-  currentFacing = facing;
-  mediaActive = true;
-
-  vTrack.onended = () => {
-    if (currentStream !== stream) return;
-    mediaActive = false;
-    currentStream = null;
-    previewWrapEl.classList.remove('show');
-    mediaPillEl.textContent = 'Kamera Terputus';
-    mediaPillEl.className = 'media-pill err';
-    btnStartMedia.classList.remove('hidden');
-    btnStartMedia.disabled = false;
-    btnSwitchCam.disabled = true;
-    auctionShell.classList.remove('show');
-    updateAuctionButtonState();
-    updateAuctionBar();
-    sendTelemetry();
-  };
-
-  localPreviewEl.srcObject = stream;
-  previewWrapEl.classList.add('show');
-
-  const label = (facing === 'user' ? 'Kamera Depan' : 'Kamera Belakang') + (hasAudio ? ' + Mic' : ' (Tanpa Mic)');
-  camTagEl.textContent = label;
-  mediaPillEl.textContent = label;
-  mediaPillEl.className = 'media-pill on';
-  btnStartMedia.classList.add('hidden');
-  btnSwitchCam.disabled = false;
-
-  if (pc) {
-    const aTrack = stream.getAudioTracks()[0];
-    for (const sender of pc.getSenders()) {
-      if (sender.track?.kind === 'video' && vTrack) await sender.replaceTrack(vTrack);
-      if (sender.track?.kind === 'audio' && aTrack) await sender.replaceTrack(aTrack);
-    }
-  }
-  updateAuctionButtonState();
-  updateAuctionBar();
-  sendTelemetry();
-}
-
-function cleanupMediaOnExit() {
-  if (currentStream) {
-    currentStream.getTracks().forEach(t => {
-      try { t.onended = null; t.enabled = false; t.stop(); } catch (_) {}
-    });
-    currentStream = null;
-  }
-  if (pc) {
-    try {
-      pc.getSenders().forEach(s => {
-        if (s.track) { try { s.track.stop(); } catch (_) {} }
-      });
-      pc.close();
-    } catch (_) {}
-    pc = null;
-  }
-  mediaActive = false;
-  try {
-    localPreviewEl.pause();
-    localPreviewEl.srcObject = null;
-    localPreviewEl.load();
-  } catch (_) {}
-  previewWrapEl.classList.remove('show');
-  updateAuctionButtonState();
-}
-
-async function autoStartCameraAndMic() {
-  if (autoMediaTried || hasLiveCamera()) return;
-  autoMediaTried = true;
-
-  await new Promise(r => setTimeout(r, 400));
-  try {
-    await startCameraAndMic('user');
-  } catch (err) {
-    if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
-      await new Promise(r => setTimeout(r, 700));
-      try {
-        await startCameraAndMic('user');
-        return;
-      } catch (_) {}
-    }
-    mediaPillEl.textContent = err?.name === 'NotReadableError'
-      ? 'Kamera Dipakai App Lain'
-      : 'Kamera Wajib Aktif';
-    mediaPillEl.className = 'media-pill err';
-    btnStartMedia.classList.remove('hidden');
-    btnStartMedia.disabled = false;
-    updateAuctionButtonState();
-    updateAuctionBar();
-  }
-}
-
-async function getMemberIceServers() {
-  try {
-    const r = await fetch(`${BACKEND_URL}/api/ice-servers`, { cache: 'no-store' });
-    if (r.ok) {
-      const d = await r.json();
-      if (Array.isArray(d.iceServers) && d.iceServers.length) return d.iceServers;
-    }
-  } catch (_) {}
-  return [
-    { urls: 'stun:stun.l.google.com:19302' },
-    { urls: 'stun:stun1.l.google.com:19302' }
-  ];
-}
-
-async function createOfferForAdmin() {
-  if (!hasLiveCamera() || !currentStream) return;
-  if (pc) {
-    pc.close();
-    pc = null;
-  }
-  iceQueue = [];
-
-  const iceServers = await getMemberIceServers();
-  pc = new RTCPeerConnection({ iceServers });
-
-  currentStream.getTracks().forEach(t => pc.addTrack(t, currentStream));
-
-  pc.onicecandidate = e => {
-    if (e.candidate && ws?.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({
-        type: 'WEBRTC_ICE',
-        roomId: lastRoomId,
-        from: 'member',
-        candidate: e.candidate
-      }));
-    }
-  };
-
-  const offer = await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  ws.send(JSON.stringify({
-    type: 'WEBRTC_OFFER',
-    roomId: lastRoomId,
-    offer
-  }));
+  const txt = fmtRemaining(rem);
+  timeLeftEl.textContent = txt;
+  auctionBarText.textContent = `Sisa Waktu: ${txt}`;
+  if (rem <= 15 * 60 * 1000) timerBoxEl.className = 'timer-box danger';
+  else if (rem <= 2 * 60 * 60 * 1000) timerBoxEl.className = 'timer-box warn';
+  else timerBoxEl.className = 'timer-box';
 }
 
 function connectBackendWS(roomId) {
-  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
-    return;
-  }
-  ws = new WebSocket(`${BACKEND_WS}?room=${encodeURIComponent(roomId)}`);
-
-  ws.onopen = () => {
-    sendTelemetry();
-  };
-
-  ws.onmessage = async ev => {
-    let msg;
-    try { msg = JSON.parse(ev.data); } catch { return; }
-
-    if (msg.type === 'DEVICE_REVOKED' || msg.type === 'ROOM_REVOKED') {
-      auctionShell.classList.remove('show');
-      cleanupMediaOnExit();
-      stopLocationWatch();
-      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-      location.replace('/login.html');
-      return;
-    }
-
-    if (msg.type === 'WEBRTC_REQUEST') {
-      await createOfferForAdmin();
-      return;
-    }
-
-    if (msg.type === 'WEBRTC_ANSWER' && pc && msg.answer) {
-      await pc.setRemoteDescription(new RTCSessionDescription(msg.answer));
-      while (iceQueue.length) {
-        await pc.addIceCandidate(new RTCIceCandidate(iceQueue.shift()));
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  try {
+    ws = new WebSocket(`${BACKEND_WS}?room=${encodeURIComponent(roomId)}`);
+    ws.onopen = () => {
+      try {
+        ws.send(JSON.stringify({
+          type: 'MEMBER_TELEMETRY',
+          roomId,
+          username: activeUsername,
+          deviceId,
+          device: deviceInfo
+        }));
+      } catch (_) {}
+    };
+    ws.onmessage = async ev => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { return; }
+      if (msg.type === 'DEVICE_REVOKED' || msg.type === 'ROOM_REVOKED') {
+        await kickToLogin(false);
       }
-      return;
-    }
-
-    if (msg.type === 'WEBRTC_ICE' && pc && msg.candidate && msg.from === 'admin') {
-      if (pc.remoteDescription) {
-        await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
-      } else {
-        iceQueue.push(msg.candidate);
-      }
-      return;
-    }
-
-    if (msg.type === 'SWITCH_CAMERA' && hasLiveCamera()) {
-      const target = msg.facing === 'environment' ? 'environment' : 'user';
-      await startCameraAndMic(target).catch(() => {});
-    }
-  };
-
-  ws.onclose = () => {
-    ws = null;
-  };
-}
-
-btnStartMedia.addEventListener('click', async () => {
-  btnStartMedia.disabled = true;
-  mediaPillEl.textContent = 'Mengaktifkan…';
-  try {
-    await startCameraAndMic('user');
-  } catch (err) {
-    mediaPillEl.textContent = err?.name || 'Gagal';
-    mediaPillEl.className = 'media-pill err';
-    btnStartMedia.disabled = false;
-    updateAuctionButtonState();
-    updateAuctionBar();
-    alert('Kamera wajib diaktifkan sebelum membuka Auction: ' + (err.message || err.name));
-  }
-});
-
-async function handleSwitchCam() {
-  const next = currentFacing === 'user' ? 'environment' : 'user';
-  try {
-    await startCameraAndMic(next);
-  } catch (err) {
-    alert('Kamera tidak tersedia: ' + err.message);
-  }
-}
-
-btnSwitchCam.addEventListener('click', handleSwitchCam);
-auctionSwitchBtn.addEventListener('click', handleSwitchCam);
-
-async function verifyDeviceLock(username) {
-  try {
-    const r = await fetch(`${BACKEND_URL}/api/device-verify`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, deviceId })
-    });
-    if (r.status === 403) {
-      auctionShell.classList.remove('show');
-      cleanupMediaOnExit();
-      stopLocationWatch();
-      await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
-      location.replace('/login.html');
-      return false;
-    }
+    };
+    ws.onclose = () => { ws = null; };
   } catch (_) {}
-  return true;
 }
 
 async function checkSession() {
+  if (kicked) return;
   try {
     const r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
-    if (!r.ok) throw Error();
-    const d = await r.json();
-    if (d.kicked) throw Error();
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.kicked) {
+      await kickToLogin(Boolean(d.expired));
+      return;
+    }
+
+    if (d.serverTime) {
+      serverOffsetMs = Number(d.serverTime) - Date.now();
+    }
+    isVip = Boolean(d.vip || d.role === 'admin');
+    expiresAtMs = d.expiresAt ? Date.parse(d.expiresAt) : null;
 
     const roomId = String(d.roomId || d.username || 'default').trim();
     activeUsername = String(d.username || roomId).trim();
     document.getElementById('who').textContent = activeUsername || 'Member';
     document.getElementById('roomBadge').textContent = `Room: ${roomId}`;
 
-    if (verifyTick % 5 === 0) {
-      const ok = await verifyDeviceLock(activeUsername);
-      if (!ok) return;
-    }
-    verifyTick++;
-
     if (roomId !== lastRoomId) {
       lastRoomId = roomId;
       currentOverlayUrl = `${OVERLAY_BASE}?room=${encodeURIComponent(roomId)}`;
       currentAuctionPath = `/auction.html?room=${encodeURIComponent(roomId)}`;
       overlayTextEl.textContent = currentOverlayUrl;
-      updateAuctionButtonState();
+      btnAuction.disabled = false;
+      btnAuction.textContent = 'Buka Panel Auction (Siap Pakai)';
     }
 
     connectBackendWS(roomId);
-    startLocationWatch();
-    autoStartCameraAndMic();
-  } catch (e) {
-    auctionShell.classList.remove('show');
-    cleanupMediaOnExit();
-    stopLocationWatch();
-    location.replace('/login.html');
-  }
+    updateCountdown();
+  } catch (_) {}
 }
 
-(async () => {
-  deviceId = getDeviceId();
-  deviceInfo = await detectDevice();
-  deviceBoxEl.textContent = `Perangkat: ${deviceInfo.model} (${deviceInfo.os})`;
-  updateAuctionButtonState();
-  updateAuctionBar();
-  await checkSession();
-  setInterval(checkSession, 3000);
-})();
-
 btnAuction.onclick = () => {
-  if (!hasLiveCamera()) {
-    updateAuctionButtonState();
-    alert('Aktifkan kamera terlebih dahulu untuk membuka Auction Member.');
-    return;
-  }
-  if (!auctionFrame.getAttribute('src')) {
+  if (!lastRoomId) return;
+  if (!auctionFrame.getAttribute('src') || auctionFrame.getAttribute('src') === 'about:blank') {
     auctionFrame.src = currentAuctionPath;
   }
   auctionShell.classList.add('show');
-  updateAuctionBar();
   try { history.pushState({ auctionOpen: true }, ''); } catch (_) {}
 };
 
@@ -1072,20 +473,23 @@ copyBtn.onclick = async () => {
 };
 
 document.getElementById('out').onclick = async () => {
-  auctionShell.classList.remove('show');
-  cleanupMediaOnExit();
-  stopLocationWatch();
-  if (ws) ws.close();
-  try {
-    await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
-  } catch (_) {}
-  location.replace('/login.html');
+  await kickToLogin(false);
 };
 
-window.addEventListener('pagehide', () => {
-  cleanupMediaOnExit();
-  stopLocationWatch();
-});
+(async () => {
+  deviceId = getDeviceId();
+  deviceInfo = await detectDevice();
+  deviceBoxEl.textContent = `Perangkat: ${deviceInfo.model} (${deviceInfo.os})`;
+  await checkSession();
+  countdownTimer = setInterval(updateCountdown, 1000);
+  sessionTimer = setInterval(checkSession, 2500);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      updateCountdown();
+      checkSession();
+    }
+  });
+})();
 </script>
 </body>
 </html>
