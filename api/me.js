@@ -27,7 +27,7 @@ module.exports=async(req,res)=>{
     try{
       const db=await readDb();
       const m=(db.members||[]).find(x=>x.roomId===r);
-      if(!m||!m.active){
+      if(!m||!m.active||(!m.vip&&(!m.expiresAt||Date.parse(m.expiresAt)<=Date.now()))){
         return res.status(403).json({ok:false,active:false,kicked:true,error:'Akun dihapus atau dinonaktifkan'});
       }
       return res.status(200).json({ok:true,active:true,roomId:m.roomId,username:m.username});
@@ -47,14 +47,14 @@ module.exports=async(req,res)=>{
   try{
     const db=await readDb();
     const m=(db.members||[]).find(x=>x.id===s.id||x.username.toLowerCase()===String(s.username||'').toLowerCase());
-    if(!m||!m.active){
+    if(!m||!m.active||(!m.vip&&(!m.expiresAt||Date.parse(m.expiresAt)<=Date.now()))){
       return res.status(401).json({error:'Akun telah dihapus atau dinonaktifkan',kicked:true});
     }
     if(!m.roomId){
       m.roomId=makeRoomId(m.username);
       await writeDb(db);
     }
-    return res.status(200).json({username:m.username,role:s.role,roomId:m.roomId});
+    return res.status(200).json({username:m.username,role:s.role,roomId:m.roomId,vip:!!m.vip,expiresAt:m.expiresAt||null});
   }catch(e){
     return res.status(500).json({error:e.message});
   }
