@@ -345,9 +345,16 @@ h1{
  const device={model:/iPhone/i.test(ua)?'Apple iPhone':(/Android/i.test(ua)?'Android HP':(/Windows/i.test(ua)?'Windows PC':'Perangkat')),os:navigator.platform||'Unknown',screen:`${screen.width}x${screen.height}`,userAgent:ua};
  const show=(msg,info=true)=>{$('payMsg').textContent=msg;$('payMsg').className='msg show'+(info?' info':'')};
  async function refresh(){
-  const r=await fetch('/api/payment?deviceId='+encodeURIComponent(deviceId),{cache:'no-store'}),d=await r.json();
-  if(d.qrisImage){$('qrisImg').src=d.qrisImage;$('qrisImg').style.display='block';$('qrisStatus').textContent='Scan QRIS berikut';}
-  else $('qrisStatus').textContent='QRIS belum diunggah admin. Silakan hubungi admin.';
+  const r=await fetch('/api/payment?deviceId='+encodeURIComponent(deviceId),{cache:'no-store',credentials:'same-origin'});
+  const d=await r.json();
+  if(!r.ok)throw new Error(d.error||'Server gagal mengambil QRIS.');
+  const qris=typeof d.qrisImage==='string'?d.qrisImage.trim():'';
+  if(qris){
+   $('qrisImg').onload=()=>{$('qrisImg').style.display='block';$('qrisStatus').textContent='Scan QRIS berikut';};
+   $('qrisImg').onerror=()=>{$('qrisImg').style.display='none';$('qrisStatus').textContent='QRIS tersimpan tetapi gambar gagal dibuka. Admin perlu unggah ulang.';};
+   $('qrisImg').src=qris;
+   if($('qrisImg').complete && $('qrisImg').naturalWidth){$('qrisImg').style.display='block';$('qrisStatus').textContent='Scan QRIS berikut';}
+  }else{$('qrisImg').removeAttribute('src');$('qrisImg').style.display='none';$('qrisStatus').textContent='QRIS belum diunggah admin. Silakan hubungi admin.';}
   $('waAdmin').href='https://wa.me/'+(d.whatsapp||'628xxxxxxxxxx')+'?text='+encodeURIComponent('Halo admin, saya ingin konfirmasi pembayaran JIRUN KOMAL.');
   if(d.status==='approved'){
    $('deviceStatus').textContent='Pembayaran disetujui. Menghubungkan perangkat…';
