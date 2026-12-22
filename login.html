@@ -213,6 +213,8 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
   let isChecking = false;
   let pendingCheck = false;
   let isRedirecting = false;
+  let autoLoginBlocked = false;
+  let wsRejectedUntil = 0;
   let ws = null;
   let wsRetry = null;
 
@@ -421,8 +423,8 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     $('proofImg').removeAttribute('src');
   });
 
-  async function autoEnterMember() {
-    if (isRedirecting) return;
+  async function autoEnterMember(forceAttempt = false) {
+    if (isRedirecting || (autoLoginBlocked && !forceAttempt)) return;
     isRedirecting = true;
     setBanner('Diterima admin! Langsung masuk…', 'ok');
     $('pendingView').classList.remove('show');
@@ -432,7 +434,7 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ deviceId })
+        body: JSON.stringify({ deviceId, device: deviceInfo })
       });
       if (login.ok) {
         location.replace('/member.html');
@@ -440,13 +442,28 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       }
       const errData = await login.json().catch(() => ({}));
       isRedirecting = false;
-      $('paymentFormWrap').style.display = 'block';
-      setBanner(errData.error || 'Gagal masuk otomatis. Mencoba ulang…', 'expired');
+      if (login.status >= 400 && login.status < 500) {
+        autoLoginBlocked = true;
+        $('paymentFormWrap').style.display = 'block';
+        setBanner(errData.error || `Login ditolak (${login.status}). Silakan coba kirim ulang atau hubungi admin.`, 'expired');
+      } else {
+        $('pendingView').classList.add('show');
+        setBanner(errData.error || 'Server sibuk saat masuk otomatis. Mencoba ulang…', 'pending');
+      }
     } catch (_) {
       isRedirecting = false;
-      $('paymentFormWrap').style.display = 'block';
+      $('pendingView').classList.add('show');
       setBanner('Koneksi terganggu saat masuk otomatis. Mencoba ulang…', 'pending');
     }
+  }
+
+  function showRejectedState() {
+    isRedirecting = false;
+    autoLoginBlocked = false;
+    wsRejectedUntil = Date.now() + 6000;
+    $('pendingView').classList.remove('show');
+    $('paymentFormWrap').style.display = 'block';
+    setBanner('Bukti transfer ditolak admin. Silakan upload foto bukti transfer yang benar.', 'expired');
   }
 
   function connectRealtimeWS() {
@@ -459,11 +476,11 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
         try { msg = JSON.parse(ev.data); } catch { return; }
         if (msg.type === 'PAYMENT_UPDATE') {
           if (msg.status === 'approved') {
-            autoEnterMember();
+            wsRejectedUntil = 0;
+            autoLoginBlocked = false;
+            autoEnterMember(true);
           } else if (msg.status === 'rejected') {
-            $('pendingView').classList.remove('show');
-            $('paymentFormWrap').style.display = 'block';
-            setBanner('Bukti transfer ditolak admin. Gagal masuk — silakan upload bukti yang benar.', 'expired');
+            showRejectedState();
           } else if (msg.status === 'pricing_updated') {
             checkPaymentStatus(true);
           }
@@ -496,7 +513,8 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     }
     isChecking = true;
     try {
-      const r = await fetch('/api/payment?deviceId=' + encodeURIComponent(deviceId), {
+      const url = `/api/payment?deviceId=${encodeURIComponent(deviceId)}&_=${Date.now()}`;
+      const r = await fetch(url, {
         cache: 'no-store',
         credentials: 'same-origin'
       });
@@ -534,11 +552,19 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       }
 
       if (d.status === 'approved') {
-        await autoEnterMember();
+        wsRejectedUntil = 0;
+        await autoEnterMember(false);
+        return;
+      }
+
+      if (d.status === 'rejected') {
+        showRejectedState();
         return;
       }
 
       if (d.status === 'pending') {
+        if (Date.now() < wsRejectedUntil) return;
+        autoLoginBlocked = false;
         showPendingState(d.pendingAmount, d.pendingHours);
         return;
       }
@@ -546,11 +572,9 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       $('pendingView').classList.remove('show');
       $('paymentFormWrap').style.display = 'block';
 
-      if (d.status === 'rejected') {
-        setBanner('Bukti transfer ditolak admin. Silakan kirim ulang bukti transfer yang valid.', 'expired');
-      } else if (d.status === 'expired' || expiredFlag) {
+      if (d.status === 'expired' || expiredFlag) {
         setBanner('Waktu akses Anda sudah habis. Silakan bayar & kirim bukti transfer lagi.', 'expired');
-      } else {
+      } else if (!autoLoginBlocked) {
         setBanner('', '');
       }
     } catch (_) {}
@@ -596,6 +620,8 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       $('proofFile').value = '';
       $('proofPreview').classList.remove('show');
       $('proofImg').removeAttribute('src');
+      wsRejectedUntil = 0;
+      autoLoginBlocked = false;
       showMsg(res.message || 'Bukti terkirim.', 'ok');
       showPendingState(d.amount, d.hours);
       await checkPaymentStatus(true);
