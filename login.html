@@ -214,6 +214,7 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
   let pendingCheck = false;
   let isRedirecting = false;
   let autoLoginBlocked = false;
+  let triedSilentReenter = false;
   let wsRejectedUntil = 0;
   let ws = null;
   let wsRetry = null;
@@ -423,6 +424,39 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     $('proofImg').removeAttribute('src');
   });
 
+  async function checkExistingSession() {
+    try {
+      const r = await fetch(`/api/me?_=${Date.now()}`, { cache: 'no-store', credentials: 'same-origin' });
+      if (!r.ok) return false;
+      const d = await r.json().catch(() => ({}));
+      if (d && d.role === 'member' && !d.kicked && !d.expired) {
+        isRedirecting = true;
+        location.replace('/member.html');
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function trySilentReenter() {
+    if (triedSilentReenter || isRedirecting || expiredFlag) return false;
+    triedSilentReenter = true;
+    try {
+      const login = await fetch('/api/member-login', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ deviceId, device: deviceInfo })
+      });
+      if (login.ok) {
+        isRedirecting = true;
+        location.replace('/member.html');
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
   async function autoEnterMember(forceAttempt = false) {
     if (isRedirecting || (autoLoginBlocked && !forceAttempt)) return;
     isRedirecting = true;
@@ -569,6 +603,11 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
         return;
       }
 
+      if (d.status !== 'expired' && !expiredFlag) {
+        const reentered = await trySilentReenter();
+        if (reentered) return;
+      }
+
       $('pendingView').classList.remove('show');
       $('paymentFormWrap').style.display = 'block';
 
@@ -640,6 +679,7 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     renderPackages();
     deviceInfo = await detectDevice();
     $('devName').textContent = deviceInfo.model;
+    if (await checkExistingSession()) return;
     connectRealtimeWS();
     await checkPaymentStatus(true);
     setInterval(() => checkPaymentStatus(false), 1800);
