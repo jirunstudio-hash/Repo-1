@@ -1647,6 +1647,25 @@ initDashboard();
   let giftEditorInitialized = false;
   let pricingInitialized = false;
 
+  function cleanVideoUrl(v) {
+    const s = String(v || '').trim();
+    if (!s || s === 'undefined' || s === 'null') return '';
+    return s;
+  }
+
+  function normalizeGiftVideosMap(rawMap) {
+    const out = {};
+    DEFAULT_GIFTS.forEach(g => {
+      out[g.id] = cleanVideoUrl(rawMap && rawMap[g.id]);
+    });
+    customGiftsState.forEach(g => {
+      if (g && g.id) {
+        out[g.id] = cleanVideoUrl((rawMap && rawMap[g.id] !== undefined) ? rawMap[g.id] : g.video);
+      }
+    });
+    return out;
+  }
+
   function toast(msg, isErr = false) {
     if (typeof notify === 'function') notify(msg, isErr);
   }
@@ -1796,9 +1815,10 @@ initDashboard();
   }
 
   async function persistGiftVideos(msgOk) {
-    const res = await postAdminApi({ action: 'save_gift_videos', giftVideos: giftVideosState, customGifts: customGiftsState });
-    giftVideosState = res.giftVideos || {};
-    customGiftsState = res.customGifts || [];
+    const cleanMap = normalizeGiftVideosMap(giftVideosState);
+    const res = await postAdminApi({ action: 'save_gift_videos', giftVideos: cleanMap, customGifts: customGiftsState });
+    customGiftsState = Array.isArray(res.customGifts) ? res.customGifts : customGiftsState;
+    giftVideosState = normalizeGiftVideosMap(res.giftVideos || cleanMap);
     fetch(`${BACKEND_URL}/api/gifts-notify`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1832,7 +1852,7 @@ initDashboard();
       cn.textContent = `${Number(g.coins || 0).toLocaleString('id-ID')} koin · ${g.id}`;
       cn.style.cssText = 'color:#6b7280;font-size:11px;display:block';
 
-      const currentUrl = giftVideosState[g.id] !== undefined ? String(giftVideosState[g.id] || '').trim() : String(g.video || '').trim();
+      const currentUrl = cleanVideoUrl(giftVideosState[g.id] !== undefined ? giftVideosState[g.id] : g.video);
       const statusEl = document.createElement('span');
       statusEl.style.cssText = `display:inline-block;margin-top:3px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:${currentUrl ? 'rgba(5,150,105,.1)' : 'rgba(217,119,6,.12)'};color:${currentUrl ? '#059669' : '#b45309'}`;
       statusEl.textContent = currentUrl ? '✅ Vidio Telah Siap' : '⏳ Vidio Belum Siap';
@@ -1966,8 +1986,8 @@ initDashboard();
       }
 
       if (!giftEditorInitialized) {
-        giftVideosState = (d.settings?.giftVideos && typeof d.settings.giftVideos === 'object') ? { ...d.settings.giftVideos } : {};
         customGiftsState = Array.isArray(d.settings?.customGifts) ? [...d.settings.customGifts] : [];
+        giftVideosState = normalizeGiftVideosMap(d.settings?.giftVideos || {});
         renderGiftEditor();
         giftEditorInitialized = true;
       }
@@ -2170,7 +2190,9 @@ initDashboard();
       try {
         const allIds = [...DEFAULT_GIFTS.map(g => g.id), ...customGiftsState.map(g => g.id)];
         await Promise.all(allIds.map(id => deleteVideoFromRailway('gift_' + id)));
-        giftVideosState = {};
+        const emptyMap = {};
+        allIds.forEach(id => { emptyMap[id] = ''; });
+        giftVideosState = emptyMap;
         customGiftsState = customGiftsState.map(g => ({ ...g, video: '', videoEnabled: false }));
         await persistGiftVideos('Semua video gift dikosongkan!');
         renderGiftEditor();
