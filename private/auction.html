@@ -54,15 +54,6 @@ button:disabled{opacity:.65;cursor:wait}
 .file-label{font-size:.68rem;color:#93c5fd;cursor:pointer;text-decoration:underline;margin-top:2px}
 .hidden-file{display:none}
 .btn-fire-gift{width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:.75rem;font-weight:800;padding:7px 4px;border-radius:6px;margin-top:4px}
-.manual-gift-toggle{width:100%;padding:10px 12px;background:#252536;border:1px solid #41415a;color:#fcd34d;border-radius:8px;text-align:left;font-size:.8rem;margin-top:12px}
-.manual-gift-panel{display:none;background:#20202c;border:1px solid #38384a;border-radius:9px;padding:12px;margin-top:8px}
-.manual-gift-panel.open{display:block}
-.manual-gift-panel h4{font-size:.8rem;color:#38bdf8;margin-bottom:10px}
-.manual-gift-form{display:grid;grid-template-columns:1fr;gap:10px}
-.manual-gift-form .form-group{margin-bottom:0}
-.manual-gift-form input{width:100%;min-width:0}
-.manual-gift-save{width:100%;margin-top:10px;padding:10px;background:#10b981;color:#000}
-.gift-delete-btn{width:100%;background:#991b1b;color:white;padding:6px;font-size:.68rem;border-radius:5px}
 .search-loader{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-right-color:#fff;border-radius:50%;display:inline-block;animation:searchSpin .7s linear infinite}
 .rule-list{display:flex;flex-direction:column;gap:8px}
 .rule-row{display:grid;grid-template-columns:28px 1fr 1fr 38px 1.6fr auto;gap:7px;align-items:end;background:#132a22;border:1px solid #22c55e44;border-radius:8px;padding:8px}
@@ -180,14 +171,7 @@ button:disabled{opacity:.65;cursor:wait}
 <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;margin-bottom:10px"><input type="checkbox" id="autoGiftEnabled" style="width:18px;height:18px;accent-color:#22c55e" onchange="saveAutoGiftRule()">Aktifkan aturan gift otomatis (Bisa tambah banyak rentang koin)</label>
 <div id="autoGiftRulesList" class="rule-list"></div><button type="button" class="btn-blue" style="margin-top:8px;width:100%;font-size:.8rem" onclick="addAutoGiftRangeRule()">➕ TAMBAH ATURAN KOIN</button>
 <button type="button" class="btn-green" style="margin-top:9px;width:100%" onclick="saveAutoGiftRule()">💾 SIMPAN ATURAN OTOMATIS</button><span id="autoGiftRuleStatus" style="display:block;font-size:.7rem;color:#86efac;margin-top:7px">Aturan otomatis belum diaktifkan.</span></div>
-<button class="manual-gift-toggle" type="button" onclick="toggleManualGiftPanel()">⚙️ Pengaturan Gift Manual — Tambah Gift Baru<span id="manualGiftArrow" style="float:right">▼</span></button>
-<div class="manual-gift-panel" id="manualGiftPanel"><h4>➕ Tambahkan Gift Ikon (Tanpa Video / Efek)</h4>
-<div class="manual-gift-form">
-<div class="form-group"><label for="customGiftName">Nama Gift (Opsional)</label><input type="text" id="customGiftName" maxlength="30" placeholder="Contoh: Mawar Spesial"></div>
-<div class="form-group"><label for="customGiftCoins">Jumlah Coin</label><input type="number" id="customGiftCoins" min="0" value="0" placeholder="Contoh: 14999"></div>
-<div class="form-group"><label for="customGiftIcon">URL Ikon Gift (PNG / WEBP)</label><input type="url" id="customGiftIcon" placeholder="https://contoh.com/gift.webp"></div>
 </div>
-<button type="button" class="manual-gift-save" onclick="addCustomGift()">➕ SIMPAN GIFT BARU</button></div></div>
 
 <div class="card"><h3><span>TAMPILAN TURUNKAN TAMU LIVE</span><span id="slotCountBadge" class="slot-count-badge">Terisi 0 / 8 Kotak</span><button type="button" class="btn-red" style="font-size:.75rem;padding:4px 10px" onclick="clearAllSlots()">⚠️ TURUNKAN SEMUA</button></h3><div class="slot-manager-grid" id="slotManagerContainer"></div></div>
 </div>
@@ -763,16 +747,6 @@ const u=await uploadMediaToServer('host_image',li);
 if(u)await deleteAsset('host_image');
 }
 }
-for(const g of getAllGifts()){
-const k='video_'+g.id;
-if(!serverMediaMap[k]){
-const lg=await getAsset(k);
-if(lg instanceof Blob){
-const u=await uploadMediaToServer(k,lg);
-if(u)await deleteAsset(k);
-}
-}
-}
 refreshMediaStatusUI();
 }catch(e){}
 }
@@ -799,12 +773,9 @@ hs.innerText=serverMediaMap.host_loop_video
 for(const g of getAllGifts()){
 const st=document.getElementById('status_'+g.id);
 if(!st)continue;
-const hasServerVid=!!serverMediaMap['video_'+g.id];
-const hasLocalVid=!hasServerVid&&!!(await getAsset('video_'+g.id));
-const hasLinkVid=!hasServerVid&&!hasLocalVid&&!!g.video;
-const ok=hasServerVid||hasLocalVid||hasLinkVid;
-st.className='video-status '+(ok?'status-ready':'status-empty');
-st.innerText=hasServerVid?'✅ Video Siap (Server)':(hasLocalVid?'✅ Video Siap (Lokal)':(hasLinkVid?'✅ Video Siap (Link)':'⚠️ Belum Ada Video'));
+const hasAdminVideo=Boolean(typeof g.video==='string'&&g.video.trim()!=='');
+st.className='video-status '+(hasAdminVideo?'status-ready':'status-empty');
+st.innerText=hasAdminVideo?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
 }
 }
 
@@ -942,39 +913,35 @@ sendStudioAction({action:'RESET_HOST_MEDIA'},{type:'RESET_HOST_MEDIA'},true);
 }
 
 const GIFTS_DATABASE=[
-{id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'',name:'Api Naga',videoEnabled:true},
-{id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'',name:'Fire Phoenix',videoEnabled:true},
-{id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'',name:'Singa',videoEnabled:true},
-{id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'',name:'Pegasus',videoEnabled:true},
-{id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'',name:'Petir Merah',videoEnabled:true},
-{id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'',name:'Rust vs World',videoEnabled:true},
-{id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'',name:'Sam di Kota Baru',videoEnabled:true},
-{id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'',name:'Thunder Falcon',videoEnabled:true},
-{id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'',name:'Trisula Pemanggil Pasang',videoEnabled:true},
-{id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'',name:'TikTok Universe',videoEnabled:true},
-{id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'',name:'Rin the Snowborn',videoEnabled:true},
-{id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'',name:"Yuki's Vigilance",videoEnabled:true},
-{id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'',name:'Scion of the Sea',videoEnabled:true},
-{id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'',name:'Snowmoon Parasol',videoEnabled:true},
-{id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'',name:'Villainy Slain',videoEnabled:true},
-{id:'catalog_109',name:'Jari Hati',coins:5,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_110',name:'Rosa',coins:10,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_111',name:'Bagus sekali!',coins:15,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/075e206d6da035f10ff5f8fecd82abcc.png~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_112',name:'Parfum',coins:20,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/20b8f61246c7b6032777bb81bf4ee055~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_113',name:'Donat',coins:30,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4e7ad6bdf0a1d860c538f38026d4e812~tplv-obj.webp',videoEnabled:false},
-{id:'catalog_114',name:'Topi dan Kumis',coins:99,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/2f1e4f3f5c728ffbfa35705b480fdc92~tplv-obj.webp',videoEnabled:false}
+{id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'',name:'Api Naga',isVideoSlot:true},
+{id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'',name:'Fire Phoenix',isVideoSlot:true},
+{id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'',name:'Singa',isVideoSlot:true},
+{id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'',name:'Pegasus',isVideoSlot:true},
+{id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'',name:'Petir Merah',isVideoSlot:true},
+{id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'',name:'Rust vs World',isVideoSlot:true},
+{id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'',name:'Sam di Kota Baru',isVideoSlot:true},
+{id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'',name:'Thunder Falcon',isVideoSlot:true},
+{id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'',name:'Trisula Pemanggil Pasang',isVideoSlot:true},
+{id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'',name:'TikTok Universe',isVideoSlot:true},
+{id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'',name:'Rin the Snowborn',isVideoSlot:true},
+{id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'',name:"Yuki's Vigilance",isVideoSlot:true},
+{id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'',name:'Scion of the Sea',isVideoSlot:true},
+{id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'',name:'Snowmoon Parasol',isVideoSlot:true},
+{id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'',name:'Villainy Slain',isVideoSlot:true},
+{id:'catalog_109',name:'Jari Hati',coins:5,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',isVideoSlot:false},
+{id:'catalog_110',name:'Rosa',coins:10,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',isVideoSlot:false},
+{id:'catalog_111',name:'Bagus sekali!',coins:15,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/075e206d6da035f10ff5f8fecd82abcc.png~tplv-obj.webp',isVideoSlot:false},
+{id:'catalog_112',name:'Parfum',coins:20,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/20b8f61246c7b6032777bb81bf4ee055~tplv-obj.webp',isVideoSlot:false},
+{id:'catalog_113',name:'Donat',coins:30,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4e7ad6bdf0a1d860c538f38026d4e812~tplv-obj.webp',isVideoSlot:false},
+{id:'catalog_114',name:'Topi dan Kumis',coins:99,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/2f1e4f3f5c728ffbfa35705b480fdc92~tplv-obj.webp',isVideoSlot:false}
 ];
 
-function isVideoGift(g){
-return Boolean(g&&(g.videoEnabled===true||(typeof g.video==='string'&&g.video.trim()!=='')));
+function isVideoGiftSection(g){
+return Boolean(g&&(g.isVideoSlot===true||g.videoEnabled===true||(typeof g.video==='string'&&g.video.trim()!=='')));
 }
 
-function getCustomGifts(){
-try{
-const parsed=JSON.parse(localStorage.getItem(getStorageKey('custom_tiktok_gifts'))||localStorage.getItem('custom_tiktok_gifts')||'[]');
-if(!Array.isArray(parsed))return[];
-return parsed.filter(g=>g&&typeof g==='object'&&g.id&&g.icon);
-}catch(e){return[]}
+function hasReadyVideo(g){
+return Boolean(g&&typeof g.video==='string'&&g.video.trim()!=='');
 }
 
 let ADMIN_GIFT_VIDEOS={};
@@ -983,7 +950,7 @@ let ADMIN_GIFTS_UPDATED_AT=null;
 
 async function loadAdminGiftConfig(reRender=false){
 try{
-const r=await fetch('/api/gifts',{cache:'no-store'});
+const r=await fetch(`/api/gifts?_=${Date.now()}`,{cache:'no-store'});
 if(!r.ok)return false;
 const d=await r.json();
 const nextVideos=d.giftVideos&&typeof d.giftVideos==='object'?d.giftVideos:{};
@@ -1005,24 +972,20 @@ return changed;
 function getAllGifts(){
 const base=GIFTS_DATABASE.map(g=>{
 const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
-if(override){
-return {...g,video:override,videoEnabled:true};
-}
-return g;
+return {...g,video:override,videoEnabled:Boolean(override)};
 });
 const adminCustoms=Array.isArray(ADMIN_CUSTOM_GIFTS)?ADMIN_CUSTOM_GIFTS.filter(g=>g&&g.id&&g.icon).map(g=>{
 const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
 const vid=override||(typeof g.video==='string'?g.video.trim():'');
-return {...g,video:vid,videoEnabled:Boolean(vid)};
+return {...g,video:vid,videoEnabled:Boolean(vid),isVideoSlot:Boolean(vid||g.videoEnabled)};
 }):[];
-const localCustoms=getCustomGifts().filter(g=>!adminCustoms.some(a=>a.id===g.id));
-return [...base,...adminCustoms,...localCustoms];
+return [...base,...adminCustoms];
 }
 
 function getGiftSlotLabel(id){
 const all=getAllGifts();
-const iconOnly=all.filter(g=>!isVideoGift(g));
-const videoGifts=all.filter(g=>isVideoGift(g));
+const iconOnly=all.filter(g=>!isVideoGiftSection(g));
+const videoGifts=all.filter(g=>isVideoGiftSection(g));
 const g=all.find(x=>x.id===id);
 const gName=g&&g.name?` (${g.name})`:'';
 const iconIdx=iconOnly.findIndex(x=>x.id===id);
@@ -1041,13 +1004,7 @@ rule.komalMode=m;
 sendStudioAction({action:'SYNC_CONFIG',customGifts:getAllGifts(),giftNames:{__komalMode:m},autoGiftRule:rule,komalMode:m});
 }
 
-function toggleManualGiftPanel(){
-const p=document.getElementById('manualGiftPanel');
-p.classList.toggle('open');
-document.getElementById('manualGiftArrow').innerText=p.classList.contains('open')?'▲':'▼';
-}
-
-function buildGiftCard(g,sectionNumber,hasServerVid,hasLocalVid){
+function buildGiftCard(g,sectionNumber){
 const box=document.createElement('div');
 box.className='gift-box';
 
@@ -1068,27 +1025,13 @@ coin.textContent='🪙 '+Number(g.coins||0).toLocaleString('id-ID');
 
 box.append(img,number,coin);
 
-if(isVideoGift(g)){
-const hasLinkVid=!hasServerVid&&!hasLocalVid&&!!g.video;
+if(isVideoGiftSection(g)){
+const ready=hasReadyVideo(g);
 const status=document.createElement('span');
-status.className='video-status '+((hasServerVid||hasLocalVid||hasLinkVid)?'status-ready':'status-empty');
+status.className='video-status '+(ready?'status-ready':'status-empty');
 status.id='status_'+g.id;
-status.textContent=(hasLinkVid||hasServerVid||hasLocalVid)?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
-
+status.textContent=ready?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
 box.append(status);
-if(ACTIVE_ROLE==='admin'){
-const label=document.createElement('label');
-label.className='file-label';
-label.htmlFor='file_'+g.id;
-label.textContent=hasLinkVid?'📁 Ganti Video':'📁 Pasang Video';
-
-const file=document.createElement('input');
-file.type='file';
-file.accept='video/*';
-file.id='file_'+g.id;
-file.className='hidden-file';
-file.addEventListener('change',e=>uploadGiftVideo(g.id,e));
-box.append(label,file);
 }
 
 const fire=document.createElement('button');
@@ -1097,23 +1040,6 @@ fire.className='btn-fire-gift';
 fire.textContent='🚀 KIRIM GIFT';
 fire.onclick=()=>triggerGift(g.id);
 box.append(fire);
-}else{
-const fire=document.createElement('button');
-fire.type='button';
-fire.className='btn-fire-gift';
-fire.textContent='🚀 KIRIM GIFT';
-fire.onclick=()=>triggerGift(g.id);
-box.append(fire);
-}
-
-if(ACTIVE_ROLE==='admin'&&!GIFTS_DATABASE.some(x=>x.id===g.id)){
-const del=document.createElement('button');
-del.type='button';
-del.className='gift-delete-btn';
-del.textContent='🗑 Hapus Gift';
-del.onclick=()=>deleteCustomGift(g.id);
-box.append(del);
-}
 
 return box;
 }
@@ -1125,8 +1051,8 @@ container.innerHTML='';
 container.style.display='block';
 
 const all=getAllGifts();
-const iconOnly=all.filter(g=>!isVideoGift(g));
-const videoGifts=all.filter(g=>isVideoGift(g));
+const iconOnly=all.filter(g=>!isVideoGiftSection(g));
+const videoGifts=all.filter(g=>isVideoGiftSection(g));
 
 const makeSection=(title)=>{
 const section=document.createElement('section');
@@ -1145,76 +1071,12 @@ const iconGrid=makeSection('GIFT TANPA VIDEO');
 const videoGrid=makeSection('GIFT DENGAN VIDEO');
 
 for(let i=0;i<iconOnly.length;i++){
-iconGrid.appendChild(buildGiftCard(iconOnly[i],i+1,false,false));
+iconGrid.appendChild(buildGiftCard(iconOnly[i],i+1));
 }
 
 for(let i=0;i<videoGifts.length;i++){
-const g=videoGifts[i];
-let hasServerVid=!!serverMediaMap['video_'+g.id];
-let hasLocalVid=false;
-if(!hasServerVid){
-try{hasLocalVid=!!(await getAsset('video_'+g.id))}catch(e){hasLocalVid=false}
+videoGrid.appendChild(buildGiftCard(videoGifts[i],i+1));
 }
-videoGrid.appendChild(buildGiftCard(g,i+1,hasServerVid,hasLocalVid));
-}
-}
-
-async function uploadGiftVideo(id,e){
-const file=e.target.files[0];if(!file)return;
-const status=document.getElementById('status_'+id);
-status.className='video-status status-loading';
-status.innerText=HAS_BACKEND_URL?'⏳ Mengunggah... 0%':'⏳ Menyimpan lokal...';
-try{
-const uploaded=await uploadMediaToServer('video_'+id,file,pct=>status.innerText=`⏳ Mengunggah... ${pct}%`);
-let savedLocal=false;
-if(uploaded)await deleteAsset('video_'+id);
-else savedLocal=await saveAsset('video_'+id,file);
-const ok=!!uploaded||savedLocal;
-status.className='video-status '+(ok?'status-ready':'status-empty');
-status.innerText=uploaded?'✅ Video Siap (Server)':(savedLocal?'✅ Video Siap (Lokal)':'❌ Gagal Menyimpan ('+(lastMediaUploadError||'error')+')');
-}finally{
-e.target.value='';
-}
-}
-
-async function addCustomGift(){
-const nameIn=document.getElementById('customGiftName');
-const name=(nameIn?nameIn.value.trim():'')||'Gift Custom';
-const coins=Math.max(0,parseInt(document.getElementById('customGiftCoins').value,10)||0);
-const icon=document.getElementById('customGiftIcon').value.trim();
-if(!icon){alert('Isi URL ikon gift!');return;}
-try{new URL(icon);}catch(e){alert('URL ikon tidak valid!');return;}
-const id='custom_'+Date.now(),gifts=getCustomGifts();
-gifts.push({id,name,coins,icon,videoEnabled:false});
-localStorage.setItem(getStorageKey('custom_tiktok_gifts'),JSON.stringify(gifts));
-if(nameIn)nameIn.value='';
-document.getElementById('customGiftCoins').value='0';
-document.getElementById('customGiftIcon').value='';
-syncConfigToServer();
-await renderGiftsUI();
-renderAutoGiftRulesList();
-updateAutoGiftRuleStatus();
-}
-
-async function deleteCustomGift(id){
-if(!confirm('Hapus gift ini?'))return;
-localStorage.setItem(getStorageKey('custom_tiktok_gifts'),JSON.stringify(getCustomGifts().filter(g=>g.id!==id)));
-await deleteAsset('video_'+id);
-if(HAS_BACKEND_URL){
-const delUrl=`${API_BASE}/api/media/${encodeURIComponent('video_'+id)}?room=${encodeURIComponent(ACTIVE_ROOM_ID)}`;
-try{await fetch(delUrl,{method:'DELETE'});}catch(e){}
-}
-const fallbackId=getAllGifts()[0]?.id||'gift_1';
-let ruleChanged=false;
-autoGiftRulesState=autoGiftRulesState.map(r=>{
-if(r.rewardId===id){ruleChanged=true;return{...r,rewardId:fallbackId};}
-return r;
-});
-if(ruleChanged)saveAutoGiftRule();
-else syncConfigToServer();
-await renderGiftsUI();
-renderAutoGiftRulesList();
-updateAutoGiftRuleStatus();
 }
 
 async function triggerGift(id,overrideSlot=null){
@@ -1222,16 +1084,8 @@ const gift=getAllGifts().find(g=>g.id===id);
 if(!gift)return;
 const targetSlot=overrideSlot!==null?parseInt(overrideSlot,10):parseInt(document.getElementById('targetSlotGift').value,10);
 const coins=Number(gift.coins||0);
-if(isVideoGift(gift)){
-const mediaKey='video_'+id;
-let meta=serverMediaMap[mediaKey];
-const video=!meta?await getAsset(mediaKey):null;
-if(HAS_BACKEND_URL&&!meta&&video instanceof Blob){
-const uploaded=await uploadMediaToServer(mediaKey,video);
-if(uploaded)meta=uploaded.media;
-}
-const src=meta?`/media/${encodeURIComponent(mediaKey)}?room=${encodeURIComponent(ACTIVE_ROOM_ID)}&v=${meta.updatedAt}`:(gift.video||'');
-const fallbackSrc=gift.video||'';
+const adminVideoUrl=typeof gift.video==='string'?gift.video.trim():'';
+if(adminVideoUrl){
 const payload={
 action:'PLAY_GIFT',
 giftId:id,
@@ -1239,16 +1093,29 @@ giftTitle:gift.name||'Gift',
 targetSlot,
 increment:coins,
 badgeImg:gift.icon,
-src,
-videoUrl:src,
-fallbackSrc,
+src:adminVideoUrl,
+videoUrl:adminVideoUrl,
+fallbackSrc:'',
 repeatEnd:true,
 iconOnly:false,
 showGiftVideo:true
 };
-sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:video||null},true);
+sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:null},true);
 }else{
-const payload={action:'PLAY_GIFT',giftId:id,giftTitle:gift.name||'Gift',targetSlot,increment:coins,badgeImg:gift.icon,iconOnly:true,showGiftVideo:false,repeatEnd:true,src:''};
+const payload={
+action:'PLAY_GIFT',
+giftId:id,
+giftTitle:gift.name||'Gift',
+targetSlot,
+increment:coins,
+badgeImg:gift.icon,
+iconOnly:true,
+showGiftVideo:false,
+repeatEnd:true,
+src:'',
+videoUrl:'',
+fallbackSrc:''
+};
 sendStudioAction(payload,{type:'PLAY_GIFT',...payload,videoBlob:null},true);
 }
 }
@@ -1268,7 +1135,7 @@ return active;
 function getRandomIconGift1to30(){
 const pool=getAllGifts().filter(g=>{
 const c=Number(g.coins||0);
-const noVideo=!isVideoGift(g);
+const noVideo=!isVideoGiftSection(g);
 return noVideo&&c>=1&&!!g.icon;
 });
 if(!pool.length)return null;
@@ -1371,8 +1238,8 @@ return{enabled:false,rules:[{minCoins:1,maxCoins:10,rewardId:'catalog_109'}]};
 
 function giftSelectOptionsHTML(selectedId){
 const all=getAllGifts();
-const iconOnly=all.filter(g=>!isVideoGift(g));
-const videoGifts=all.filter(g=>isVideoGift(g));
+const iconOnly=all.filter(g=>!isVideoGiftSection(g));
+const videoGifts=all.filter(g=>isVideoGiftSection(g));
 const iconOptions=iconOnly.map((g,idx)=>`<option value="${escapeHTML(g.id)}" ${g.id===selectedId?'selected':''}>#${idx+1} ${escapeHTML(g.name||'Gift')} — ${Number(g.coins||0).toLocaleString('id-ID')} koin (Ikon)</option>`).join('');
 const videoOptions=videoGifts.map((g,idx)=>`<option value="${escapeHTML(g.id)}" ${g.id===selectedId?'selected':''}>#${idx+1} ${escapeHTML(g.name||'Gift')} — ${Number(g.coins||0).toLocaleString('id-ID')} koin (Video)</option>`).join('');
 return `<optgroup label="🖼️ GIFT TANPA VIDEO — IKON SAJA">${iconOptions}</optgroup><optgroup label="🎬 GIFT DENGAN VIDEO (#1–#15)">${videoOptions}</optgroup>`;
@@ -1426,7 +1293,7 @@ fMax.append(lMax,maxIn);
 const iconPreview=document.createElement('img');
 iconPreview.className='rule-icon-preview';
 iconPreview.referrerPolicy='no-referrer';
-const matchedGift=all.find(g=>g.id===r.rewardId)||all.find(g=>!isVideoGift(g))||all[0];
+const matchedGift=all.find(g=>g.id===r.rewardId)||all.find(g=>!isVideoGiftSection(g))||all[0];
 iconPreview.src=matchedGift?matchedGift.icon:'';
 iconPreview.alt='Ikon Gift';
 
@@ -1461,7 +1328,7 @@ function addAutoGiftRangeRule(){
 const last=autoGiftRulesState[autoGiftRulesState.length-1]||{minCoins:1,maxCoins:10,rewardId:'catalog_109'};
 const nextMin=Number(last.maxCoins||10)+1,nextMax=nextMin+9;
 const all=getAllGifts();
-const ordered=[...all.filter(g=>!isVideoGift(g)),...all.filter(g=>isVideoGift(g))];
+const ordered=[...all.filter(g=>!isVideoGiftSection(g)),...all.filter(g=>isVideoGiftSection(g))];
 const nextGift=ordered[Math.min(autoGiftRulesState.length,ordered.length-1)]?.id||'gift_1';
 autoGiftRulesState.push({minCoins:nextMin,maxCoins:nextMax,rewardId:nextGift});
 renderAutoGiftRulesList();
@@ -1670,7 +1537,7 @@ setTikTokSearchStatus('Semua kotak berhasil dikosongkan.','#10b981');
 async function resolveActiveMemberRoom(){
 let meUser='',meRole='';
 try{
-const r=await fetch('/api/me',{cache:'no-store'});
+const r=await fetch('/api/me?_='+Date.now(),{cache:'no-store'});
 if(r.status===401||r.status===403){
 kickMemberToLogin();
 return;
@@ -1726,7 +1593,7 @@ kickMemberExpired();
 async function checkMemberSessionAlive(){
 if(kickedOut)return;
 try{
-const r=await fetch('/api/me',{cache:'no-store',credentials:'same-origin'});
+const r=await fetch('/api/me?_='+Date.now(),{cache:'no-store',credentials:'same-origin'});
 const d=await r.json().catch(()=>({}));
 if(r.status===401||r.status===403||(d&&d.kicked)){
 if(d&&d.expired)kickMemberExpired();
