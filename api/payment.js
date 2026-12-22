@@ -1,11 +1,17 @@
 const crypto = require('crypto');
 const { readDb, writeDb } = require('../lib/db');
-const { uploadImageToRailway } = require('../lib/media');
+const { uploadImageToRailway, notifyPaymentRealtime } = require('../lib/media');
 
-const PRICE_PER_DAY = 50000;
-const HOURS_PER_DAY = 24;
-const MAX_PROOF_LEN = 160000;
 const MAX_HISTORY = 12;
+
+function getPricing(settings) {
+  const p = settings && typeof settings.pricing === 'object' ? settings.pricing : {};
+  const price = Math.max(1000, Math.round(Number(p.price) || 50000));
+  const durationValue = Math.max(1, Math.min(365, Math.floor(Number(p.durationValue) || 24)));
+  const durationUnit = p.durationUnit === 'days' ? 'days' : 'hours';
+  const hoursPerPack = durationUnit === 'days' ? durationValue * 24 : durationValue;
+  return { price, durationValue, durationUnit, hoursPerPack };
+}
 
 function cleanDeviceId(v) {
   return String(v || '').trim().slice(0, 160);
@@ -15,16 +21,19 @@ function makeRoomId() {
   return 'device_' + crypto.randomBytes(6).toString('hex');
 }
 
-function calcDuration(amount) {
+function calcPack(amount, pricing) {
   const num = Number(amount);
-  if (!Number.isFinite(num) || num < PRICE_PER_DAY) return null;
-  const days = Math.floor(num / PRICE_PER_DAY);
-  if (days < 1 || days > 365) return null;
+  if (!Number.isFinite(num) || num < pricing.price) return null;
+  const packs = Math.floor(num / pricing.price);
+  if (packs < 1 || packs > 1000) return null;
+  const hours = packs * pricing.hoursPerPack;
+  const days = Math.round((hours / 24) * 100) / 100;
   return {
-    amount: days * PRICE_PER_DAY,
+    packs,
+    amount: packs * pricing.price,
     rawAmount: Math.round(num),
-    days,
-    hours: days * HOURS_PER_DAY
+    hours,
+    days
   };
 }
 
@@ -37,6 +46,7 @@ function pruneOldPayments(payments) {
     .map(p => {
       const copy = { ...p };
       delete copy.proofImage;
+      delete copy.proofKey;
       return copy;
     });
   return [...pending, ...others];
@@ -49,6 +59,7 @@ module.exports = async (req, res) => {
     db.payments = Array.isArray(db.payments) ? db.payments : [];
     db.members = Array.isArray(db.members) ? db.members : [];
     db.settings = db.settings || {};
+    const pricing = getPricing(db.settings);
     const now = Date.now();
 
     if (req.method === 'GET') {
@@ -84,14 +95,15 @@ module.exports = async (req, res) => {
 
       return res.status(200).json({
         ok: true,
-        pricePerDay: PRICE_PER_DAY,
-        hoursPerDay: HOURS_PER_DAY,
+        pricing,
+        pricePerDay: pricing.price,
+        hoursPerDay: pricing.hoursPerPack,
         qrisImage: typeof db.settings.qrisImage === 'string' ? db.settings.qrisImage : '',
         status,
         expiresAt: active ? active.expiresAt : (existingMember?.expiresAt || p?.expiresAt || null),
         pendingAmount: p && p.status === 'pending' ? p.amount : null,
+        pendingHours: p && p.status === 'pending' ? (p.hours || pricing.hoursPerPack) : null,
         pendingDays: p && p.status === 'pending' ? (p.days || 1) : null,
-        pendingHours: p && p.status === 'pending' ? (p.hours || 24) : null,
         serverTime: now
       });
     }
@@ -116,13 +128,16 @@ module.exports = async (req, res) => {
       }
       const pending = db.payments.find(p => p.deviceId === deviceId && p.status === 'pending');
       if (pending) {
-        return res.status(409).json({ error: 'Bukti transfer Anda masih menunggu ACC admin.' });
+        return res.status(409).json({ error: 'Bukti transfer Anda masih menunggu pemeriksaan admin.' });
       }
 
-      const dur = calcDuration(body.amount);
-      if (!dur) {
+      const pack = calcPack(body.amount, pricing);
+      if (!pack) {
+        const unitLabel = pricing.durationUnit === 'days'
+          ? `${pricing.durationValue} hari`
+          : `${pricing.durationValue} jam`;
         return res.status(400).json({
-          error: 'Minimal transfer Rp50.000 (1 hari / 24 jam). Kelipatan Rp50.000 menambah 24 jam.'
+          error: `Minimal transfer Rp${pricing.price.toLocaleString('id-ID')} (${unitLabel}).`
         });
       }
 
@@ -148,16 +163,16 @@ module.exports = async (req, res) => {
         proofKey,
         deviceId,
         device: {
-          model: String(info.model || 'Tidak diketahui').slice(0, 100),
-          os: String(info.os || 'Tidak diketahui').slice(0, 100),
+          model: String(info.model || 'Perangkat').slice(0, 100),
+          os: String(info.os || '-').slice(0, 100),
           screen: String(info.screen || '').slice(0, 40),
           userAgent: String(info.userAgent || '').slice(0, 300)
         },
         roomId: existingMember?.roomId || makeRoomId(),
-        amount: dur.amount,
-        rawAmount: dur.rawAmount,
-        days: dur.days,
-        hours: dur.hours,
+        amount: pack.amount,
+        rawAmount: pack.rawAmount,
+        hours: pack.hours,
+        days: pack.days,
         proofImage,
         status: 'pending',
         createdAt: new Date(now).toISOString()
@@ -167,13 +182,22 @@ module.exports = async (req, res) => {
       db.payments = pruneOldPayments(db.payments);
       await writeDb(db);
 
+      // Push realtime 0 detik ke dashboard admin!
+      await notifyPaymentRealtime({
+        event: 'new_payment',
+        deviceId,
+        status: 'pending',
+        amount: p.amount,
+        durationHours: p.hours
+      });
+
       return res.status(200).json({
         ok: true,
         paymentId: p.id,
         amount: p.amount,
-        days: p.days,
         hours: p.hours,
-        message: `Bukti transfer Rp${p.amount.toLocaleString('id-ID')} (${p.days} hari / ${p.hours} jam) terkirim. Menunggu ACC admin.`
+        days: p.days,
+        message: `Bukti transfer Rp${p.amount.toLocaleString('id-ID')} (${p.hours} jam) terkirim.`
       });
     }
 
@@ -197,6 +221,7 @@ module.exports = async (req, res) => {
       else if (existingMember) status = 'expired';
       return res.status(200).json({
         status,
+        pricing,
         expiresAt: active ? active.expiresAt : (existingMember?.expiresAt || p?.expiresAt || null),
         serverTime: now
       });
