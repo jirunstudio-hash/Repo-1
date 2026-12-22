@@ -1,10 +1,11 @@
 const crypto = require('crypto');
 const { readDb, writeDb } = require('../lib/db');
+const { uploadImageToRailway } = require('../lib/media');
 
 const PRICE_PER_DAY = 50000;
 const HOURS_PER_DAY = 24;
 const MAX_PROOF_LEN = 160000;
-const MAX_HISTORY = 25;
+const MAX_HISTORY = 12;
 
 function cleanDeviceId(v) {
   return String(v || '').trim().slice(0, 160);
@@ -125,21 +126,26 @@ module.exports = async (req, res) => {
         });
       }
 
-      const proofImage = String(body.proofImage || '').trim();
-      if (!proofImage) {
+      const rawProof = String(body.proofImage || '').trim();
+      if (!rawProof) {
         return res.status(400).json({ error: 'Wajib upload foto bukti transfer terlebih dahulu.' });
       }
-      if (!proofImage.startsWith('data:image/jpeg;base64,') || proofImage.length > MAX_PROOF_LEN) {
+      if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(rawProof)) {
         return res.status(400).json({
-          error: 'Foto bukti transfer tidak valid atau terlalu besar. Pilih ulang foto agar dikompres otomatis.'
+          error: 'Format foto bukti transfer tidak valid. Gunakan JPG, PNG, atau WEBP.'
         });
       }
+
+      const paymentId = crypto.randomUUID();
+      const proofKey = 'proof_' + paymentId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+      const proofImage = await uploadImageToRailway(proofKey, rawProof);
 
       const info = body.device && typeof body.device === 'object' ? body.device : {};
       const existingMember = db.members.find(m => m.deviceId === deviceId && !m.vip);
 
       const p = {
-        id: crypto.randomUUID(),
+        id: paymentId,
+        proofKey,
         deviceId,
         device: {
           model: String(info.model || 'Tidak diketahui').slice(0, 100),
