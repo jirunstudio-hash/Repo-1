@@ -24,7 +24,11 @@ module.exports = async (req, res) => {
 
     if (deviceId) {
       const cleanDev = String(deviceId).trim();
-      m = (db.members || []).find(x => x.deviceId === cleanDev && !x.vip);
+      const matches = (db.members || []).filter(x => x.deviceId === cleanDev && !x.vip);
+      m =
+        matches.find(x => x.active && x.expiresAt && Date.parse(x.expiresAt) > now) ||
+        matches[0] ||
+        null;
       if (!m || !m.active || !m.expiresAt || Date.parse(m.expiresAt) <= now) {
         return res.status(401).json({
           error: 'Perangkat belum di-ACC admin atau waktu akses sudah habis.',
@@ -36,7 +40,7 @@ module.exports = async (req, res) => {
         return res.status(400).json({ error: 'Masukkan perangkat yang sudah disetujui.' });
       }
       m = (db.members || []).find(
-        x => x.username.toLowerCase() === String(username).trim().toLowerCase()
+        x => String(x.username || '').toLowerCase() === String(username).trim().toLowerCase()
       );
       if (
         !m ||
@@ -63,7 +67,14 @@ module.exports = async (req, res) => {
 
     cookie(
       res,
-      sign({ role: 'member', id: m.id, username: m.username, roomId: m.roomId, exp: expMs }),
+      sign({
+        role: 'member',
+        id: m.id,
+        username: m.username,
+        roomId: m.roomId,
+        deviceId: m.deviceId || '',
+        exp: expMs
+      }),
       maxAgeSeconds
     );
 
