@@ -539,6 +539,7 @@ if(memPc.remoteDescription)await memPc.addIceCandidate(new RTCIceCandidate(data.
 else memIceQueue.push(data.candidate);
 return;
 }
+if(data.type==='GIFTS_UPDATED'){loadAdminGiftConfig(true);return;}
 if(data.type==='SWITCH_CAMERA'&&memMediaActive){
 const target=data.facing==='environment'?'environment':'user';
 await startMemberCameraAndMic(target).catch(()=>{});
@@ -941,21 +942,21 @@ sendStudioAction({action:'RESET_HOST_MEDIA'},{type:'RESET_HOST_MEDIA'},true);
 }
 
 const GIFTS_DATABASE=[
-{id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',name:'Api Naga',videoEnabled:true},
-{id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',name:'Fire Phoenix',videoEnabled:true},
-{id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'https://c.top4top.io/m_3992yzmhz1.mp4',name:'Singa',videoEnabled:true},
-{id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'https://f.top4top.io/m_3992v1c0f1.mp4',name:'Pegasus',videoEnabled:true},
-{id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'https://g.top4top.io/m_3992uu1v41.mp4',name:'Petir Merah',videoEnabled:true},
-{id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'https://i.top4top.io/m_39926ckgp1.mp4',name:'Rust vs World',videoEnabled:true},
-{id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'https://j.top4top.io/m_3992p5f111.mp4',name:'Sam di Kota Baru',videoEnabled:true},
-{id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'https://k.top4top.io/m_3992b19u31.mp4',name:'Thunder Falcon',videoEnabled:true},
-{id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992mp44z1.mp4',name:'Trisula Pemanggil Pasang',videoEnabled:true},
-{id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'https://d.top4top.io/m_3992l16n21.mp4',name:'TikTok Universe',videoEnabled:true},
-{id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'https://f.top4top.io/m_39929oeav1.mp4',name:'Rin the Snowborn',videoEnabled:true},
-{id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'https://g.top4top.io/m_3992lki2v1.mp4',name:"Yuki's Vigilance",videoEnabled:true},
-{id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'https://i.top4top.io/m_3992avibe1.mp4',name:'Scion of the Sea',videoEnabled:true},
-{id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'https://j.top4top.io/m_39926qe011.mp4',name:'Snowmoon Parasol',videoEnabled:true},
-{id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'https://d.top4top.io/m_3992l6s0v1.mp4',name:'Villainy Slain',videoEnabled:true},
+{id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'',name:'Api Naga',videoEnabled:true},
+{id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'',name:'Fire Phoenix',videoEnabled:true},
+{id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'',name:'Singa',videoEnabled:true},
+{id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'',name:'Pegasus',videoEnabled:true},
+{id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'',name:'Petir Merah',videoEnabled:true},
+{id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'',name:'Rust vs World',videoEnabled:true},
+{id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'',name:'Sam di Kota Baru',videoEnabled:true},
+{id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'',name:'Thunder Falcon',videoEnabled:true},
+{id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'',name:'Trisula Pemanggil Pasang',videoEnabled:true},
+{id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'',name:'TikTok Universe',videoEnabled:true},
+{id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'',name:'Rin the Snowborn',videoEnabled:true},
+{id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'',name:"Yuki's Vigilance",videoEnabled:true},
+{id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'',name:'Scion of the Sea',videoEnabled:true},
+{id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'',name:'Snowmoon Parasol',videoEnabled:true},
+{id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'',name:'Villainy Slain',videoEnabled:true},
 {id:'catalog_109',name:'Jari Hati',coins:5,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a4c4dc437fd3a6632aba149769491f49.png~tplv-obj.webp',videoEnabled:false},
 {id:'catalog_110',name:'Rosa',coins:10,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/eb77ead5c3abb6da6034d3cf6cfeb438~tplv-obj.webp',videoEnabled:false},
 {id:'catalog_111',name:'Bagus sekali!',coins:15,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/075e206d6da035f10ff5f8fecd82abcc.png~tplv-obj.webp',videoEnabled:false},
@@ -1070,7 +1071,7 @@ const hasLinkVid=!hasServerVid&&!hasLocalVid&&!!g.video;
 const status=document.createElement('span');
 status.className='video-status '+((hasServerVid||hasLocalVid||hasLinkVid)?'status-ready':'status-empty');
 status.id='status_'+g.id;
-status.textContent=(hasLinkVid||hasServerVid||hasLocalVid)?'✅ Siap Pakai':'⏳ Belum Diisi Admin';
+status.textContent=(hasLinkVid||hasServerVid||hasLocalVid)?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
 
 box.append(status);
 if(ACTIVE_ROLE==='admin'){
