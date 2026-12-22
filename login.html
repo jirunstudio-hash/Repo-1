@@ -638,7 +638,7 @@ h1{
       data = canvas.toDataURL('image/jpeg', q);
       if (data.length <= 120000) break;
     }
-    if (data.length > 155000) {
+    if (data.length > 1200000) {
       throw new Error('Ukuran foto terlalu besar. Coba screenshot bukti transfer atau pilih foto lain.');
     }
     return data;
