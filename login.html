@@ -682,7 +682,7 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     if (await checkExistingSession()) return;
     connectRealtimeWS();
     await checkPaymentStatus(true);
-    setInterval(() => checkPaymentStatus(false), 1800);
+    setInterval(() => { if (!document.hidden) checkPaymentStatus(false); }, 15000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) checkPaymentStatus(true);
     });
