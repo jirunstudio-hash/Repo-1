@@ -595,9 +595,12 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <div>
           <span class="eyebrow">GIFT VIDEO MANAGER</span>
           <h2>Kelola Video Gift (Auction)</h2>
-          <p>Upload video animasi gift langsung dari galeri HP/PC (maks 100 MB). Tersimpan otomatis dan langsung siap pakai di auction.html member.</p>
+          <p>Semua video awalnya kosong. Hanya Admin di sini yang bisa upload, hapus, atau tambah gift — otomatis tersinkron ke Auction Member &amp; Admin.</p>
         </div>
-        <button class="action-btn emerald" type="button" id="saveGiftVideosBtn">Simpan Semua Video Gift</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="action-btn rose" type="button" id="clearAllGiftVideosBtn">Kosongkan Semua Video</button>
+          <button class="action-btn emerald" type="button" id="saveGiftVideosBtn">Simpan Semua Video Gift</button>
+        </div>
       </div>
       <div style="padding:14px 20px 18px">
         <div id="giftAdminList" style="display:grid;gap:10px">Memuat daftar gift…</div>
@@ -994,9 +997,12 @@ function normalizeMember(raw, idx) {
 }
 
 async function api(path, body) {
-  const r = await fetch(path, {
+  const sep = path.includes('?') ? '&' : '?';
+  const url = body ? path : `${path}${sep}_=${Date.now()}`;
+  const r = await fetch(url, {
     method: body ? 'POST' : 'GET',
     credentials: 'same-origin',
+    cache: 'no-store',
     headers: body ? { 'Content-Type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined
   });
@@ -1148,7 +1154,7 @@ function stopLivePolling() {
 async function pollLiveStatusRealtime() {
   if (document.hidden || $('panel').classList.contains('hidden') || !membersData.length) return;
   try {
-    const r = await fetch(`${BACKEND_URL}/api/rooms-status`, { cache: 'no-store' });
+    const r = await fetch(`${BACKEND_URL}/api/rooms-status?_=${Date.now()}`, { cache: 'no-store' });
     if (!r.ok) return;
     const d = await r.json();
     applyRoomsStatus(d?.rooms || {}, d?.locations || {}, d?.deviceLocks || {});
@@ -1657,6 +1663,16 @@ initDashboard();
     return d;
   };
 
+  function notifyPaymentRealtime(deviceId, status, extra = {}) {
+    if (!deviceId) return;
+    fetch(`${BACKEND_URL}/api/payment-notify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ deviceId, status, ...extra })
+    }).catch(() => {});
+  }
+
   function fmtCountdown(ms) {
     if (ms <= 0) return 'Waktu HABIS';
     const s = Math.floor(ms / 1000);
@@ -1783,6 +1799,12 @@ initDashboard();
     const res = await postAdminApi({ action: 'save_gift_videos', giftVideos: giftVideosState, customGifts: customGiftsState });
     giftVideosState = res.giftVideos || {};
     customGiftsState = res.customGifts || [];
+    fetch(`${BACKEND_URL}/api/gifts-notify`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ updatedAt: new Date().toISOString() })
+    }).catch(() => {});
     if ($('giftAdminMsg')) $('giftAdminMsg').textContent = msgOk || '✅ Vidio Telah Siap & langsung aktif di member!';
     toast(msgOk || 'Vidio Telah Siap!');
   }
@@ -1913,7 +1935,7 @@ initDashboard();
 
   const loadPayments = async () => {
     try {
-      const r = await fetch('/api/admin', { credentials: 'same-origin', cache: 'no-store' });
+      const r = await fetch(`/api/admin?_=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
       if (d.serverTime) serverOffsetMs = Number(d.serverTime) - Date.now();
@@ -2013,6 +2035,7 @@ initDashboard();
           try {
             const chosenHours = Math.max(1, Math.floor(Number(hrsInp.value) || hrs));
             await postAdminApi({ action: 'approve_payment', id: p.id, hours: chosenHours });
+            notifyPaymentRealtime(p.deviceId, 'approved', { amount: p.amount, durationHours: chosenHours });
             row.remove();
             toast(`Diterima (${chosenHours} jam) — member langsung masuk!`);
             if (typeof load === 'function') load();
@@ -2032,8 +2055,9 @@ initDashboard();
           no.disabled = true;
           try {
             await postAdminApi({ action: 'reject_payment', id: p.id });
+            notifyPaymentRealtime(p.deviceId, 'rejected', { amount: p.amount });
             row.remove();
-            toast('Pembayaran ditolak — member langsung diblokir.');
+            toast('Pembayaran ditolak — member langsung ditolak.');
             loadPayments();
           } catch (e) {
             toast(e.message, true);
@@ -2134,6 +2158,27 @@ initDashboard();
       } finally {
         btn.disabled = false;
         btn.textContent = 'Simpan Semua Video Gift';
+      }
+    };
+  }
+
+  if ($('clearAllGiftVideosBtn')) {
+    $('clearAllGiftVideosBtn').onclick = async () => {
+      const btn = $('clearAllGiftVideosBtn');
+      btn.disabled = true;
+      btn.textContent = 'Mengosongkan…';
+      try {
+        const allIds = [...DEFAULT_GIFTS.map(g => g.id), ...customGiftsState.map(g => g.id)];
+        await Promise.all(allIds.map(id => deleteVideoFromRailway('gift_' + id)));
+        giftVideosState = {};
+        customGiftsState = customGiftsState.map(g => ({ ...g, video: '', videoEnabled: false }));
+        await persistGiftVideos('Semua video gift dikosongkan!');
+        renderGiftEditor();
+      } catch (e) {
+        toast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Kosongkan Semua Video';
       }
     };
   }
