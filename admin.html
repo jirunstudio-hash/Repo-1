@@ -49,7 +49,7 @@ body::before{
     radial-gradient(700px circle at 50% 96%,rgba(99,102,241,.11),transparent 65%);
 }
 
-button,input{font:inherit;max-width:100%}
+button,input,select{font:inherit;max-width:100%}
 button{cursor:pointer;border:0;background:none;color:inherit}
 .hidden{display:none!important}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-variant-numeric:tabular-nums}
@@ -65,6 +65,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{border-color:rgba(225,29,72,.35);color:var(--red);background:#fff1f2}
 
 .login-screen{
   min-height:100dvh;width:100%;
@@ -183,13 +184,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   padding:14px;margin-bottom:14px;
   box-shadow:var(--shadow-sm);
 }
-.composer-top{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  margin-bottom:10px;
-}
-.composer-top h2{font-size:14px;font-weight:800;color:var(--ink)}
-.composer-top span{font-size:11px;color:var(--muted)}
-.composer-grid{display:grid;grid-template-columns:1fr;gap:8px}
 .submit-btn{
   padding:11.5px 16px;border-radius:12px;
   background:var(--lovable);color:#ffffff;
@@ -200,12 +194,10 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .submit-btn:hover{filter:brightness(1.05)}
 .submit-btn:active{transform:scale(.985)}
 .submit-btn:disabled{opacity:.5;cursor:not-allowed}
-#msg{margin-top:8px;font-size:12px;font-weight:650;color:var(--red)}
-#msg.ok{color:var(--green)}
 
 .list-bar{
   display:flex;align-items:center;justify-content:space-between;
-  gap:8px;flex-wrap:wrap;margin-bottom:10px;
+  gap:8px;flex-wrap:wrap;margin:16px 0 10px;
 }
 .list-bar-title{font-size:13px;font-weight:800;color:var(--muted)}
 .segmented{
@@ -279,12 +271,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   background:var(--red-tint);color:var(--red);
   border-color:rgba(225,29,72,.24);
 }
-.mini-btn.maps{
-  background:var(--blue-tint);color:var(--blue);
-  border-color:rgba(37,99,235,.24);
-}
 
-/* DEVICE & CAMERA STRIP */
 .device-strip{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   padding:8px 10px;border-radius:12px;
@@ -298,34 +285,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .device-strip:not(.locked) .device-title{color:var(--muted);font-weight:650}
 .device-sub{display:block;font-size:11.5px;color:var(--ink);overflow-wrap:anywhere}
 
-.cam-strip{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding:8px 10px;border-radius:12px;
-  background:var(--surface-soft);border:1px solid var(--line);
-}
-.cam-strip.active{
-  background:#ecfdf5;border-color:rgba(5,150,105,.25);
-}
-.cam-meta{min-width:0;flex:1}
-.cam-title{display:block;font-size:11.5px;font-weight:750;color:var(--muted)}
-.cam-strip.active .cam-title{color:var(--green);font-weight:800}
-
-/* LOCATION STRIP */
-.loc-strip{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding:8px 10px;border-radius:12px;
-  background:#eff6ff;border:1px solid rgba(37,99,235,.18);
-}
-.loc-strip.empty{
-  background:var(--surface-soft);border-color:var(--line);
-}
-.loc-meta{min-width:0;flex:1}
-.loc-title{display:block;font-size:11px;font-weight:800;color:#1e40af}
-.loc-strip.empty .loc-title{color:var(--muted);font-weight:650}
-.loc-coords{display:block;font-size:11.5px;color:#1d4ed8;overflow-wrap:anywhere}
-.loc-ops{display:flex;gap:5px;flex-shrink:0}
-
-/* ACTIVE LIVE TIKTOK BANNER */
 .live-wrap{
   display:flex;flex-direction:column;gap:7px;
   padding:8px 10px;border-radius:12px;
@@ -414,7 +373,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 }
 .foot-note{text-align:center;color:var(--faint);font-size:10.5px;letter-spacing:.5px;padding:18px 8px 4px}
 
-/* LIVE WATCH MODAL */
 .watch-modal{
   position:fixed;inset:0;z-index:80;
   display:flex;align-items:center;justify-content:center;
@@ -440,7 +398,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   position:relative;width:100%;aspect-ratio:9/14;max-height:66dvh;
   background:#09090d;display:flex;align-items:center;justify-content:center;
 }
-.watch-stage.cam-stage{aspect-ratio:4/3}
 .watch-video{
   width:100%;height:100%;object-fit:contain;background:#000;display:block;
 }
@@ -464,20 +421,17 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   .page-head h1{font-size:25px}
   .head-actions{display:flex;width:auto}
   .head-actions .action-btn:first-child{grid-column:auto}
-  .composer-grid{grid-template-columns:1fr 1fr auto;align-items:center}
   .members-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 }
 @media(min-width:1120px){
   .members-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
-/* Premium payment dashboard */
 .payment-console{padding:0!important;overflow:hidden;border:1px solid rgba(99,102,241,.14)!important;background:linear-gradient(145deg,#fff 0%,#fbfbff 100%)!important;box-shadow:0 18px 48px rgba(31,41,88,.07)!important}
 .payment-console-head{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:23px 25px;border-bottom:1px solid #edf0f7;background:radial-gradient(circle at 95% 0%,rgba(139,92,246,.12),transparent 38%),#fff}
 .payment-console-head h2{margin:4px 0 3px;font-size:20px;font-weight:850;letter-spacing:-.4px;color:#171a2b}.payment-console-head p,.pending-heading p{margin:0;color:#7b8498;font-size:12px}.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.4px;color:#7c3aed}.payment-live{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:999px;background:#ecfdf5;color:#047857;font-size:11px;font-weight:800;white-space:nowrap}.payment-live i{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px #d1fae5}
-.payment-console-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(250px,.75fr);gap:14px;padding:17px 20px}.payment-setting-card{min-width:0;padding:17px;border:1px solid #edf0f6;border-radius:17px;background:#fff}.setting-title{display:flex;align-items:center;gap:11px;margin-bottom:15px}.setting-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#f2edff;color:#7546d8;font-size:22px;font-weight:900}.setting-title strong{display:block;color:#20243a;font-size:13px}.setting-title small{display:block;color:#8b93a5;font-size:11px;margin-top:2px}.upload-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:105px;border:1.5px dashed #c9c5ed;border-radius:14px;background:#faf9ff;color:#55516d;cursor:pointer;text-align:center}.upload-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload-symbol{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#eee9ff;color:#7546d8;font-size:21px}.upload-drop strong{font-size:12px}.upload-drop small{font-size:10px;color:#9296a8}.qris-preview-wrap{display:flex;align-items:center;justify-content:center;min-height:130px;margin-top:12px;padding:10px;border:1px solid #edf0f6;border-radius:13px;background:repeating-linear-gradient(45deg,#fafbfe,#fafbfe 8px,#f5f6fa 8px,#f5f6fa 16px);color:#9aa1b1;font-size:11px}.qris-preview-wrap img{max-width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#fff}.payment-save{width:100%;margin-top:12px;min-height:42px}.contact-card .field-lbl{display:block;margin:20px 0 7px;font-size:11px;font-weight:800;color:#555d70}.contact-card .input{background:#f8f9fc;border-radius:11px}.payment-note{margin-top:13px;padding:10px;border-radius:10px;background:#f7f5ff;color:#77718f;font-size:10px}.pending-section{padding:18px 22px 22px;border-top:1px solid #edf0f7;background:#fcfcff}.pending-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.pending-heading h3{margin:0 0 3px;font-size:14px;color:#20243a}.pending-tag{padding:6px 9px;border-radius:8px;background:#fff7ed;color:#c26112;font-size:10px;font-weight:850;white-space:nowrap}#pendingPayments:empty:after{content:'Tidak ada permintaan pembayaran yang menunggu.';display:block;padding:17px;border:1px dashed #e2e5ee;border-radius:12px;color:#9aa1b1;font-size:12px;text-align:center}
+.payment-console-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:14px;padding:17px 20px}.payment-setting-card{min-width:0;padding:17px;border:1px solid #edf0f6;border-radius:17px;background:#fff}.setting-title{display:flex;align-items:center;gap:11px;margin-bottom:15px}.setting-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#f2edff;color:#7546d8;font-size:18px;font-weight:900;flex-shrink:0}.setting-title strong{display:block;color:#20243a;font-size:13px}.setting-title small{display:block;color:#8b93a5;font-size:11px;margin-top:2px}.upload-drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:105px;border:1.5px dashed #c9c5ed;border-radius:14px;background:#faf9ff;color:#55516d;cursor:pointer;text-align:center}.upload-drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.upload-symbol{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#eee9ff;color:#7546d8;font-size:21px}.upload-drop strong{font-size:12px}.upload-drop small{font-size:10px;color:#9296a8}.qris-preview-wrap{display:flex;align-items:center;justify-content:center;min-height:130px;margin-top:12px;padding:10px;border:1px solid #edf0f6;border-radius:13px;background:repeating-linear-gradient(45deg,#fafbfe,#fafbfe 8px,#f5f6fa 8px,#f5f6fa 16px);color:#9aa1b1;font-size:11px}.qris-preview-wrap img{max-width:100%;max-height:190px;object-fit:contain;border-radius:8px;background:#fff}.payment-save{width:100%;margin-top:12px;min-height:42px}.contact-card .field-lbl{display:block;margin:12px 0 6px;font-size:11px;font-weight:800;color:#555d70}.contact-card .input{background:#f8f9fc;border-radius:11px}.payment-note{margin-top:10px;padding:10px;border-radius:10px;background:#f7f5ff;color:#77718f;font-size:11px;line-height:1.5}.pending-section{padding:18px 22px 22px;border-top:1px solid #edf0f7;background:#fcfcff}.pending-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.pending-heading h3{margin:0 0 3px;font-size:14px;color:#20243a}.pending-tag{padding:6px 9px;border-radius:8px;background:#fff7ed;color:#c26112;font-size:10px;font-weight:850;white-space:nowrap}#pendingPayments:empty:after{content:'Tidak ada permintaan pembayaran yang menunggu.';display:block;padding:17px;border:1px dashed #e2e5ee;border-radius:12px;color:#9aa1b1;font-size:12px;text-align:center}
 @media(max-width:700px){.payment-console-head{align-items:flex-start;flex-direction:column;padding:18px}.payment-console-grid{grid-template-columns:1fr;padding:12px}.pending-section{padding:15px 13px}.payment-live{align-self:flex-start}}
-
 </style>
 </head>
 
@@ -509,8 +463,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   </div>
 </div>
 
-</div>
-
 <section class="login-screen" id="login">
   <div class="login-card">
     <div class="login-brand">
@@ -524,7 +476,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <p>Kelola akses perangkat QRIS, bukti transfer, video gift Auction, status LIVE TikTok, dan overlay.</p>
     <label class="field-lbl" for="adminPass">Password Admin</label>
     <input id="adminPass" class="input" type="password" placeholder="Masukkan password admin" autocomplete="current-password">
-    <button class="btn-lovable-lg" id="loginBtn">Masuk Dashboard</button>
+    <button class="btn-lovable-lg" id="loginBtn" type="button">Masuk Dashboard</button>
     <div id="loginMsg"></div>
   </div>
 </section>
@@ -547,63 +499,96 @@ button{cursor:pointer;border:0;background:none;color:inherit}
     <div class="page-head">
       <div>
         <h1>Dashboard Admin</h1>
-        <p>ACC bukti transfer QRIS (Rp50.000 / 24 jam, kelipatan otomatis), atur video gift Auction, dan kelola overlay member.</p>
+        <p>ACC bukti transfer QRIS, atur harga &amp; durasi, kelola video gift Auction, dan pantau overlay member.</p>
       </div>
       <div class="head-actions">
-        <button class="action-btn emerald" id="openAdminAuction">Auction Admin</button>
-        <button class="action-btn" id="refresh">Refresh</button>
-        <button class="action-btn rose" id="logout">Keluar</button>
+        <button class="action-btn emerald" id="openAdminAuction" type="button">Auction Admin</button>
+        <button class="action-btn" id="refresh" type="button">Refresh</button>
+        <button class="action-btn rose" id="logout" type="button">Keluar</button>
       </div>
     </div>
 
     <section class="composer payment-console" id="paymentAdminPanel">
       <div class="payment-console-head">
-        <div><span class="eyebrow">PAYMENT CONTROL</span><h2>Pembayaran &amp; Aktivasi</h2><p>Kelola QRIS, kontak bantuan, dan persetujuan akses perangkat.</p></div>
+        <div>
+          <span class="eyebrow">PAYMENT CONTROL</span>
+          <h2>Pembayaran &amp; Aktivasi</h2>
+          <p>Kelola QRIS, tarif durasi, dan persetujuan akses perangkat.</p>
+        </div>
         <span class="payment-live"><i></i> Pemantauan aktif</span>
       </div>
+
       <div class="payment-console-grid">
         <div class="payment-setting-card">
-          <div class="setting-title"><span class="setting-icon">▦</span><div><strong>QRIS Pembayaran</strong><small>Gambar ini ditampilkan pada halaman login member.</small></div></div>
-          <label class="upload-drop" for="adminQrisFile"><span class="upload-symbol">＋</span><strong>Pilih gambar dari galeri</strong><small>JPG, PNG atau WEBP · otomatis dikompres</small><input id="adminQrisFile" type="file" accept="image/*"></label>
-          <div class="qris-preview-wrap"><img id="adminQrisPreview" alt="Pratinjau QRIS" style="display:none"><span id="adminQrisEmpty">Belum ada QRIS tersimpan</span></div>
+          <div class="setting-title">
+            <span class="setting-icon">▦</span>
+            <div>
+              <strong>QRIS Pembayaran</strong>
+              <small>Gambar ini ditampilkan pada halaman login member.</small>
+            </div>
+          </div>
+          <label class="upload-drop" for="adminQrisFile">
+            <span class="upload-symbol">＋</span>
+            <strong>Pilih gambar dari galeri</strong>
+            <small>JPG, PNG atau WEBP · otomatis dikompres</small>
+            <input id="adminQrisFile" type="file" accept="image/*">
+          </label>
+          <div class="qris-preview-wrap">
+            <img id="adminQrisPreview" alt="Pratinjau QRIS" style="display:none">
+            <span id="adminQrisEmpty">Belum ada QRIS tersimpan</span>
+          </div>
           <button class="submit-btn payment-save" type="button" id="saveAdminQris">Simpan QRIS</button>
           <button class="action-btn rose payment-save" type="button" id="deleteAdminQris" style="margin-top:8px">Hapus QRIS</button>
         </div>
+
         <div class="payment-setting-card contact-card">
-          <div class="setting-title"><span class="setting-icon">Rp</span><div><strong>Pengaturan Harga &amp; Durasi</strong><small>Ubah bebas (mis. 1 jam Rp30.000 atau 24 jam Rp50.000).</small></div></div>
-          <label class="field-lbl" for="priceInput" style="display:block;margin:8px 0 5px;font-size:11px;font-weight:800;color:#555d70">Harga (Rp)</label>
-          <input class="input" id="priceInput" type="number" min="1000" step="1000" value="50000" inputmode="numeric" style="background:#f8f9fc;border-radius:11px">
+          <div class="setting-title">
+            <span class="setting-icon">Rp</span>
+            <div>
+              <strong>Pengaturan Harga &amp; Durasi</strong>
+              <small>Ubah bebas (mis. 1 jam Rp30.000 atau 24 jam Rp50.000).</small>
+            </div>
+          </div>
+          <label class="field-lbl" for="priceInput">Harga (Rp)</label>
+          <input class="input" id="priceInput" type="number" min="1000" step="1000" value="50000" inputmode="numeric">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
             <div>
-              <label class="field-lbl" for="durValueInput" style="display:block;margin:0 0 5px;font-size:11px;font-weight:800;color:#555d70">Durasi</label>
-              <input class="input" id="durValueInput" type="number" min="1" max="365" value="24" inputmode="numeric" style="background:#f8f9fc;border-radius:11px">
+              <label class="field-lbl" for="durValueInput" style="margin-top:0">Durasi</label>
+              <input class="input" id="durValueInput" type="number" min="1" max="365" value="24" inputmode="numeric">
             </div>
             <div>
-              <label class="field-lbl" for="durUnitInput" style="display:block;margin:0 0 5px;font-size:11px;font-weight:800;color:#555d70">Satuan</label>
-              <select class="input" id="durUnitInput" style="background:#f8f9fc;border-radius:11px">
+              <label class="field-lbl" for="durUnitInput" style="margin-top:0">Satuan</label>
+              <select class="input" id="durUnitInput">
                 <option value="hours">Jam</option>
                 <option value="days">Hari</option>
               </select>
             </div>
           </div>
           <button class="submit-btn payment-save" type="button" id="savePricingBtn">Simpan Harga</button>
-          <div id="pricingMsg" class="payment-note" style="margin-top:10px;font-size:11.5px;color:#059669;font-weight:700">Aktif: Rp50.000 / 24 Jam</div>
-        </div>
-      </div>
-          <div class="payment-note" style="margin-top:4px;font-size:12px;line-height:1.65;color:#2f3649;background:#f3f4ff">
-            <b>Rp50.000</b> = 1 Hari (24 Jam)<br>
-            <b>Rp100.000</b> = 2 Hari (48 Jam)<br>
-            <b>Rp150.000</b> = 3 Hari (72 Jam)<br>
-            Dst. (kelipatan Rp50.000 = +24 jam)
+          <div id="pricingMsg" class="payment-note" style="color:#059669;font-weight:700">Aktif: Rp50.000 / 24 Jam</div>
+          <div class="payment-note" style="font-size:11.5px;line-height:1.6;color:#2f3649;background:#f3f4ff">
+            <b>Kelipatan otomatis berlaku:</b><br>
+            1x Tarif = 1x Durasi<br>
+            2x Tarif = 2x Durasi<br>
+            3x Tarif = 3x Durasi, dst.
           </div>
-          <div class="payment-note" style="margin-top:10px;font-size:11px;line-height:1.5">
-            Member wajib upload <b>foto bukti transfer</b>. Saat Anda klik ACC, perangkat member otomatis masuk tanpa username/password dan tanpa nomor WA. Saat waktu habis, member otomatis keluar.
+          <div class="payment-note">
+            Member wajib upload <b>foto bukti transfer</b>. Saat Anda klik Terima, perangkat member otomatis masuk tanpa username/password. Saat waktu habis, member otomatis keluar.
           </div>
         </div>
       </div>
-      <div class="pending-section"><div class="pending-heading"><div><h3>Permintaan Pembayaran</h3><p>Periksa perangkat sebelum memberikan akses 24 jam.</p></div><span class="pending-tag">ACC manual</span></div><div id="pendingPayments">Memuat permintaan…</div></div>
-    </section>
 
+      <div class="pending-section">
+        <div class="pending-heading">
+          <div>
+            <h3>Permintaan Pembayaran</h3>
+            <p>Periksa bukti transfer sebelum memberikan akses.</p>
+          </div>
+          <span class="pending-tag">ACC manual</span>
+        </div>
+        <div id="pendingPayments">Memuat permintaan…</div>
+      </div>
+    </section>
 
     <section class="composer payment-console" id="giftAdminPanel" style="margin-top:16px">
       <div class="payment-console-head">
@@ -632,7 +617,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <div id="giftAdminMsg" style="margin-top:10px;font-size:12px;font-weight:700;color:#059669"></div>
       </div>
     </section>
-    
+
     <section class="composer payment-console" id="liveFeedPanel" style="margin-top:16px">
       <div class="payment-console-head">
         <div>
@@ -658,6 +643,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <video id="giftVideoPreviewEl" controls playsinline style="max-width:85vw;max-height:74vh;border-radius:10px;background:#000"></video>
       </div>
     </div>
+
     <div id="proofZoomModal" class="watch-modal hidden" role="dialog" aria-modal="true" style="z-index:9999">
       <div style="background:#fff;border-radius:18px;padding:16px;max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.35)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
@@ -674,7 +660,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <button class="seg-btn active" data-filter="all" type="button">Semua</button>
         <button class="seg-btn" data-filter="active" type="button">Aktif</button>
         <button class="seg-btn" data-filter="live" type="button">LIVE</button>
-        
       </div>
     </div>
 
@@ -712,10 +697,6 @@ let activeMpegts = null;
 let currentWatchMember = null;
 let latencyChaseTimer = null;
 const scriptCache = new Map();
-
-let camPc = null;
-let camIceQueue = [];
-let activeCamMember = null;
 
 function loadExternalScript(src) {
   if (scriptCache.has(src)) return scriptCache.get(src);
@@ -801,7 +782,6 @@ function updateWatchModalHeader(member) {
 async function disconnectMemberLive(member, btn = null) {
   const roomId = member.roomId || member.username;
   const targetLabel = member.tiktok?.handle || member.username;
-  
 
   if (btn) btn.disabled = true;
   try {
@@ -822,7 +802,7 @@ async function disconnectMemberLive(member, btn = null) {
     notify(`LIVE ${targetLabel} diputuskan`);
     pollLiveStatusRealtime();
   } catch (err) {
-    notify(err.message || 'Gagal memutus koneksi LIVE');
+    notify(err.message || 'Gagal memutus koneksi LIVE', true);
   } finally {
     if (btn) btn.disabled = false;
   }
@@ -837,7 +817,7 @@ async function startHlsPlayer(roomId) {
   if (video.canPlayType('application/vnd.apple.mpegurl')) {
     video.src = hlsUrl;
     video.onplaying = () => setWatchStatus('', true);
-    video.onerror = () => setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+    video.onerror = () => setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "TikTok".');
     await video.play().catch(() => setWatchStatus('Klik Play pada video untuk memutar.'));
     return;
   }
@@ -846,7 +826,7 @@ async function startHlsPlayer(roomId) {
   if (!currentWatchMember || currentWatchMember.roomId !== roomId) return;
 
   if (!window.Hls || !window.Hls.isSupported()) {
-    setWatchStatus('Browser tidak mendukung player ini. Gunakan "Buka di TikTok".');
+    setWatchStatus('Browser tidak mendukung player ini. Gunakan tombol "TikTok".');
     return;
   }
 
@@ -863,7 +843,7 @@ async function startHlsPlayer(roomId) {
   });
   activeHls.on(window.Hls.Events.ERROR, (_, data) => {
     if (data && data.fatal) {
-      setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+      setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "TikTok".');
     }
   });
   video.onplaying = () => {
@@ -888,7 +868,7 @@ async function startFlvPlayer(roomId, allowHlsFallback = true) {
     if (allowHlsFallback) {
       await startHlsPlayer(roomId);
     } else {
-      setWatchStatus('Browser tidak mendukung stream FLV. Gunakan "Buka di TikTok".');
+      setWatchStatus('Browser tidak mendukung stream FLV. Gunakan tombol "TikTok".');
     }
     return;
   }
@@ -912,10 +892,10 @@ async function startFlvPlayer(roomId, allowHlsFallback = true) {
   activeMpegts.on(window.mpegts.Events.ERROR, () => {
     if (allowHlsFallback && currentWatchMember && currentWatchMember.roomId === roomId) {
       startHlsPlayer(roomId).catch(() => {
-        setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+        setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "TikTok".');
       });
     } else {
-      setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "Buka di TikTok".');
+      setWatchStatus('Stream gagal dimuat. Klik "Muat Ulang" atau "TikTok".');
     }
   });
   video.onplaying = () => {
@@ -943,109 +923,11 @@ async function openLiveViewer(member) {
       await startHlsPlayer(roomId);
     }
   } catch (err) {
-    setWatchStatus(err.message || 'Gagal memuat layar LIVE. Gunakan "Buka di TikTok".');
+    setWatchStatus(err.message || 'Gagal memuat layar LIVE. Gunakan tombol "TikTok".');
   }
-}
-
-function setCamStatus(text, hide = false) {
-  const el = $('camStatus');
-  el.textContent = text;
-  el.classList.toggle('hidden', hide);
-}
-
-function closeCamViewer() {
-  activeCamMember = null;
-  if (camPc) {
-    try { camPc.close(); } catch (_) {}
-    camPc = null;
-  }
-  camIceQueue = [];
-  const v = $('camVideo');
-  try {
-    v.pause();
-    v.srcObject = null;
-  } catch (_) {}
-  if ($('camModal')) $('camModal').classList.add('hidden');
-}
-
-function openCamViewer(member) {
-  if (!adminWs || adminWs.readyState !== WebSocket.OPEN) {
-    connectAdminWebSocket();
-    notify('Menghubungkan server realtime, coba sebentar lagi…');
-    return;
-  }
-  activeCamMember = member;
-  $('camModalName').textContent = `Kamera & Mic · ${member.username}`;
-  $('camModalSub').textContent = member.device?.model ? `${member.device.model} (${member.device.os || '-'})` : `Room: ${member.roomId}`;
-  $('camFacingTag').textContent = member.facing === 'environment' ? 'Kamera Belakang' : 'Kamera Depan';
-  setCamStatus('Meminta stream kamera & mikrofon member…');
-  $('camModal').classList.remove('hidden');
-
-  adminWs.send(JSON.stringify({
-    type: 'WEBRTC_REQUEST',
-    roomId: member.roomId || member.username
-  }));
-}
-
-async function handleCamOffer(roomId, offer) {
-  if (!activeCamMember || (activeCamMember.roomId || activeCamMember.username) !== roomId) return;
-  if (camPc) {
-    try { camPc.close(); } catch (_) {}
-    camPc = null;
-  }
-  camIceQueue = [];
-
-  camPc = new RTCPeerConnection({
-    iceServers: [
-      { urls: 'stun:stun.l.google.com:19302' },
-      { urls: 'stun:stun1.l.google.com:19302' }
-    ]
-  });
-
-  camPc.ontrack = ev => {
-    if (ev.streams && ev.streams[0]) {
-      const v = $('camVideo');
-      v.srcObject = ev.streams[0];
-      v.play().catch(() => setCamStatus('Klik Play pada video untuk memutar suara & kamera.'));
-      setCamStatus('', true);
-    }
-  };
-
-  camPc.onicecandidate = e => {
-    if (e.candidate && adminWs?.readyState === WebSocket.OPEN) {
-      adminWs.send(JSON.stringify({
-        type: 'WEBRTC_ICE',
-        roomId,
-        from: 'admin',
-        candidate: e.candidate
-      }));
-    }
-  };
-
-  await camPc.setRemoteDescription(new RTCSessionDescription(offer));
-  while (camIceQueue.length) {
-    await camPc.addIceCandidate(new RTCIceCandidate(camIceQueue.shift()));
-  }
-
-  const answer = await camPc.createAnswer();
-  await camPc.setLocalDescription(answer);
-  adminWs.send(JSON.stringify({
-    type: 'WEBRTC_ANSWER',
-    roomId,
-    answer
-  }));
-}
-
-function switchActiveMemberCamera(facing) {
-  if (!activeCamMember || !adminWs || adminWs.readyState !== WebSocket.OPEN) return;
-  const roomId = activeCamMember.roomId || activeCamMember.username;
-  adminWs.send(JSON.stringify({ type: 'SWITCH_CAMERA', roomId, facing }));
-  $('camFacingTag').textContent = facing === 'environment' ? 'Kamera Belakang' : 'Kamera Depan';
-  notify(facing === 'environment' ? 'Meminta Kamera Belakang…' : 'Meminta Kamera Depan…');
 }
 
 async function resetMemberDevice(member) {
-  
   try {
     const r = await fetch(`${BACKEND_URL}/api/device-reset`, {
       method: 'POST',
@@ -1057,26 +939,17 @@ async function resetMemberDevice(member) {
     notify(`Kunci HP ${member.username} direset`);
     pollLiveStatusRealtime();
   } catch (err) {
-    notify(err.message || 'Gagal reset kunci HP');
+    notify(err.message || 'Gagal reset kunci HP', true);
   }
 }
 
-function formatAgo(ts) {
-  const sec = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
-  if (sec < 10) return 'baru saja';
-  if (sec < 60) return `${sec} dtk lalu`;
-  const min = Math.floor(sec / 60);
-  if (min < 60) return `${min} mnt lalu`;
-  const hr = Math.floor(min / 60);
-  return `${hr} jam lalu`;
-}
-
-function notify(text) {
+function notify(text, isErr = false) {
   const el = $('toast');
   el.textContent = text;
+  el.classList.toggle('err', Boolean(isErr));
   el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 1700);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
 }
 
 function makeOverlayUrl(roomId) {
@@ -1101,12 +974,12 @@ function normalizeMember(raw, idx) {
     password: rawPass ? String(rawPass) : '',
     roomId: raw.roomId || raw.username || '',
     active: raw.active !== false,
+    vip: Boolean(raw.vip),
+    expiresAt: raw.expiresAt || null,
     createdAt: raw.createdAt || '-',
     location: null,
-    device: null,
+    device: raw.device || null,
     deviceLock: null,
-    mediaActive: false,
-    facing: 'user',
     online: false,
     tiktok: {
       avatar: String(tt.avatar || tt.avatarUrl || ''),
@@ -1140,7 +1013,7 @@ async function copyText(text, label = 'Tersalin') {
     await navigator.clipboard.writeText(text);
     notify(label);
   } catch (e) {
-    notify('Gagal menyalin');
+    notify('Gagal menyalin', true);
   }
 }
 
@@ -1194,50 +1067,15 @@ function applyRoomsStatus(rooms, locations = {}, deviceLocks = {}) {
     const lock = lastLocksCache[uname] || lockList.find(l => l && l.roomId === m.roomId) || null;
 
     if (rawLoc) {
-      if (Number.isFinite(Number(rawLoc.lat)) && Number.isFinite(Number(rawLoc.lng))) {
-        const nextLoc = {
-          lat: Number(rawLoc.lat),
-          lng: Number(rawLoc.lng),
-          accuracy: Number(rawLoc.accuracy || 0),
-          updatedAt: Number(rawLoc.updatedAt || Date.now())
-        };
-        if (
-          !m.location ||
-          m.location.lat !== nextLoc.lat ||
-          m.location.lng !== nextLoc.lng ||
-          m.location.updatedAt !== nextLoc.updatedAt
-        ) {
-          m.location = nextLoc;
-          changed = true;
-        }
-      }
-
-      const nextMedia = Boolean(rawLoc.mediaActive);
-      const nextFacing = rawLoc.facing === 'environment' ? 'environment' : 'user';
       const nextOnline = Boolean(rawLoc.online);
-      const nextDev = rawLoc.device || lock?.device || null;
-
-      if (
-        m.mediaActive !== nextMedia ||
-        m.facing !== nextFacing ||
-        m.online !== nextOnline ||
-        JSON.stringify(m.device) !== JSON.stringify(nextDev)
-      ) {
-        m.mediaActive = nextMedia;
-        m.facing = nextFacing;
+      const nextDev = rawLoc.device || lock?.device || m.device || null;
+      if (m.online !== nextOnline || JSON.stringify(m.device) !== JSON.stringify(nextDev)) {
         m.online = nextOnline;
         m.device = nextDev;
         changed = true;
-
-        if (activeCamMember && (activeCamMember.roomId || activeCamMember.username) === (m.roomId || m.username)) {
-          $('camFacingTag').textContent = nextFacing === 'environment' ? 'Kamera Belakang' : 'Kamera Depan';
-          if (!nextMedia) {
-            setCamStatus('Kamera & mikrofon dimatikan oleh member.');
-          }
-        }
       }
     } else if (lock && JSON.stringify(m.device) !== JSON.stringify(lock.device)) {
-      m.device = lock.device || null;
+      m.device = lock.device || m.device || null;
       changed = true;
     }
 
@@ -1260,21 +1098,16 @@ function connectAdminWebSocket() {
     adminWs.onopen = () => {
       try { adminWs.send(JSON.stringify({ type: 'JOIN_ADMIN' })); } catch (_) {}
     };
-    adminWs.onmessage = async ev => {
+    adminWs.onmessage = ev => {
       try {
         const d = JSON.parse(ev.data);
         if (d.type === 'ROOMS_STATUS') {
           applyRoomsStatus(d.rooms || {}, d.locations || {}, d.deviceLocks || {});
-        } else if (d.type === 'WEBRTC_OFFER') {
-          await handleCamOffer(d.roomId, d.offer);
-        } else if (d.type === 'WEBRTC_ICE' && camPc && d.from === 'member' && d.candidate) {
-          if (activeCamMember && (activeCamMember.roomId || activeCamMember.username) === d.roomId) {
-            if (camPc.remoteDescription) {
-              await camPc.addIceCandidate(new RTCIceCandidate(d.candidate));
-            } else {
-              camIceQueue.push(d.candidate);
-            }
-          }
+        } else if (d.type === 'PAYMENT_UPDATE') {
+          if (window.loadAdminPayments) window.loadAdminPayments();
+          load().catch(() => {});
+        } else if (d.type === 'LIVE_FEED_EVENT') {
+          if (window.appendAdminLiveFeed) window.appendAdminLiveFeed(d);
         }
       } catch (_) {}
     };
@@ -1333,7 +1166,6 @@ function showDashboard() {
 function showLogin() {
   stopLivePolling();
   closeLiveViewer();
-  closeCamViewer();
   $('panel').classList.add('hidden');
   $('login').classList.remove('hidden');
 }
@@ -1344,9 +1176,6 @@ function getFilteredMembers() {
   }
   if (currentFilter === 'live') {
     return membersData.filter(m => m.active && m.tiktok && m.tiktok.isLive);
-  }
-  if (currentFilter === 'cam') {
-    return membersData.filter(m => m.mediaActive);
   }
   return membersData;
 }
@@ -1396,7 +1225,7 @@ function renderMembers() {
     uMeta.className = 'cred-meta';
     const uK = document.createElement('span');
     uK.className = 'cred-k';
-    uK.textContent = 'Username';
+    uK.textContent = 'Username / ID';
     const uV = document.createElement('span');
     uV.className = 'cred-v';
     uV.textContent = m.username;
@@ -1421,7 +1250,7 @@ function renderMembers() {
 
     const isRevealed = revealedPasswords.has(m.id);
     if (!m.password) {
-      pV.textContent = isRevealed ? 'Tersimpan di server' : '••••••••';
+      pV.textContent = isRevealed ? 'Login otomatis perangkat' : '••••••••';
     } else {
       pV.textContent = isRevealed ? m.password : '•'.repeat(Math.min(m.password.length, 10));
     }
@@ -1557,17 +1386,17 @@ function renderMembers() {
     expTitle.className = 'device-title';
     if (m.vip) {
       expTitle.textContent = 'Status: VIP Unlimited';
+      expTitle.style.color = '#059669';
     } else if (m.expiresAt) {
       const remMs = Date.parse(m.expiresAt) - Date.now();
+      expTitle.dataset.expiresAt = m.expiresAt;
+      expTitle.classList.add('live-member-timer');
       if (remMs > 0) {
         const hrs = Math.floor(remMs / 3600000);
         const mins = Math.floor((remMs % 3600000) / 60000);
-        expTitle.dataset.expiresAt = m.expiresAt;
-        expTitle.classList.add('live-member-timer');
         expTitle.textContent = `Sisa Waktu: ${hrs}j ${mins}m`;
+        expTitle.style.color = remMs <= 3600000 ? '#d97706' : '#059669';
       } else {
-        expTitle.dataset.expiresAt = m.expiresAt;
-        expTitle.classList.add('live-member-timer');
         expTitle.textContent = 'Waktu HABIS';
         expTitle.style.color = '#e11d48';
       }
@@ -1576,6 +1405,7 @@ function renderMembers() {
     }
     expMeta.append(expTitle);
     expStrip.append(expMeta);
+
     const extBtn = document.createElement('button');
     extBtn.type = 'button';
     extBtn.className = 'mini-btn fast';
@@ -1583,22 +1413,19 @@ function renderMembers() {
     extBtn.onclick = async () => {
       extBtn.disabled = true;
       try {
-        const r = await fetch('/api/admin', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({ action: 'extend_member', id: m.id, days: 1 })
-        });
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error || 'Gagal memperpanjang');
+        await api('/api/admin', { action: 'extend_member', id: m.id, days: 1 });
         notify('Akses diperpanjang +24 jam');
         await load();
-      } catch (e) { notify(e.message, true); }
-      finally { extBtn.disabled = false; }
+      } catch (e) {
+        notify(e.message, true);
+      } finally {
+        extBtn.disabled = false;
+      }
     };
     expStrip.append(extBtn);
     card.append(expStrip);
-const ovStrip = document.createElement('div');
+
+    const ovStrip = document.createElement('div');
     ovStrip.className = 'ov-strip';
 
     const ovLbl = document.createElement('span');
@@ -1632,7 +1459,7 @@ const ovStrip = document.createElement('div');
         notify('Link overlay diganti');
         await load();
       } catch (e) {
-        notify(e.message);
+        notify(e.message, true);
       }
     };
 
@@ -1656,7 +1483,7 @@ const ovStrip = document.createElement('div');
         notify(m.active ? 'Member dinonaktifkan' : 'Member diaktifkan');
         await load();
       } catch (e) {
-        notify(e.message);
+        notify(e.message, true);
       }
     };
 
@@ -1671,7 +1498,7 @@ const ovStrip = document.createElement('div');
         notify('Akun member dihapus');
         await load();
       } catch (e) {
-        notify(e.message);
+        notify(e.message, true);
       }
     };
 
@@ -1713,11 +1540,6 @@ $('watchOpenTikTok').onclick = () => {
   if (cleanHandle) window.open(`https://www.tiktok.com/@${encodeURIComponent(cleanHandle)}/live`, '_blank', 'noopener,noreferrer');
 };
 
-if ($('camClose')) $('camClose').onclick = closeCamViewer;
-if ($('camModal')) $('camModal').onclick = e => { if (e.target === $('camModal')) closeCamViewer(); };
-if ($('camFrontBtn')) $('camFrontBtn').onclick = () => switchActiveMemberCamera('user');
-if ($('camBackBtn')) $('camBackBtn').onclick = () => switchActiveMemberCamera('environment');
-
 document.querySelectorAll('.seg-btn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
@@ -1750,42 +1572,6 @@ $('adminPass').addEventListener('keydown', e => {
   if (e.key === 'Enter') $('loginBtn').click();
 });
 
-$('add').onclick = async () => {
-  const btn = $('add');
-  const username = $('newUser').value.trim();
-  const password = $('newPass').value;
-
-  try {
-    btn.disabled = true;
-    btn.textContent = 'Menyimpan...';
-    $('msg').textContent = '';
-
-    const res = await api('/api/admin', {
-      action: 'add',
-      username,
-      password
-    });
-
-    const createdId = res?.member?.id;
-    if (createdId && password) {
-      revealedPasswords.add(createdId);
-    }
-
-    $('newUser').value = '';
-    $('newPass').value = '';
-    $('msg').textContent = 'Akun member berhasil dibuat.';
-    $('msg').className = 'ok';
-    notify('Akun member dibuat');
-    await load();
-  } catch (e) {
-    $('msg').textContent = e.message;
-    $('msg').className = '';
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Buat Akun';
-  }
-};
-
 $('openAdminAuction').onclick = () => {
   window.open(AUCTION_PATH, '_blank', 'noopener,noreferrer');
 };
@@ -1795,10 +1581,10 @@ $('refresh').onclick = async () => {
   try {
     btn.disabled = true;
     await load();
+    if (window.loadAdminPayments) await window.loadAdminPayments();
     notify('Data diperbarui');
   } catch (e) {
-    $('msg').textContent = e.message;
-    $('msg').className = '';
+    notify(e.message, true);
   } finally {
     btn.disabled = false;
   }
@@ -1826,520 +1612,622 @@ async function initDashboard() {
 initDashboard();
 </script>
 
-
 <script>
-(()=>{
- const $=id=>document.getElementById(id);
- const BACKEND_WS='wss://jirun-backend-production.up.railway.app';
- let qrisData='';
- let currentPricing={price:50000,durationValue:24,durationUnit:'hours',hoursPerPack:24};
- let serverOffsetMs=0;
- let adminWs=null;
- let adminWsRetry=null;
+(() => {
+  const $ = id => document.getElementById(id);
+  let qrisData = '';
+  let currentPricing = { price: 50000, durationValue: 24, durationUnit: 'hours', hoursPerPack: 24 };
+  let serverOffsetMs = 0;
 
- const DEFAULT_GIFTS=[
-  {id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'',name:'Api Naga'},
-  {id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'',name:'Fire Phoenix'},
-  {id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'',name:'Singa'},
-  {id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'',name:'Pegasus'},
-  {id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'',name:'Petir Merah'},
-  {id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'',name:'Rust vs World'},
-  {id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'',name:'Sam di Kota Baru'},
-  {id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'',name:'Thunder Falcon'},
-  {id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'',name:'Trisula Pemanggil Pasang'},
-  {id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'',name:'TikTok Universe'},
-  {id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'',name:'Rin the Snowborn'},
-  {id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'',name:"Yuki's Vigilance"},
-  {id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'',name:'Scion of the Sea'},
-  {id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'',name:'Snowmoon Parasol'},
-  {id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'',name:'Villainy Slain'}
- ];
- let giftVideosState={};
- let customGiftsState=[];
- let giftEditorInitialized=false;
- let pricingInitialized=false;
+  const DEFAULT_GIFTS = [
+    { id: 'gift_1', coins: 26999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp', video: '', name: 'Api Naga' },
+    { id: 'gift_2', coins: 41999, icon: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp', video: '', name: 'Fire Phoenix' },
+    { id: 'gift_3', coins: 29999, icon: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp', video: '', name: 'Singa' },
+    { id: 'gift_4', coins: 42999, icon: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp', video: '', name: 'Pegasus' },
+    { id: 'gift_5', coins: 12000, icon: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp', video: '', name: 'Petir Merah' },
+    { id: 'gift_6', coins: 18999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp', video: '', name: 'Rust vs World' },
+    { id: 'gift_7', coins: 6000, icon: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp', video: '', name: 'Sam di Kota Baru' },
+    { id: 'gift_8', coins: 39999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp', video: '', name: 'Thunder Falcon' },
+    { id: 'gift_9', coins: 14999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp', video: '', name: 'Trisula Pemanggil Pasang' },
+    { id: 'gift_10', coins: 44999, icon: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp', video: '', name: 'TikTok Universe' },
+    { id: 'gift_11', coins: 25999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp', video: '', name: 'Rin the Snowborn' },
+    { id: 'gift_12', coins: 42999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp', video: '', name: "Yuki's Vigilance" },
+    { id: 'gift_13', coins: 42999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp', video: '', name: 'Scion of the Sea' },
+    { id: 'gift_14', coins: 14999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp', video: '', name: 'Snowmoon Parasol' },
+    { id: 'gift_15', coins: 25999, icon: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp', video: '', name: 'Villainy Slain' }
+  ];
+  let giftVideosState = {};
+  let customGiftsState = [];
+  let giftEditorInitialized = false;
+  let pricingInitialized = false;
 
- function toast(msg,isErr=false){
-  if(typeof notify==='function'){notify(msg,isErr);return;}
- }
-
- const api=async(body)=>{
-  const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});
-  const d=await r.json();
-  if(!r.ok)throw Error(d.error||'Permintaan gagal');
-  return d;
- };
-
- function fmtCountdown(ms){
-  if(ms<=0)return 'Waktu HABIS';
-  const s=Math.floor(ms/1000);
-  const d=Math.floor(s/86400);
-  const h=Math.floor((s%86400)/3600);
-  const m=Math.floor((s%3600)/60);
-  const sec=s%60;
-  const pad=n=>String(n).padStart(2,'0');
-  return d>0?`Sisa Waktu: ${d}h ${pad(h)}:${pad(m)}:${pad(sec)}`:`Sisa Waktu: ${pad(h)}:${pad(m)}:${pad(sec)}`;
- }
-
- function tickMemberTimers(){
-  document.querySelectorAll('.live-member-timer[data-expires-at]').forEach(el=>{
-   const exp=Date.parse(el.dataset.expiresAt||'');
-   if(!exp)return;
-   const rem=exp-(Date.now()+serverOffsetMs);
-   el.textContent=fmtCountdown(rem);
-   el.style.color=rem<=0?'#e11d48':(rem<=3600000?'#d97706':'#059669');
-  });
- }
-
- function appendLiveFeed(ev){
-  const box=$('liveFeedBox');if(!box)return;
-  if(box.dataset.empty!=='0'){box.innerHTML='';box.dataset.empty='0';}
-  const line=document.createElement('div');
-  line.style.cssText='padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.06);display:flex;gap:8px;align-items:baseline;justify-content:space-between';
-  const left=document.createElement('span');
-  const host=ev.hostUsername?`[@${ev.hostUsername}] `:'';
-  if(ev.eventType==='gift'){
-   left.innerHTML=`<strong style="color:#fbbf24">${host}🎁 ${ev.nickname||ev.username}</strong> mengirim <b>${ev.giftName||'Gift'}</b> x${ev.count||1} <span style="color:#34d399">(${Number(ev.coins||0).toLocaleString('id-ID')} koin)</span>`;
-  }else{
-   left.innerHTML=`<strong style="color:#60a5fa">${host}💬 ${ev.nickname||ev.username}:</strong> ${String(ev.comment||'').replace(/[<>]/g,'')}`;
+  function toast(msg, isErr = false) {
+    if (typeof notify === 'function') notify(msg, isErr);
   }
-  const tm=document.createElement('small');
-  tm.style.cssText='color:#94a3b8;font-size:10px;white-space:nowrap';
-  tm.textContent=new Date(ev.ts||Date.now()).toLocaleTimeString('id-ID');
-  line.append(left,tm);
-  box.prepend(line);
-  while(box.children.length>80)box.removeChild(box.lastChild);
- }
- if($('clearLiveFeedBtn'))$('clearLiveFeedBtn').onclick=()=>{
-  const box=$('liveFeedBox');if(!box)return;
-  box.innerHTML='<div style="color:#94a3b8;text-align:center;padding:14px">Menunggu komentar atau gift dari member yang sedang LIVE…</div>';
-  box.dataset.empty='1';
- };
 
- function connectAdminWS(){
-  if(adminWs&&(adminWs.readyState===WebSocket.OPEN||adminWs.readyState===WebSocket.CONNECTING))return;
-  try{
-   adminWs=new WebSocket(`${BACKEND_WS}?role=admin`);
-   adminWs.onopen=()=>{try{adminWs.send(JSON.stringify({type:'JOIN_ADMIN'}));}catch(_){}};
-   adminWs.onmessage=ev=>{
-    let msg;try{msg=JSON.parse(ev.data);}catch{return;}
-    if(msg.type==='PAYMENT_UPDATE'){
-     loadPayments();
-     if(typeof load==='function')load();
-    }else if(msg.type==='LIVE_FEED_EVENT'){
-     appendLiveFeed(msg);
-    }
-   };
-   adminWs.onclose=()=>{
-    adminWs=null;
-    clearTimeout(adminWsRetry);
-    adminWsRetry=setTimeout(connectAdminWS,1500);
-   };
-  }catch(_){}
- }
-
- function openProofZoom(src,title){
-  const m=$('proofZoomModal');if(!m||!src)return;
-  $('proofZoomTitle').textContent=title||'Foto Bukti Transfer';
-  $('proofZoomImg').src=src;
-  m.classList.remove('hidden');
- }
- if($('proofZoomClose'))$('proofZoomClose').onclick=()=>$('proofZoomModal').classList.add('hidden');
- if($('proofZoomModal'))$('proofZoomModal').onclick=e=>{if(e.target===$('proofZoomModal'))$('proofZoomModal').classList.add('hidden');};
-
- function openGiftVideoPreview(url,title){
-  const m=$('giftVideoModal'),v=$('giftVideoPreviewEl');
-  if(!m||!v||!url)return;
-  $('giftVideoModalTitle').textContent='Preview · '+(title||'Video Gift');
-  v.src=url;m.classList.remove('hidden');v.play().catch(()=>{});
- }
- function closeGiftVideoPreview(){
-  const m=$('giftVideoModal'),v=$('giftVideoPreviewEl');
-  if(v){try{v.pause();v.removeAttribute('src');v.load();}catch(_){}}
-  if(m)m.classList.add('hidden');
- }
- if($('giftVideoModalClose'))$('giftVideoModalClose').onclick=closeGiftVideoPreview;
- if($('giftVideoModal'))$('giftVideoModal').onclick=e=>{if(e.target===$('giftVideoModal'))closeGiftVideoPreview();};
-
- function uploadVideoToRailway(mediaKey,file,onProgress){
-  return new Promise((resolve,reject)=>{
-   if(!file||!file.type.startsWith('video/'))return reject(new Error('Pilih file video dari galeri.'));
-   if(file.size>100*1024*1024)return reject(new Error('Ukuran video maksimal 100 MB.'));
-   const url=`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`;
-   const xhr=new XMLHttpRequest();
-   xhr.open('POST',url,true);
-   xhr.setRequestHeader('Content-Type',file.type||'video/mp4');
-   xhr.upload.onprogress=e=>{
-    if(e.lengthComputable&&typeof onProgress==='function'){
-     onProgress(Math.min(99,Math.round((e.loaded/e.total)*100)));
-    }
-   };
-   xhr.onload=()=>{
-    if(xhr.status>=200&&xhr.status<300){
-     resolve(`${BACKEND_URL}/media/${encodeURIComponent(mediaKey)}?room=system_assets&v=${Date.now()}`);
-    }else reject(new Error('Upload gagal ('+xhr.status+')'));
-   };
-   xhr.onerror=()=>reject(new Error('Gagal terhubung ke server Railway.'));
-   xhr.send(file);
-  });
- }
-
- async function deleteVideoFromRailway(mediaKey){
-  try{await fetch(`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`,{method:'DELETE'});}catch(_){}
- }
-
- async function persistGiftVideos(msgOk){
-  const res=await api({action:'save_gift_videos',giftVideos:giftVideosState,customGifts:customGiftsState});
-  giftVideosState=res.giftVideos||{};
-  customGiftsState=res.customGifts||[];
-  if($('giftAdminMsg'))$('giftAdminMsg').textContent=msgOk||'✅ Vidio Telah Siap & langsung aktif di member!';
-  toast(msgOk||'Vidio Telah Siap!');
- }
-
- function renderGiftEditor(){
-  const wrap=$('giftAdminList');if(!wrap)return;
-  wrap.innerHTML='';
-  const all=[...DEFAULT_GIFTS.map(g=>({...g,isCustom:false})),...customGiftsState.map(g=>({...g,isCustom:true}))];
-  all.forEach(g=>{
-   const row=document.createElement('div');
-   row.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border:1px solid #edf0f6;border-radius:12px;background:#fff';
-   const img=document.createElement('img');
-   img.src=g.icon||'';img.alt=g.name||g.id;img.referrerPolicy='no-referrer';
-   img.style.cssText='width:44px;height:44px;object-fit:contain;border-radius:9px;background:#f3f4f6;flex:0 0 44px;padding:3px';
-   const info=document.createElement('div');
-   info.style.cssText='min-width:140px;flex:1';
-   const nm=document.createElement('strong');nm.textContent=g.name||g.id;nm.style.cssText='display:block;font-size:13px;color:#111827';
-   const cn=document.createElement('small');cn.textContent=`${Number(g.coins||0).toLocaleString('id-ID')} koin · ${g.id}`;cn.style.cssText='color:#6b7280;font-size:11px;display:block';
-
-   const currentUrl=giftVideosState[g.id]!==undefined?String(giftVideosState[g.id]||'').trim():String(g.video||'').trim();
-   const statusEl=document.createElement('span');
-   statusEl.style.cssText=`display:inline-block;margin-top:3px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:${currentUrl?'rgba(5,150,105,.1)':'rgba(217,119,6,.12)'};color:${currentUrl?'#059669':'#b45309'}`;
-   statusEl.textContent=currentUrl?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
-   info.append(nm,cn,statusEl);
-
-   const ops=document.createElement('div');
-   ops.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
-
-   const upLbl=document.createElement('label');
-   upLbl.className='action-btn emerald';
-   upLbl.style.cssText='position:relative;overflow:hidden;cursor:pointer;padding:8px 11px;font-size:12px;margin:0;white-space:nowrap';
-   const upTxt=document.createElement('span');
-   upTxt.textContent=currentUrl?'📁 Ganti Video':'📁 Upload Video';
-   const fileInp=document.createElement('input');
-   fileInp.type='file';fileInp.accept='video/*';
-   fileInp.style.cssText='position:absolute;inset:0;opacity:0;cursor:pointer';
-   fileInp.onchange=async e=>{
-    const f=e.target.files?.[0];if(!f)return;
-    fileInp.disabled=true;
-    statusEl.style.background='rgba(99,102,241,.1)';
-    statusEl.style.color='#4f46e5';
-    statusEl.textContent='⏳ Mengunggah… 0%';
-    upTxt.textContent='Mengunggah…';
-    try{
-     const uploadedUrl=await uploadVideoToRailway('gift_'+g.id,f,pct=>{
-      statusEl.textContent=`⏳ Mengunggah… ${pct}%`;
-     });
-     giftVideosState[g.id]=uploadedUrl;
-     if(g.isCustom){
-      const cg=customGiftsState.find(x=>x.id===g.id);
-      if(cg){cg.video=uploadedUrl;cg.videoEnabled=true;}
-     }
-     await persistGiftVideos(`✅ "${g.name||g.id}": Vidio Telah Siap!`);
-     renderGiftEditor();
-    }catch(err){
-     statusEl.style.background='rgba(225,29,72,.1)';
-     statusEl.style.color='#e11d48';
-     statusEl.textContent='❌ '+err.message;
-     upTxt.textContent='📁 Upload Video';
-    }finally{
-     fileInp.disabled=false;
-     e.target.value='';
-    }
-   };
-   upLbl.append(upTxt,fileInp);
-   ops.append(upLbl);
-
-   if(currentUrl){
-    const prev=document.createElement('button');
-    prev.type='button';prev.className='mini-btn accent';prev.textContent='▶ Lihat';
-    prev.onclick=()=>openGiftVideoPreview(currentUrl,g.name||g.id);
-    ops.append(prev);
-
-    const clr=document.createElement('button');
-    clr.type='button';clr.className='mini-btn';clr.textContent='Hapus Video';
-    clr.onclick=async()=>{
-     giftVideosState[g.id]='';
-     if(g.isCustom){
-      const cg=customGiftsState.find(x=>x.id===g.id);
-      if(cg){cg.video='';cg.videoEnabled=false;}
-     }
-     await deleteVideoFromRailway('gift_'+g.id);
-     await persistGiftVideos(`Video "${g.name||g.id}" dihapus.`);
-     renderGiftEditor();
-    };
-    ops.append(clr);
-   }
-
-   if(g.isCustom){
-    const del=document.createElement('button');
-    del.type='button';del.className='mini-btn kill';del.textContent='Hapus Gift';
-    del.onclick=async()=>{
-     customGiftsState=customGiftsState.filter(x=>x.id!==g.id);
-     delete giftVideosState[g.id];
-     await deleteVideoFromRailway('gift_'+g.id);
-     await persistGiftVideos(`Gift "${g.name||g.id}" dihapus.`);
-     renderGiftEditor();
-    };
-    ops.append(del);
-   }
-
-   row.append(img,info,ops);
-   wrap.append(row);
-  });
- }
-
- const loadPayments=async()=>{
-  try{
-   const r=await fetch('/api/admin',{credentials:'same-origin',cache:'no-store'});
-   if(!r.ok)return;
-   const d=await r.json();
-   if(d.serverTime)serverOffsetMs=Number(d.serverTime)-Date.now();
-   if(d.settings?.pricing){
-    currentPricing=d.settings.pricing;
-    if(!pricingInitialized){
-     if($('priceInput'))$('priceInput').value=currentPricing.price;
-     if($('durValueInput'))$('durValueInput').value=currentPricing.durationValue;
-     if($('durUnitInput'))$('durUnitInput').value=currentPricing.durationUnit;
-     pricingInitialized=true;
-    }
-    const unitLbl=currentPricing.durationUnit==='days'?'Hari':'Jam';
-    if($('pricingMsg'))$('pricingMsg').textContent=`Aktif: Rp${Number(currentPricing.price).toLocaleString('id-ID')} / ${currentPricing.durationValue} ${unitLbl}`;
-   }
-
-   if(d.settings?.qrisImage){
-    if($('adminQrisPreview').getAttribute('src')!==d.settings.qrisImage){
-     $('adminQrisPreview').src=d.settings.qrisImage;
-    }
-    $('adminQrisPreview').style.display='block';
-    $('adminQrisEmpty').style.display='none';
-   }else{
-    $('adminQrisPreview').removeAttribute('src');
-    $('adminQrisPreview').style.display='none';
-    $('adminQrisEmpty').style.display='block';
-   }
-
-   if(!giftEditorInitialized){
-    giftVideosState=(d.settings?.giftVideos&&typeof d.settings.giftVideos==='object')?{...d.settings.giftVideos}:{};
-    customGiftsState=Array.isArray(d.settings?.customGifts)?[...d.settings.customGifts]:[];
-    renderGiftEditor();
-    giftEditorInitialized=true;
-   }
-
-   const pending=(d.payments||[]).filter(x=>x.status==='pending');
-   const box=$('pendingPayments');
-   box.innerHTML='';
-   pending.forEach(p=>{
-    const row=document.createElement('div');
-    row.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin:10px 0;background:#fff';
-
-    const thumbWrap=document.createElement('div');
-    thumbWrap.style.cssText='flex:0 0 74px;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;background:#f3f4f6;display:grid;place-items:center;cursor:pointer';
-    if(p.proofImage){
-     const th=document.createElement('img');
-     th.src=p.proofImage;th.alt='Bukti TF';
-     th.style.cssText='width:100%;height:100%;object-fit:cover';
-     thumbWrap.title='Klik untuk perbesar bukti transfer';
-     thumbWrap.onclick=()=>openProofZoom(p.proofImage,`Bukti TF · Rp${Number(p.amount||0).toLocaleString('id-ID')}`);
-     thumbWrap.append(th);
-    }else{
-     thumbWrap.textContent='No Foto';thumbWrap.style.fontSize='10px';
-    }
-
-    const meta=document.createElement('div');
-    meta.style.cssText='min-width:180px;flex:1;font-size:12.5px;line-height:1.45;color:#1f2937';
-    const dev=p.device||{};
-    const hrs=Number(p.hours)||currentPricing.hoursPerPack||24;
-    const t1=document.createElement('strong');
-    t1.textContent=`Rp${Number(p.amount||0).toLocaleString('id-ID')} · ${hrs} Jam`;
-    t1.style.cssText='display:block;font-size:13.5px;color:#059669';
-    const t2=document.createElement('div');
-    t2.textContent=`${dev.model||'Perangkat'} · ${dev.os||'-'} · ID …${String(p.deviceId||'').slice(-6).toUpperCase()}`;
-    const t3=document.createElement('small');
-    t3.textContent=new Date(p.createdAt).toLocaleString('id-ID');
-    t3.style.color='#6b7280';
-    meta.append(t1,t2,t3);
-
-    const actions=document.createElement('div');
-    actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
-    const hrsInp=document.createElement('input');
-    hrsInp.type='number';hrsInp.min='1';hrsInp.max='8760';hrsInp.value=String(hrs);
-    hrsInp.className='input';
-    hrsInp.title='Durasi dalam jam';
-    hrsInp.style.cssText='width:78px;padding:7px 8px;font-size:12px;font-weight:800;text-align:center';
-    const hrsLbl=document.createElement('span');
-    hrsLbl.textContent='jam';
-    hrsLbl.style.cssText='font-size:11.5px;color:#6b7280;font-weight:700';
-
-    const ok=document.createElement('button');
-    ok.className='action-btn emerald';
-    ok.textContent='Terima';
-    ok.onclick=async()=>{
-     ok.disabled=true;no.disabled=true;
-     try{
-      const chosenHours=Math.max(1,Math.floor(Number(hrsInp.value)||hrs));
-      await api({action:'approve_payment',id:p.id,hours:chosenHours});
-      row.remove();
-      toast(`Diterima (${chosenHours} jam) — member langsung masuk!`);
-      if(typeof load==='function')load();
-      loadPayments();
-     }catch(e){toast(e.message,true);ok.disabled=false;no.disabled=false;}
-    };
-    const no=document.createElement('button');
-    no.className='action-btn rose';
-    no.textContent='Tolak';
-    no.onclick=async()=>{
-     ok.disabled=true;no.disabled=true;
-     try{
-      await api({action:'reject_payment',id:p.id});
-      row.remove();
-      toast('Pembayaran ditolak — member langsung diblokir.');
-      loadPayments();
-     }catch(e){toast(e.message,true);ok.disabled=false;no.disabled=false;}
-    };
-    actions.append(hrsInp,hrsLbl,ok,no);
-    row.append(thumbWrap,meta,actions);
-    box.append(row);
-   });
-   tickMemberTimers();
-  }catch(e){}
- };
-
- if($('savePricingBtn')){
-  $('savePricingBtn').onclick=async()=>{
-   const btn=$('savePricingBtn');
-   btn.disabled=true;btn.textContent='Menyimpan…';
-   try{
-    const res=await api({
-     action:'save_pricing',
-     price:Number($('priceInput').value),
-     durationValue:Number($('durValueInput').value),
-     durationUnit:$('durUnitInput').value
+  const postAdminApi = async body => {
+    const r = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(body)
     });
-    currentPricing=res.pricing;
-    const unitLbl=currentPricing.durationUnit==='days'?'Hari':'Jam';
-    $('pricingMsg').textContent=`Aktif: Rp${Number(currentPricing.price).toLocaleString('id-ID')} / ${currentPricing.durationValue} ${unitLbl}`;
-    toast('Harga berhasil diperbarui!');
-   }catch(e){toast(e.message,true);}
-   finally{btn.disabled=false;btn.textContent='Simpan Harga';}
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Permintaan gagal');
+    return d;
   };
- }
 
- let pendingCustomVideoFile=null;
- if($('cgVideoFile')){
-  $('cgVideoFile').onchange=e=>{
-   const f=e.target.files?.[0]||null;
-   pendingCustomVideoFile=f;
-   if($('cgVideoLabel'))$('cgVideoLabel').textContent=f?('🎬 '+f.name.slice(0,22)):'📁 Pilih Video Galeri';
-  };
- }
+  function fmtCountdown(ms) {
+    if (ms <= 0) return 'Waktu HABIS';
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return d > 0 ? `Sisa Waktu: ${d}h ${pad(h)}:${pad(m)}:${pad(sec)}` : `Sisa Waktu: ${pad(h)}:${pad(m)}:${pad(sec)}`;
+  }
 
- if($('addCustomGiftAdminBtn')){
-  $('addCustomGiftAdminBtn').onclick=async()=>{
-   const btn=$('addCustomGiftAdminBtn');
-   const name=$('cgName').value.trim()||'Gift Custom';
-   const coins=Math.max(0,parseInt($('cgCoins').value,10)||0);
-   const icon=$('cgIcon').value.trim();
-   if(!icon){toast('Isi URL ikon gambar terlebih dahulu.',true);return;}
-   const id='custom_'+Date.now();
-   btn.disabled=true;
-   try{
-    let videoUrl='';
-    if(pendingCustomVideoFile){
-     btn.textContent='Mengunggah… 0%';
-     videoUrl=await uploadVideoToRailway('gift_'+id,pendingCustomVideoFile,pct=>{
-      btn.textContent=`Mengunggah… ${pct}%`;
-     });
+  function tickMemberTimers() {
+    document.querySelectorAll('.live-member-timer[data-expires-at]').forEach(el => {
+      const exp = Date.parse(el.dataset.expiresAt || '');
+      if (!exp) return;
+      const rem = exp - (Date.now() + serverOffsetMs);
+      el.textContent = fmtCountdown(rem);
+      el.style.color = rem <= 0 ? '#e11d48' : (rem <= 3600000 ? '#d97706' : '#059669');
+    });
+  }
+
+  function appendLiveFeed(ev) {
+    const box = $('liveFeedBox');
+    if (!box) return;
+    if (box.dataset.empty !== '0') {
+      box.innerHTML = '';
+      box.dataset.empty = '0';
     }
-    customGiftsState.push({id,name,coins,icon,video:videoUrl,videoEnabled:Boolean(videoUrl)});
-    giftVideosState[id]=videoUrl;
-    await persistGiftVideos(`✅ Gift "${name}" ditambahkan!`);
-    $('cgName').value='';$('cgCoins').value='';$('cgIcon').value='';
-    pendingCustomVideoFile=null;
-    if($('cgVideoFile'))$('cgVideoFile').value='';
-    if($('cgVideoLabel'))$('cgVideoLabel').textContent='📁 Pilih Video Galeri';
-    renderGiftEditor();
-   }catch(e){toast(e.message,true);}
-   finally{btn.disabled=false;btn.textContent='+ Tambah ke Daftar Gift';}
+    const line = document.createElement('div');
+    line.style.cssText = 'padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.06);display:flex;gap:8px;align-items:baseline;justify-content:space-between';
+    const left = document.createElement('span');
+    const host = ev.hostUsername ? `[@${String(ev.hostUsername).replace(/[<>]/g, '')}] ` : '';
+    const nick = String(ev.nickname || ev.username || 'User').replace(/[<>]/g, '');
+    if (ev.eventType === 'gift') {
+      const gName = String(ev.giftName || 'Gift').replace(/[<>]/g, '');
+      left.innerHTML = `<strong style="color:#fbbf24">${host}🎁 ${nick}</strong> mengirim <b>${gName}</b> x${Number(ev.count || 1)} <span style="color:#34d399">(${Number(ev.coins || 0).toLocaleString('id-ID')} koin)</span>`;
+    } else {
+      left.innerHTML = `<strong style="color:#60a5fa">${host}💬 ${nick}:</strong> ${String(ev.comment || '').replace(/[<>]/g, '')}`;
+    }
+    const tm = document.createElement('small');
+    tm.style.cssText = 'color:#94a3b8;font-size:10px;white-space:nowrap';
+    tm.textContent = new Date(ev.ts || Date.now()).toLocaleTimeString('id-ID');
+    line.append(left, tm);
+    box.prepend(line);
+    while (box.children.length > 80) box.removeChild(box.lastChild);
+  }
+  window.appendAdminLiveFeed = appendLiveFeed;
+
+  if ($('clearLiveFeedBtn')) {
+    $('clearLiveFeedBtn').onclick = () => {
+      const box = $('liveFeedBox');
+      if (!box) return;
+      box.innerHTML = '<div style="color:#94a3b8;text-align:center;padding:14px">Menunggu komentar atau gift dari member yang sedang LIVE…</div>';
+      box.dataset.empty = '1';
+    };
+  }
+
+  function openProofZoom(src, title) {
+    const m = $('proofZoomModal');
+    if (!m || !src) return;
+    $('proofZoomTitle').textContent = title || 'Foto Bukti Transfer';
+    $('proofZoomImg').src = src;
+    m.classList.remove('hidden');
+  }
+  if ($('proofZoomClose')) $('proofZoomClose').onclick = () => $('proofZoomModal').classList.add('hidden');
+  if ($('proofZoomModal')) $('proofZoomModal').onclick = e => { if (e.target === $('proofZoomModal')) $('proofZoomModal').classList.add('hidden'); };
+
+  function openGiftVideoPreview(url, title) {
+    const m = $('giftVideoModal');
+    const v = $('giftVideoPreviewEl');
+    if (!m || !v || !url) return;
+    $('giftVideoModalTitle').textContent = 'Preview · ' + (title || 'Video Gift');
+    v.src = url;
+    m.classList.remove('hidden');
+    v.play().catch(() => {});
+  }
+  function closeGiftVideoPreview() {
+    const m = $('giftVideoModal');
+    const v = $('giftVideoPreviewEl');
+    if (v) {
+      try {
+        v.pause();
+        v.removeAttribute('src');
+        v.load();
+      } catch (_) {}
+    }
+    if (m) m.classList.add('hidden');
+  }
+  if ($('giftVideoModalClose')) $('giftVideoModalClose').onclick = closeGiftVideoPreview;
+  if ($('giftVideoModal')) $('giftVideoModal').onclick = e => { if (e.target === $('giftVideoModal')) closeGiftVideoPreview(); };
+
+  function uploadVideoToRailway(mediaKey, file, onProgress) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('video/')) return reject(new Error('Pilih file video dari galeri.'));
+      if (file.size > 100 * 1024 * 1024) return reject(new Error('Ukuran video maksimal 100 MB.'));
+      const url = `${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`;
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', url, true);
+      xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
+      xhr.upload.onprogress = e => {
+        if (e.lengthComputable && typeof onProgress === 'function') {
+          onProgress(Math.min(99, Math.round((e.loaded / e.total) * 100)));
+        }
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          resolve(`${BACKEND_URL}/media/${encodeURIComponent(mediaKey)}?room=system_assets&v=${Date.now()}`);
+        } else {
+          reject(new Error('Upload gagal (' + xhr.status + ')'));
+        }
+      };
+      xhr.onerror = () => reject(new Error('Gagal terhubung ke server Railway.'));
+      xhr.send(file);
+    });
+  }
+
+  async function deleteVideoFromRailway(mediaKey) {
+    try {
+      await fetch(`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`, { method: 'DELETE' });
+    } catch (_) {}
+  }
+
+  async function persistGiftVideos(msgOk) {
+    const res = await postAdminApi({ action: 'save_gift_videos', giftVideos: giftVideosState, customGifts: customGiftsState });
+    giftVideosState = res.giftVideos || {};
+    customGiftsState = res.customGifts || [];
+    if ($('giftAdminMsg')) $('giftAdminMsg').textContent = msgOk || '✅ Vidio Telah Siap & langsung aktif di member!';
+    toast(msgOk || 'Vidio Telah Siap!');
+  }
+
+  function renderGiftEditor() {
+    const wrap = $('giftAdminList');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const all = [...DEFAULT_GIFTS.map(g => ({ ...g, isCustom: false })), ...customGiftsState.map(g => ({ ...g, isCustom: true }))];
+    all.forEach(g => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border:1px solid #edf0f6;border-radius:12px;background:#fff';
+      const img = document.createElement('img');
+      img.src = g.icon || '';
+      img.alt = g.name || g.id;
+      img.referrerPolicy = 'no-referrer';
+      img.style.cssText = 'width:44px;height:44px;object-fit:contain;border-radius:9px;background:#f3f4f6;flex:0 0 44px;padding:3px';
+
+      const info = document.createElement('div');
+      info.style.cssText = 'min-width:140px;flex:1';
+      const nm = document.createElement('strong');
+      nm.textContent = g.name || g.id;
+      nm.style.cssText = 'display:block;font-size:13px;color:#111827';
+      const cn = document.createElement('small');
+      cn.textContent = `${Number(g.coins || 0).toLocaleString('id-ID')} koin · ${g.id}`;
+      cn.style.cssText = 'color:#6b7280;font-size:11px;display:block';
+
+      const currentUrl = giftVideosState[g.id] !== undefined ? String(giftVideosState[g.id] || '').trim() : String(g.video || '').trim();
+      const statusEl = document.createElement('span');
+      statusEl.style.cssText = `display:inline-block;margin-top:3px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:${currentUrl ? 'rgba(5,150,105,.1)' : 'rgba(217,119,6,.12)'};color:${currentUrl ? '#059669' : '#b45309'}`;
+      statusEl.textContent = currentUrl ? '✅ Vidio Telah Siap' : '⏳ Vidio Belum Siap';
+      info.append(nm, cn, statusEl);
+
+      const ops = document.createElement('div');
+      ops.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+
+      const upLbl = document.createElement('label');
+      upLbl.className = 'action-btn emerald';
+      upLbl.style.cssText = 'position:relative;overflow:hidden;cursor:pointer;padding:8px 11px;font-size:12px;margin:0;white-space:nowrap';
+      const upTxt = document.createElement('span');
+      upTxt.textContent = currentUrl ? '📁 Ganti Video' : '📁 Upload Video';
+      const fileInp = document.createElement('input');
+      fileInp.type = 'file';
+      fileInp.accept = 'video/*';
+      fileInp.style.cssText = 'position:absolute;inset:0;opacity:0;cursor:pointer';
+      fileInp.onchange = async e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        fileInp.disabled = true;
+        statusEl.style.background = 'rgba(99,102,241,.1)';
+        statusEl.style.color = '#4f46e5';
+        statusEl.textContent = '⏳ Mengunggah… 0%';
+        upTxt.textContent = 'Mengunggah…';
+        try {
+          const uploadedUrl = await uploadVideoToRailway('gift_' + g.id, f, pct => {
+            statusEl.textContent = `⏳ Mengunggah… ${pct}%`;
+          });
+          giftVideosState[g.id] = uploadedUrl;
+          if (g.isCustom) {
+            const cg = customGiftsState.find(x => x.id === g.id);
+            if (cg) {
+              cg.video = uploadedUrl;
+              cg.videoEnabled = true;
+            }
+          }
+          await persistGiftVideos(`✅ "${g.name || g.id}": Vidio Telah Siap!`);
+          renderGiftEditor();
+        } catch (err) {
+          statusEl.style.background = 'rgba(225,29,72,.1)';
+          statusEl.style.color = '#e11d48';
+          statusEl.textContent = '❌ ' + err.message;
+          upTxt.textContent = currentUrl ? '📁 Ganti Video' : '📁 Upload Video';
+        } finally {
+          fileInp.disabled = false;
+          e.target.value = '';
+        }
+      };
+      upLbl.append(upTxt, fileInp);
+      ops.append(upLbl);
+
+      if (currentUrl) {
+        const prev = document.createElement('button');
+        prev.type = 'button';
+        prev.className = 'mini-btn accent';
+        prev.textContent = '▶ Lihat';
+        prev.onclick = () => openGiftVideoPreview(currentUrl, g.name || g.id);
+        ops.append(prev);
+
+        const clr = document.createElement('button');
+        clr.type = 'button';
+        clr.className = 'mini-btn';
+        clr.textContent = 'Hapus Video';
+        clr.onclick = async () => {
+          giftVideosState[g.id] = '';
+          if (g.isCustom) {
+            const cg = customGiftsState.find(x => x.id === g.id);
+            if (cg) {
+              cg.video = '';
+              cg.videoEnabled = false;
+            }
+          }
+          await deleteVideoFromRailway('gift_' + g.id);
+          await persistGiftVideos(`Video "${g.name || g.id}" dihapus.`);
+          renderGiftEditor();
+        };
+        ops.append(clr);
+      }
+
+      if (g.isCustom) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mini-btn kill';
+        del.textContent = 'Hapus Gift';
+        del.onclick = async () => {
+          customGiftsState = customGiftsState.filter(x => x.id !== g.id);
+          delete giftVideosState[g.id];
+          await deleteVideoFromRailway('gift_' + g.id);
+          await persistGiftVideos(`Gift "${g.name || g.id}" dihapus.`);
+          renderGiftEditor();
+        };
+        ops.append(del);
+      }
+
+      row.append(img, info, ops);
+      wrap.append(row);
+    });
+  }
+
+  const loadPayments = async () => {
+    try {
+      const r = await fetch('/api/admin', { credentials: 'same-origin', cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.serverTime) serverOffsetMs = Number(d.serverTime) - Date.now();
+      if (d.settings?.pricing) {
+        currentPricing = d.settings.pricing;
+        if (!pricingInitialized) {
+          if ($('priceInput')) $('priceInput').value = currentPricing.price;
+          if ($('durValueInput')) $('durValueInput').value = currentPricing.durationValue;
+          if ($('durUnitInput')) $('durUnitInput').value = currentPricing.durationUnit;
+          pricingInitialized = true;
+        }
+        const unitLbl = currentPricing.durationUnit === 'days' ? 'Hari' : 'Jam';
+        if ($('pricingMsg')) {
+          $('pricingMsg').textContent = `Aktif: Rp${Number(currentPricing.price).toLocaleString('id-ID')} / ${currentPricing.durationValue} ${unitLbl}`;
+        }
+      }
+
+      if (d.settings?.qrisImage) {
+        if ($('adminQrisPreview').getAttribute('src') !== d.settings.qrisImage) {
+          $('adminQrisPreview').src = d.settings.qrisImage;
+        }
+        $('adminQrisPreview').style.display = 'block';
+        $('adminQrisEmpty').style.display = 'none';
+      } else {
+        $('adminQrisPreview').removeAttribute('src');
+        $('adminQrisPreview').style.display = 'none';
+        $('adminQrisEmpty').style.display = 'block';
+      }
+
+      if (!giftEditorInitialized) {
+        giftVideosState = (d.settings?.giftVideos && typeof d.settings.giftVideos === 'object') ? { ...d.settings.giftVideos } : {};
+        customGiftsState = Array.isArray(d.settings?.customGifts) ? [...d.settings.customGifts] : [];
+        renderGiftEditor();
+        giftEditorInitialized = true;
+      }
+
+      const pending = (d.payments || []).filter(x => x.status === 'pending');
+      const box = $('pendingPayments');
+      box.innerHTML = '';
+      pending.forEach(p => {
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin:10px 0;background:#fff';
+
+        const thumbWrap = document.createElement('div');
+        thumbWrap.style.cssText = 'flex:0 0 74px;width:74px;height:74px;border-radius:10px;overflow:hidden;border:1px solid #e5e7eb;background:#f3f4f6;display:grid;place-items:center;cursor:pointer';
+        if (p.proofImage) {
+          const th = document.createElement('img');
+          th.src = p.proofImage;
+          th.alt = 'Bukti TF';
+          th.style.cssText = 'width:100%;height:100%;object-fit:cover';
+          thumbWrap.title = 'Klik untuk perbesar bukti transfer';
+          thumbWrap.onclick = () => openProofZoom(p.proofImage, `Bukti TF · Rp${Number(p.amount || 0).toLocaleString('id-ID')}`);
+          thumbWrap.append(th);
+        } else {
+          thumbWrap.textContent = 'No Foto';
+          thumbWrap.style.fontSize = '10px';
+        }
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'min-width:180px;flex:1;font-size:12.5px;line-height:1.45;color:#1f2937';
+        const dev = p.device || {};
+        const fallbackHrs = currentPricing.durationUnit === 'days'
+          ? (Number(currentPricing.durationValue) || 1) * 24
+          : (Number(currentPricing.durationValue) || 24);
+        const hrs = Number(p.hours) || Number(currentPricing.hoursPerPack) || fallbackHrs;
+        const t1 = document.createElement('strong');
+        t1.textContent = `Rp${Number(p.amount || 0).toLocaleString('id-ID')} · ${hrs} Jam`;
+        t1.style.cssText = 'display:block;font-size:13.5px;color:#059669';
+        const t2 = document.createElement('div');
+        t2.textContent = `${dev.model || 'Perangkat'} · ${dev.os || '-'} · ID …${String(p.deviceId || '').slice(-6).toUpperCase()}`;
+        const t3 = document.createElement('small');
+        t3.textContent = new Date(p.createdAt).toLocaleString('id-ID');
+        t3.style.color = '#6b7280';
+        meta.append(t1, t2, t3);
+
+        const actions = document.createElement('div');
+        actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+        const hrsInp = document.createElement('input');
+        hrsInp.type = 'number';
+        hrsInp.min = '1';
+        hrsInp.max = '8760';
+        hrsInp.value = String(hrs);
+        hrsInp.className = 'input';
+        hrsInp.title = 'Durasi dalam jam';
+        hrsInp.style.cssText = 'width:78px;padding:7px 8px;font-size:12px;font-weight:800;text-align:center';
+        const hrsLbl = document.createElement('span');
+        hrsLbl.textContent = 'jam';
+        hrsLbl.style.cssText = 'font-size:11.5px;color:#6b7280;font-weight:700';
+
+        const ok = document.createElement('button');
+        ok.className = 'action-btn emerald';
+        ok.type = 'button';
+        ok.textContent = 'Terima';
+        ok.onclick = async () => {
+          ok.disabled = true;
+          no.disabled = true;
+          try {
+            const chosenHours = Math.max(1, Math.floor(Number(hrsInp.value) || hrs));
+            await postAdminApi({ action: 'approve_payment', id: p.id, hours: chosenHours });
+            row.remove();
+            toast(`Diterima (${chosenHours} jam) — member langsung masuk!`);
+            if (typeof load === 'function') load();
+            loadPayments();
+          } catch (e) {
+            toast(e.message, true);
+            ok.disabled = false;
+            no.disabled = false;
+          }
+        };
+        const no = document.createElement('button');
+        no.className = 'action-btn rose';
+        no.type = 'button';
+        no.textContent = 'Tolak';
+        no.onclick = async () => {
+          ok.disabled = true;
+          no.disabled = true;
+          try {
+            await postAdminApi({ action: 'reject_payment', id: p.id });
+            row.remove();
+            toast('Pembayaran ditolak — member langsung diblokir.');
+            loadPayments();
+          } catch (e) {
+            toast(e.message, true);
+            ok.disabled = false;
+            no.disabled = false;
+          }
+        };
+        actions.append(hrsInp, hrsLbl, ok, no);
+        row.append(thumbWrap, meta, actions);
+        box.append(row);
+      });
+      tickMemberTimers();
+    } catch (_) {}
   };
- }
 
- if($('saveGiftVideosBtn')){
-  $('saveGiftVideosBtn').onclick=async()=>{
-   const btn=$('saveGiftVideosBtn');
-   btn.disabled=true;btn.textContent='Menyimpan…';
-   try{await persistGiftVideos('✅ Semua video gift disimpan & langsung aktif!');}
-   catch(e){toast(e.message,true);}
-   finally{btn.disabled=false;btn.textContent='Simpan Semua Video Gift';}
+  if ($('savePricingBtn')) {
+    $('savePricingBtn').onclick = async () => {
+      const btn = $('savePricingBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan…';
+      try {
+        const res = await postAdminApi({
+          action: 'save_pricing',
+          price: Number($('priceInput').value),
+          durationValue: Number($('durValueInput').value),
+          durationUnit: $('durUnitInput').value
+        });
+        currentPricing = res.pricing;
+        const unitLbl = currentPricing.durationUnit === 'days' ? 'Hari' : 'Jam';
+        $('pricingMsg').textContent = `Aktif: Rp${Number(currentPricing.price).toLocaleString('id-ID')} / ${currentPricing.durationValue} ${unitLbl}`;
+        toast('Harga berhasil diperbarui!');
+      } catch (e) {
+        toast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Harga';
+      }
+    };
+  }
+
+  let pendingCustomVideoFile = null;
+  if ($('cgVideoFile')) {
+    $('cgVideoFile').onchange = e => {
+      const f = e.target.files?.[0] || null;
+      pendingCustomVideoFile = f;
+      if ($('cgVideoLabel')) $('cgVideoLabel').textContent = f ? ('🎬 ' + f.name.slice(0, 22)) : '📁 Pilih Video Galeri';
+    };
+  }
+
+  if ($('addCustomGiftAdminBtn')) {
+    $('addCustomGiftAdminBtn').onclick = async () => {
+      const btn = $('addCustomGiftAdminBtn');
+      const name = $('cgName').value.trim() || 'Gift Custom';
+      const coins = Math.max(0, parseInt($('cgCoins').value, 10) || 0);
+      const icon = $('cgIcon').value.trim();
+      if (!icon) {
+        toast('Isi URL ikon gambar terlebih dahulu.', true);
+        return;
+      }
+      const id = 'custom_' + Date.now();
+      btn.disabled = true;
+      try {
+        let videoUrl = '';
+        if (pendingCustomVideoFile) {
+          btn.textContent = 'Mengunggah… 0%';
+          videoUrl = await uploadVideoToRailway('gift_' + id, pendingCustomVideoFile, pct => {
+            btn.textContent = `Mengunggah… ${pct}%`;
+          });
+        }
+        customGiftsState.push({ id, name, coins, icon, video: videoUrl, videoEnabled: Boolean(videoUrl) });
+        giftVideosState[id] = videoUrl;
+        await persistGiftVideos(`✅ Gift "${name}" ditambahkan!`);
+        $('cgName').value = '';
+        $('cgCoins').value = '';
+        $('cgIcon').value = '';
+        pendingCustomVideoFile = null;
+        if ($('cgVideoFile')) $('cgVideoFile').value = '';
+        if ($('cgVideoLabel')) $('cgVideoLabel').textContent = '📁 Pilih Video Galeri';
+        renderGiftEditor();
+      } catch (e) {
+        toast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '+ Tambah ke Daftar Gift';
+      }
+    };
+  }
+
+  if ($('saveGiftVideosBtn')) {
+    $('saveGiftVideosBtn').onclick = async () => {
+      const btn = $('saveGiftVideosBtn');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan…';
+      try {
+        await persistGiftVideos('✅ Semua video gift disimpan & langsung aktif!');
+      } catch (e) {
+        toast(e.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Semua Video Gift';
+      }
+    };
+  }
+
+  async function compressQris(file) {
+    if (!file.type.startsWith('image/')) throw new Error('Pilih file gambar QRIS.');
+    const source = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(new Error('Gagal membaca gambar.'));
+      r.readAsDataURL(file);
+    });
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('File gambar tidak dapat dibuka.'));
+      im.src = source;
+    });
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    const ctx = canvas.getContext('2d', { alpha: false });
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.85);
+  }
+
+  $('adminQrisFile').onchange = async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      $('saveAdminQris').disabled = true;
+      $('saveAdminQris').textContent = 'Menyimpan permanen…';
+      qrisData = await compressQris(f);
+      const qrRes = await postAdminApi({ action: 'save_qris', image: qrisData });
+      qrisData = '';
+      $('adminQrisPreview').src = qrRes.qrisImage;
+      $('adminQrisPreview').style.display = 'block';
+      $('adminQrisEmpty').style.display = 'none';
+      toast('QRIS berhasil ditanam permanen!');
+    } catch (err) {
+      qrisData = '';
+      e.target.value = '';
+      toast(err.message, true);
+    } finally {
+      $('saveAdminQris').disabled = false;
+      $('saveAdminQris').textContent = 'Simpan QRIS';
+    }
   };
- }
 
- async function compressQris(file){
-  if(!file.type.startsWith('image/'))throw new Error('Pilih file gambar QRIS.');
-  const source=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('Gagal membaca gambar.'));r.readAsDataURL(file)});
-  const img=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('File gambar tidak dapat dibuka.'));im.src=source});
-  const canvas=document.createElement('canvas');
-  const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  return canvas.toDataURL('image/jpeg',0.85);
- }
-
- $('adminQrisFile').onchange=async e=>{
-  const f=e.target.files?.[0];if(!f)return;
-  try{
-   $('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan permanen…';
-   qrisData=await compressQris(f);
-   const qrRes=await api({action:'save_qris',image:qrisData});
-   qrisData='';
-   $('adminQrisPreview').src=qrRes.qrisImage;
-   $('adminQrisPreview').style.display='block';
-   $('adminQrisEmpty').style.display='none';
-   toast('QRIS berhasil ditanam permanen!');
-  }catch(err){qrisData='';e.target.value='';toast(err.message,true);}
-  finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS';}
- };
-
- $('saveAdminQris').onclick=async()=>{
-  try{
-   if(!qrisData&&!$('adminQrisPreview').getAttribute('src')){toast('Pilih gambar QRIS terlebih dahulu.',true);return;}
-   $('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan…';
-   const qrRes=await api({action:'save_qris',image:qrisData||$('adminQrisPreview').getAttribute('src')});
-   qrisData='';
-   if(qrRes.qrisImage)$('adminQrisPreview').src=qrRes.qrisImage;
-   $('adminQrisPreview').style.display='block';
-   $('adminQrisEmpty').style.display='none';
-   toast('QRIS tersimpan permanen!');
-  }catch(e){toast(e.message,true);}
-  finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS';}
- };
-
- if($('deleteAdminQris')){
-  $('deleteAdminQris').onclick=async()=>{
-   try{
-    await api({action:'delete_qris'});
-    qrisData='';
-    $('adminQrisPreview').removeAttribute('src');
-    $('adminQrisPreview').style.display='none';
-    $('adminQrisEmpty').style.display='block';
-    toast('QRIS dihapus.');
-   }catch(e){toast(e.message,true);}
+  $('saveAdminQris').onclick = async () => {
+    try {
+      if (!qrisData && !$('adminQrisPreview').getAttribute('src')) {
+        toast('Pilih gambar QRIS terlebih dahulu.', true);
+        return;
+      }
+      $('saveAdminQris').disabled = true;
+      $('saveAdminQris').textContent = 'Menyimpan…';
+      const qrRes = await postAdminApi({ action: 'save_qris', image: qrisData || $('adminQrisPreview').getAttribute('src') });
+      qrisData = '';
+      if (qrRes.qrisImage) $('adminQrisPreview').src = qrRes.qrisImage;
+      $('adminQrisPreview').style.display = 'block';
+      $('adminQrisEmpty').style.display = 'none';
+      toast('QRIS tersimpan permanen!');
+    } catch (e) {
+      toast(e.message, true);
+    } finally {
+      $('saveAdminQris').disabled = false;
+      $('saveAdminQris').textContent = 'Simpan QRIS';
+    }
   };
- }
 
- window.loadAdminPayments=loadPayments;
- connectAdminWS();
- setInterval(tickMemberTimers,1000);
- setInterval(()=>{if(!$('panel').classList.contains('hidden'))loadPayments()},2500);
+  if ($('deleteAdminQris')) {
+    $('deleteAdminQris').onclick = async () => {
+      try {
+        await postAdminApi({ action: 'delete_qris' });
+        qrisData = '';
+        $('adminQrisPreview').removeAttribute('src');
+        $('adminQrisPreview').style.display = 'none';
+        $('adminQrisEmpty').style.display = 'block';
+        toast('QRIS dihapus.');
+      } catch (e) {
+        toast(e.message, true);
+      }
+    };
+  }
+
+  window.loadAdminPayments = loadPayments;
+  setInterval(tickMemberTimers, 1000);
+  setInterval(() => {
+    if (!$('panel').classList.contains('hidden')) loadPayments();
+  }, 2500);
 })();
 </script>
 
