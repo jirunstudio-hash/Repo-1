@@ -468,7 +468,7 @@ copyBtn.onclick = async () => {
     copyBtn.textContent = 'Tersalin!';
     setTimeout(() => { copyBtn.textContent = 'Salin Link Overlay'; }, 1500);
   } else {
-    prompt('Salin link overlay Anda:', currentOverlayUrl);
+    copyBtn.textContent = 'Tekan Lama URL'; setTimeout(() => { copyBtn.textContent = 'Salin Link Overlay'; }, 1800);
   }
 };
 
