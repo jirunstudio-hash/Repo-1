@@ -1653,8 +1653,8 @@ if(ss[i])slotData[i]={name:ss[i].nameInput||ss[i].username,username:String(ss[i]
 renderSlotList();
 await checkMemberSessionAlive();
 memCountdownTimer=setInterval(checkLocalExpiry,1000);
-sessionAliveTimer=setInterval(checkMemberSessionAlive,2500);
-setInterval(()=>loadAdminGiftConfig(true),10000);
+sessionAliveTimer=setInterval(()=>{if(!document.hidden)checkMemberSessionAlive();},30000);
+setInterval(()=>{if(!document.hidden)loadAdminGiftConfig(true);},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAdminGiftConfig(true);});
 window.addEventListener('focus',()=>loadAdminGiftConfig(true));
 };
