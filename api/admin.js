@@ -1,11 +1,24 @@
 const crypto = require('crypto');
 const { readDb, writeDb } = require('../lib/db');
 const { session, hashPassword } = require('../lib/auth');
-const { uploadImageToRailway, deleteImageFromRailway, isHttpUrl } = require('../lib/media');
+const {
+  uploadImageToRailway,
+  deleteImageFromRailway,
+  notifyPaymentRealtime,
+  notifyGiftsRealtime,
+  isHttpUrl
+} = require('../lib/media');
 
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
-const PRICE_PER_DAY = 50000;
-const HOURS_PER_DAY = 24;
+
+function getPricing(settings) {
+  const p = settings && typeof settings.pricing === 'object' ? settings.pricing : {};
+  const price = Math.max(1000, Math.round(Number(p.price) || 50000));
+  const durationValue = Math.max(1, Math.min(365, Math.floor(Number(p.durationValue) || 24)));
+  const durationUnit = p.durationUnit === 'days' ? 'days' : 'hours';
+  const hoursPerPack = durationUnit === 'days' ? durationValue * 24 : durationValue;
+  return { price, durationValue, durationUnit, hoursPerPack };
+}
 
 function makeRoomId(username) {
   const slug =
@@ -68,6 +81,8 @@ module.exports = async (req, res) => {
     db.members = Array.isArray(db.members) ? db.members : [];
     db.payments = Array.isArray(db.payments) ? db.payments : [];
     db.settings = db.settings || {};
+    const pricing = getPricing(db.settings);
+
     let changed = false;
     db.members.forEach(m => {
       if (!m.roomId) {
@@ -88,8 +103,8 @@ module.exports = async (req, res) => {
             device,
             amount,
             rawAmount,
-            days,
             hours,
+            days,
             proofImage,
             status,
             createdAt,
@@ -100,10 +115,10 @@ module.exports = async (req, res) => {
             id,
             deviceId: deviceId || '',
             device: device || {},
-            amount: Number(amount) || PRICE_PER_DAY,
-            rawAmount: Number(rawAmount || amount) || PRICE_PER_DAY,
-            days: Number(days) || Math.max(1, Math.floor((Number(amount) || PRICE_PER_DAY) / PRICE_PER_DAY)),
-            hours: Number(hours) || Math.max(1, Math.floor((Number(amount) || PRICE_PER_DAY) / PRICE_PER_DAY)) * HOURS_PER_DAY,
+            amount: Number(amount) || pricing.price,
+            rawAmount: Number(rawAmount || amount) || pricing.price,
+            hours: Number(hours) || pricing.hoursPerPack,
+            days: Number(days) || Math.round(((Number(hours) || pricing.hoursPerPack) / 24) * 100) / 100,
             proofImage: status === 'pending' ? (proofImage || '') : '',
             status,
             createdAt,
@@ -114,14 +129,14 @@ module.exports = async (req, res) => {
         ),
         settings: {
           qrisImage: db.settings.qrisImage || '',
+          pricing,
           giftVideos: db.settings.giftVideos && typeof db.settings.giftVideos === 'object' ? db.settings.giftVideos : {},
           customGifts: Array.isArray(db.settings.customGifts) ? db.settings.customGifts : [],
           giftsUpdatedAt: db.settings.giftsUpdatedAt || null
         },
-        members: db.members.map(({ id, username, plainPassword, roomId, deviceId, device, active, createdAt, expiresAt, vip }) => ({
+        members: db.members.map(({ id, username, roomId, deviceId, device, active, createdAt, expiresAt, vip }) => ({
           id,
           username,
-          plainPassword: plainPassword || '',
           roomId,
           deviceId: deviceId || '',
           device: device || {},
@@ -139,7 +154,20 @@ module.exports = async (req, res) => {
     }
 
     const body = req.body || {};
-    const { action, id, username, password } = body;
+    const { action, id } = body;
+
+    if (action === 'save_pricing') {
+      const price = Math.max(1000, Math.min(100000000, Math.round(Number(body.price) || 0)));
+      const durationValue = Math.max(1, Math.min(365, Math.floor(Number(body.durationValue) || 0)));
+      const durationUnit = body.durationUnit === 'days' ? 'days' : 'hours';
+      if (!price || !durationValue) {
+        return res.status(400).json({ error: 'Masukkan nominal harga dan durasi yang valid.' });
+      }
+      db.settings.pricing = { price, durationValue, durationUnit };
+      await writeDb(db);
+      await notifyPaymentRealtime({ event: 'pricing_updated', status: 'pricing_updated' });
+      return res.status(200).json({ ok: true, pricing: getPricing(db.settings) });
+    }
 
     if (action === 'save_qris') {
       const image = String(body.image || '').trim();
@@ -153,6 +181,13 @@ module.exports = async (req, res) => {
       db.settings.qrisImage = finalUrl;
       await writeDb(db);
       return res.status(200).json({ ok: true, qrisImage: finalUrl });
+    }
+
+    if (action === 'delete_qris') {
+      db.settings.qrisImage = '';
+      await writeDb(db);
+      await deleteImageFromRailway('admin_qris_image');
+      return res.status(200).json({ ok: true });
     }
 
     if (action === 'save_gift_videos') {
@@ -175,14 +210,7 @@ module.exports = async (req, res) => {
           const icon = cleanHttpUrl(g.icon);
           const video = cleanHttpUrl(g.video);
           if (!gid || !icon) return null;
-          return {
-            id: gid,
-            name,
-            coins,
-            icon,
-            video,
-            videoEnabled: Boolean(video)
-          };
+          return { id: gid, name, coins, icon, video, videoEnabled: Boolean(video) };
         })
         .filter(Boolean);
 
@@ -190,6 +218,7 @@ module.exports = async (req, res) => {
       db.settings.customGifts = cleanCustom;
       db.settings.giftsUpdatedAt = new Date().toISOString();
       await writeDb(db);
+      await notifyGiftsRealtime(db.settings.giftsUpdatedAt);
       return res.status(200).json({
         ok: true,
         giftVideos: cleanVideos,
@@ -202,17 +231,13 @@ module.exports = async (req, res) => {
       const pay = db.payments.find(x => x.id === id);
       if (!pay) return res.status(404).json({ error: 'Pembayaran tidak ditemukan' });
       if (pay.status !== 'pending') return res.status(409).json({ error: 'Permintaan ini sudah diproses' });
-      if (!pay.deviceId) return res.status(400).json({ error: 'Data perangkat tidak ditemukan pada permintaan ini.' });
+      if (!pay.deviceId) return res.status(400).json({ error: 'Data perangkat tidak ditemukan.' });
 
-      const defaultDays =
-        Number(pay.days) || Math.max(1, Math.floor((Number(pay.amount) || PRICE_PER_DAY) / PRICE_PER_DAY));
-      const overrideDays = Number(body.days);
-      const approvedDays =
-        Number.isFinite(overrideDays) && overrideDays >= 1 && overrideDays <= 365
-          ? Math.floor(overrideDays)
-          : defaultDays;
-      const approvedHours = approvedDays * HOURS_PER_DAY;
-      const approvedAmount = approvedDays * PRICE_PER_DAY;
+      const overrideHours = Number(body.hours);
+      const approvedHours =
+        Number.isFinite(overrideHours) && overrideHours >= 1 && overrideHours <= 24 * 365
+          ? Math.floor(overrideHours)
+          : Math.max(1, Math.floor(Number(pay.hours) || pricing.hoursPerPack));
       const now = Date.now();
 
       const existing = db.members.find(m => m.deviceId === pay.deviceId && !m.vip);
@@ -238,82 +263,69 @@ module.exports = async (req, res) => {
       member.device = pay.device || member.device || {};
       if (!existing) db.members.push(member);
 
+      const oldProofKey = pay.proofKey || '';
       pay.status = 'approved';
-      pay.days = approvedDays;
       pay.hours = approvedHours;
-      pay.amount = approvedAmount;
+      pay.days = Math.round((approvedHours / 24) * 100) / 100;
       pay.expiresAt = expiresAt;
       pay.approvedAt = new Date(now).toISOString();
-      const oldProofKey = pay.proofKey || '';
       delete pay.proofImage;
       delete pay.proofKey;
 
       await writeDb(db);
-      if (oldProofKey) await deleteImageFromRailway(oldProofKey);
-      return res.status(200).json({
-        ok: true,
-        expiresAt,
-        days: approvedDays,
-        hours: approvedHours,
-        amount: approvedAmount
-      });
+
+      // Push WebSocket 0 detik langsung ke perangkat member!
+      await Promise.all([
+        notifyPaymentRealtime({
+          event: 'approved',
+          deviceId: pay.deviceId,
+          status: 'approved',
+          expiresAt,
+          roomId: member.roomId,
+          username: member.username,
+          durationHours: approvedHours
+        }),
+        oldProofKey ? deleteImageFromRailway(oldProofKey) : Promise.resolve()
+      ]);
+
+      return res.status(200).json({ ok: true, expiresAt, hours: approvedHours });
     }
 
     if (action === 'reject_payment') {
       const pay = db.payments.find(x => x.id === id);
       if (!pay) return res.status(404).json({ error: 'Pembayaran tidak ditemukan' });
+      const oldProofKey = pay.proofKey || '';
       pay.status = 'rejected';
       pay.rejectedAt = new Date().toISOString();
-      const oldProofKey = pay.proofKey || '';
       delete pay.proofImage;
       delete pay.proofKey;
       await writeDb(db);
-      if (oldProofKey) await deleteImageFromRailway(oldProofKey);
-      return res.status(200).json({ ok: true });
-    }
 
-    if (action === 'add_vip' || action === 'add') {
-      const u = String(username || '').trim();
-      if (!/^[a-zA-Z0-9._-]{3,30}$/.test(u) || String(password || '').length < 8) {
-        return res.status(400).json({ error: 'Username/password tidak valid (password minimal 8 karakter).' });
-      }
-      if (db.members.some(m => m.username.toLowerCase() === u.toLowerCase())) {
-        return res.status(409).json({ error: 'Username sudah digunakan' });
-      }
-      const h = hashPassword(password);
-      const roomId = makeRoomId(u);
-      const member = {
-        id: crypto.randomUUID(),
-        username: u,
-        plainPassword: String(password),
-        roomId,
-        active: true,
-        vip: action === 'add_vip',
-        createdAt: new Date().toISOString(),
-        salt: h.salt,
-        passwordHash: h.hash
-      };
-      db.members.push(member);
-      await writeDb(db);
-      return res.status(200).json({
-        ok: true,
-        roomId,
-        member: { id: member.id, username: member.username, roomId, active: true, createdAt: member.createdAt }
-      });
+      // Push WebSocket 0 detik langsung ke perangkat member!
+      await Promise.all([
+        notifyPaymentRealtime({
+          event: 'rejected',
+          deviceId: pay.deviceId,
+          status: 'rejected'
+        }),
+        oldProofKey ? deleteImageFromRailway(oldProofKey) : Promise.resolve()
+      ]);
+
+      return res.status(200).json({ ok: true });
     }
 
     const m = db.members.find(x => x.id === id);
     if (!m) return res.status(404).json({ error: 'Member tidak ditemukan' });
 
     if (action === 'extend_member') {
-      const addDays = Math.max(1, Math.min(365, Math.floor(Number(body.days) || 1)));
+      const addHours = Math.max(1, Math.min(24 * 365, Math.floor(Number(body.hours) || pricing.hoursPerPack)));
       const now = Date.now();
       const cur = m.expiresAt ? Date.parse(m.expiresAt) : 0;
       const base = cur > now && m.active ? cur : now;
       m.active = true;
-      m.expiresAt = new Date(base + addDays * HOURS_PER_DAY * 60 * 60 * 1000).toISOString();
+      m.expiresAt = new Date(base + addHours * 60 * 60 * 1000).toISOString();
       await writeDb(db);
-      return res.status(200).json({ ok: true, expiresAt: m.expiresAt, addedDays: addDays });
+      return res.status(200).json({ ok: true, expiresAt: m.expiresAt, addedHours: addHours });
     }
 
     if (action === 'toggle') {
