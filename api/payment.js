@@ -21,6 +21,18 @@ function makeRoomId() {
   return 'device_' + crypto.randomBytes(6).toString('hex');
 }
 
+function resolveDeviceMember(members, deviceId, now) {
+  if (!deviceId) return { existingMember: null, active: null };
+  const matches = (Array.isArray(members) ? members : []).filter(
+    m => m && m.deviceId === deviceId && !m.vip
+  );
+  if (!matches.length) return { existingMember: null, active: null };
+  const active =
+    matches.find(m => m.active && m.expiresAt && Date.parse(m.expiresAt) > now) || null;
+  const existingMember = active || matches[matches.length - 1];
+  return { existingMember, active };
+}
+
 function calcPack(amount, pricing) {
   const num = Number(amount);
   if (!Number.isFinite(num) || num < pricing.price) return null;
@@ -65,16 +77,7 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const url = new URL(req.url, 'http://localhost');
       const deviceId = cleanDeviceId(url.searchParams.get('deviceId'));
-      const existingMember = deviceId
-        ? db.members.find(m => m.deviceId === deviceId && !m.vip)
-        : null;
-      const active =
-        existingMember &&
-        existingMember.active &&
-        existingMember.expiresAt &&
-        Date.parse(existingMember.expiresAt) > now
-          ? existingMember
-          : null;
+      const { existingMember, active } = resolveDeviceMember(db.members, deviceId, now);
       const wasExpired = Boolean(
         existingMember &&
           (!existingMember.active ||
@@ -120,9 +123,7 @@ module.exports = async (req, res) => {
       if (deviceId.length < 12) {
         return res.status(400).json({ error: 'Identitas perangkat tidak valid. Muat ulang halaman.' });
       }
-      const active = db.members.find(
-        m => m.deviceId === deviceId && m.active && !m.vip && m.expiresAt && Date.parse(m.expiresAt) > now
-      );
+      const { existingMember, active } = resolveDeviceMember(db.members, deviceId, now);
       if (active) {
         return res.status(409).json({ error: 'Perangkat ini masih memiliki akses aktif.' });
       }
@@ -156,7 +157,6 @@ module.exports = async (req, res) => {
       const proofImage = await uploadImageToRailway(proofKey, rawProof);
 
       const info = body.device && typeof body.device === 'object' ? body.device : {};
-      const existingMember = db.members.find(m => m.deviceId === deviceId && !m.vip);
 
       const p = {
         id: paymentId,
@@ -182,7 +182,6 @@ module.exports = async (req, res) => {
       db.payments = pruneOldPayments(db.payments);
       await writeDb(db);
 
-      // Push realtime 0 detik ke dashboard admin!
       await notifyPaymentRealtime({
         event: 'new_payment',
         deviceId,
@@ -203,14 +202,7 @@ module.exports = async (req, res) => {
 
     if (action === 'status') {
       const deviceId = cleanDeviceId(body.deviceId);
-      const existingMember = db.members.find(m => m.deviceId === deviceId && !m.vip);
-      const active =
-        existingMember &&
-        existingMember.active &&
-        existingMember.expiresAt &&
-        Date.parse(existingMember.expiresAt) > now
-          ? existingMember
-          : null;
+      const { existingMember, active } = resolveDeviceMember(db.members, deviceId, now);
       const p = db.payments
         .filter(x => x.deviceId === deviceId)
         .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
