@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const { readDb, writeDb } = require('../lib/db');
-const { session, hashPassword } = require('../lib/auth');
+const { session } = require('../lib/auth');
 const {
   uploadImageToRailway,
   deleteImageFromRailway,
@@ -240,7 +240,11 @@ module.exports = async (req, res) => {
           : Math.max(1, Math.floor(Number(pay.hours) || pricing.hoursPerPack));
       const now = Date.now();
 
-      const existing = db.members.find(m => m.deviceId === pay.deviceId && !m.vip);
+      const matches = db.members.filter(m => m.deviceId === pay.deviceId && !m.vip);
+      const existing =
+        matches.find(m => m.active && m.expiresAt && Date.parse(m.expiresAt) > now) ||
+        matches[matches.length - 1] ||
+        null;
       const currentExp = existing && existing.expiresAt ? Date.parse(existing.expiresAt) : 0;
       const baseMs = currentExp > now && existing?.active ? currentExp : now;
       const expiresAt = new Date(baseMs + approvedHours * 60 * 60 * 1000).toISOString();
@@ -274,7 +278,6 @@ module.exports = async (req, res) => {
 
       await writeDb(db);
 
-      // Push WebSocket 0 detik langsung ke perangkat member!
       await Promise.all([
         notifyPaymentRealtime({
           event: 'approved',
@@ -301,7 +304,6 @@ module.exports = async (req, res) => {
       delete pay.proofKey;
       await writeDb(db);
 
-      // Push WebSocket 0 detik langsung ke perangkat member!
       await Promise.all([
         notifyPaymentRealtime({
           event: 'rejected',
@@ -318,7 +320,8 @@ module.exports = async (req, res) => {
     if (!m) return res.status(404).json({ error: 'Member tidak ditemukan' });
 
     if (action === 'extend_member') {
-      const addHours = Math.max(1, Math.min(24 * 365, Math.floor(Number(body.hours) || pricing.hoursPerPack)));
+      const requestedHours = Number(body.hours) || (Number(body.days) ? Number(body.days) * 24 : 0) || pricing.hoursPerPack;
+      const addHours = Math.max(1, Math.min(24 * 365, Math.floor(requestedHours)));
       const now = Date.now();
       const cur = m.expiresAt ? Date.parse(m.expiresAt) : 0;
       const base = cur > now && m.active ? cur : now;
