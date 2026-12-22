@@ -590,7 +590,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <div>
           <span class="eyebrow">GIFT VIDEO MANAGER</span>
           <h2>Kelola Video Gift (Auction)</h2>
-          <p>Masukkan link video MP4 secara manual untuk setiap gift. Member hanya tinggal pakai (siap pakai) di auction.html.</p>
+          <p>Upload video animasi gift langsung dari galeri HP/PC (maks 100 MB). Tersimpan otomatis dan langsung siap pakai di auction.html member.</p>
         </div>
         <button class="action-btn emerald" type="button" id="saveGiftVideosBtn">Simpan Semua Video Gift</button>
       </div>
@@ -602,13 +602,25 @@ button{cursor:pointer;border:0;background:none;color:inherit}
             <input id="cgName" class="input" placeholder="Nama gift (mis. Naga Emas)">
             <input id="cgCoins" class="input" type="number" min="0" placeholder="Koin (mis. 10000)">
             <input id="cgIcon" class="input" placeholder="URL ikon gambar (.png/.webp)">
-            <input id="cgVideo" class="input" placeholder="URL video MP4 (https://...)">
+            <label class="action-btn" style="display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;min-height:42px;text-align:center">
+              <span id="cgVideoLabel">📁 Pilih Video Galeri</span>
+              <input id="cgVideoFile" type="file" accept="video/*" style="position:absolute;inset:0;opacity:0;cursor:pointer">
+            </label>
           </div>
           <button type="button" class="action-btn" id="addCustomGiftAdminBtn" style="margin-top:10px">+ Tambah ke Daftar Gift</button>
         </div>
         <div id="giftAdminMsg" style="margin-top:10px;font-size:12px;font-weight:700;color:#059669"></div>
       </div>
     </section>
+    <div id="giftVideoModal" class="watch-modal hidden" role="dialog" aria-modal="true" style="z-index:9999">
+      <div style="background:#111827;border-radius:18px;padding:14px;max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.45)">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+          <strong id="giftVideoModalTitle" style="font-size:14px;color:#fff">Preview Video Gift</strong>
+          <button type="button" id="giftVideoModalClose" class="mini-btn kill">Tutup</button>
+        </div>
+        <video id="giftVideoPreviewEl" controls playsinline style="max-width:85vw;max-height:74vh;border-radius:10px;background:#000"></video>
+      </div>
+    </div>
     <div id="proofZoomModal" class="watch-modal hidden" role="dialog" aria-modal="true" style="z-index:9999">
       <div style="background:#fff;border-radius:18px;padding:16px;max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.35)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
@@ -1828,6 +1840,62 @@ initDashboard();
  if($('proofZoomClose'))$('proofZoomClose').onclick=()=>$('proofZoomModal').classList.add('hidden');
  if($('proofZoomModal'))$('proofZoomModal').onclick=e=>{if(e.target===$('proofZoomModal'))$('proofZoomModal').classList.add('hidden');};
 
+ function openGiftVideoPreview(url,title){
+  const m=$('giftVideoModal'),v=$('giftVideoPreviewEl');
+  if(!m||!v||!url)return;
+  $('giftVideoModalTitle').textContent='Preview · '+(title||'Video Gift');
+  v.src=url;
+  m.classList.remove('hidden');
+  v.play().catch(()=>{});
+ }
+ function closeGiftVideoPreview(){
+  const m=$('giftVideoModal'),v=$('giftVideoPreviewEl');
+  if(v){try{v.pause();v.removeAttribute('src');v.load();}catch(_){}}
+  if(m)m.classList.add('hidden');
+ }
+ if($('giftVideoModalClose'))$('giftVideoModalClose').onclick=closeGiftVideoPreview;
+ if($('giftVideoModal'))$('giftVideoModal').onclick=e=>{if(e.target===$('giftVideoModal'))closeGiftVideoPreview();};
+
+ function uploadVideoToRailway(mediaKey,file,onProgress){
+  return new Promise((resolve,reject)=>{
+   if(!file||!file.type.startsWith('video/'))return reject(new Error('Pilih file video dari galeri (MP4/WEBM/MOV).'));
+   if(file.size>100*1024*1024)return reject(new Error('Ukuran video maksimal 100 MB.'));
+   const url=`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`;
+   const xhr=new XMLHttpRequest();
+   xhr.open('POST',url,true);
+   xhr.setRequestHeader('Content-Type',file.type||'video/mp4');
+   xhr.upload.onprogress=e=>{
+    if(e.lengthComputable&&typeof onProgress==='function'){
+     onProgress(Math.min(99,Math.round((e.loaded/e.total)*100)));
+    }
+   };
+   xhr.onload=()=>{
+    if(xhr.status>=200&&xhr.status<300){
+     resolve(`${BACKEND_URL}/media/${encodeURIComponent(mediaKey)}?room=system_assets&v=${Date.now()}`);
+    }else{
+     let msg='Upload gagal ('+xhr.status+')';
+     try{const j=JSON.parse(xhr.responseText);if(j.error)msg=j.error;}catch(_){}
+     reject(new Error(msg));
+    }
+   };
+   xhr.onerror=()=>reject(new Error('Gagal terhubung ke server media Railway.'));
+   xhr.send(file);
+  });
+ }
+
+ async function deleteVideoFromRailway(mediaKey){
+  try{
+   await fetch(`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`,{method:'DELETE'});
+  }catch(_){}
+ }
+
+ async function persistGiftVideos(msgOk){
+  const res=await api({action:'save_gift_videos',giftVideos:giftVideosState,customGifts:customGiftsState});
+  giftVideosState=res.giftVideos||{};
+  customGiftsState=res.customGifts||[];
+  if($('giftAdminMsg'))$('giftAdminMsg').textContent=msgOk||'✅ Video gift tersimpan & langsung aktif di member!';
+ }
+
  function renderGiftEditor(){
   const wrap=$('giftAdminList');if(!wrap)return;
   wrap.innerHTML='';
@@ -1837,30 +1905,98 @@ initDashboard();
    row.style.cssText='display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border:1px solid #edf0f6;border-radius:12px;background:#fff';
    const img=document.createElement('img');
    img.src=g.icon||'';img.alt=g.name||g.id;img.referrerPolicy='no-referrer';
-   img.style.cssText='width:42px;height:42px;object-fit:contain;border-radius:9px;background:#f3f4f6;flex:0 0 42px;padding:3px';
+   img.style.cssText='width:44px;height:44px;object-fit:contain;border-radius:9px;background:#f3f4f6;flex:0 0 44px;padding:3px';
    const info=document.createElement('div');
-   info.style.cssText='min-width:130px;flex:0 0 150px';
-   const nm=document.createElement('strong');nm.textContent=g.name||g.id;nm.style.cssText='display:block;font-size:12.5px;color:#111827';
-   const cn=document.createElement('small');cn.textContent=`${Number(g.coins||0).toLocaleString('id-ID')} koin · ${g.id}`;cn.style.cssText='color:#6b7280;font-size:11px';
-   info.append(nm,cn);
-   const inp=document.createElement('input');
-   inp.className='input';
-   inp.style.cssText='flex:1;min-width:220px;font-size:12px;padding:9px 11px';
-   inp.placeholder='https://...link-video.mp4';
-   inp.value=giftVideosState[g.id]!==undefined?giftVideosState[g.id]:(g.video||'');
-   inp.dataset.giftId=g.id;
-   inp.oninput=()=>{giftVideosState[g.id]=inp.value.trim();};
-   row.append(img,info,inp);
-   if(g.isCustom){
-    const del=document.createElement('button');
-    del.type='button';del.className='mini-btn kill';del.textContent='Hapus';
-    del.onclick=()=>{
-     customGiftsState=customGiftsState.filter(x=>x.id!==g.id);
-     delete giftVideosState[g.id];
+   info.style.cssText='min-width:140px;flex:1';
+   const nm=document.createElement('strong');nm.textContent=g.name||g.id;nm.style.cssText='display:block;font-size:13px;color:#111827';
+   const cn=document.createElement('small');cn.textContent=`${Number(g.coins||0).toLocaleString('id-ID')} koin · ${g.id}`;cn.style.cssText='color:#6b7280;font-size:11px;display:block';
+
+   const currentUrl=giftVideosState[g.id]!==undefined?String(giftVideosState[g.id]||'').trim():String(g.video||'').trim();
+   const statusEl=document.createElement('span');
+   statusEl.style.cssText=`display:inline-block;margin-top:3px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:${currentUrl?'rgba(5,150,105,.1)':'rgba(217,119,6,.12)'};color:${currentUrl?'#059669':'#b45309'}`;
+   statusEl.textContent=currentUrl?'✅ Video Siap Pakai':'⚠️ Belum Ada Video';
+   info.append(nm,cn,statusEl);
+
+   const ops=document.createElement('div');
+   ops.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
+
+   const upLbl=document.createElement('label');
+   upLbl.className='action-btn emerald';
+   upLbl.style.cssText='position:relative;overflow:hidden;cursor:pointer;padding:8px 11px;font-size:12px;margin:0;white-space:nowrap';
+   const upTxt=document.createElement('span');
+   upTxt.textContent=currentUrl?'📁 Ganti Video':'📁 Upload Video';
+   const fileInp=document.createElement('input');
+   fileInp.type='file';fileInp.accept='video/*';
+   fileInp.style.cssText='position:absolute;inset:0;opacity:0;cursor:pointer';
+   fileInp.onchange=async e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    fileInp.disabled=true;
+    statusEl.style.background='rgba(99,102,241,.1)';
+    statusEl.style.color='#4f46e5';
+    statusEl.textContent='⏳ Mengunggah… 0%';
+    upTxt.textContent='Mengunggah…';
+    try{
+     const mediaKey='gift_'+g.id;
+     const uploadedUrl=await uploadVideoToRailway(mediaKey,f,pct=>{
+      statusEl.textContent=`⏳ Mengunggah… ${pct}%`;
+     });
+     giftVideosState[g.id]=uploadedUrl;
+     if(g.isCustom){
+      const cg=customGiftsState.find(x=>x.id===g.id);
+      if(cg){cg.video=uploadedUrl;cg.videoEnabled=true;}
+     }
+     await persistGiftVideos(`✅ Video "${g.name||g.id}" berhasil diupload & langsung aktif di member!`);
+     renderGiftEditor();
+    }catch(err){
+     statusEl.style.background='rgba(225,29,72,.1)';
+     statusEl.style.color='#e11d48';
+     statusEl.textContent='❌ '+err.message;
+     upTxt.textContent='📁 Upload Video';
+    }finally{
+     fileInp.disabled=false;
+     e.target.value='';
+    }
+   };
+   upLbl.append(upTxt,fileInp);
+   ops.append(upLbl);
+
+   if(currentUrl){
+    const prev=document.createElement('button');
+    prev.type='button';prev.className='mini-btn accent';prev.textContent='▶ Lihat';
+    prev.onclick=()=>openGiftVideoPreview(currentUrl,g.name||g.id);
+    ops.append(prev);
+
+    const clr=document.createElement('button');
+    clr.type='button';clr.className='mini-btn';clr.textContent='Hapus Video';
+    clr.onclick=async()=>{
+     if(!confirm(`Hapus video untuk "${g.name||g.id}"?`))return;
+     giftVideosState[g.id]='';
+     if(g.isCustom){
+      const cg=customGiftsState.find(x=>x.id===g.id);
+      if(cg){cg.video='';cg.videoEnabled=false;}
+     }
+     await deleteVideoFromRailway('gift_'+g.id);
+     await persistGiftVideos(`Video "${g.name||g.id}" dihapus.`);
      renderGiftEditor();
     };
-    row.append(del);
+    ops.append(clr);
    }
+
+   if(g.isCustom){
+    const del=document.createElement('button');
+    del.type='button';del.className='mini-btn kill';del.textContent='Hapus Gift';
+    del.onclick=async()=>{
+     if(!confirm(`Hapus gift custom "${g.name||g.id}"?`))return;
+     customGiftsState=customGiftsState.filter(x=>x.id!==g.id);
+     delete giftVideosState[g.id];
+     await deleteVideoFromRailway('gift_'+g.id);
+     await persistGiftVideos(`Gift "${g.name||g.id}" dihapus.`);
+     renderGiftEditor();
+    };
+    ops.append(del);
+   }
+
+   row.append(img,info,ops);
    wrap.append(row);
   });
  }
@@ -1962,19 +2098,45 @@ initDashboard();
   }catch(e){$('pendingPayments').textContent='Gagal memuat: '+e.message}
  };
 
+ let pendingCustomVideoFile=null;
+ if($('cgVideoFile')){
+  $('cgVideoFile').onchange=e=>{
+   const f=e.target.files?.[0]||null;
+   pendingCustomVideoFile=f;
+   if($('cgVideoLabel'))$('cgVideoLabel').textContent=f?('🎬 '+f.name.slice(0,22)):'📁 Pilih Video Galeri';
+  };
+ }
+
  if($('addCustomGiftAdminBtn')){
-  $('addCustomGiftAdminBtn').onclick=()=>{
+  $('addCustomGiftAdminBtn').onclick=async()=>{
+   const btn=$('addCustomGiftAdminBtn');
    const name=$('cgName').value.trim()||'Gift Custom';
    const coins=Math.max(0,parseInt($('cgCoins').value,10)||0);
    const icon=$('cgIcon').value.trim();
-   const video=$('cgVideo').value.trim();
    if(!icon){alert('Isi URL ikon gambar terlebih dahulu.');return;}
    const id='custom_'+Date.now();
-   customGiftsState.push({id,name,coins,icon,video,videoEnabled:Boolean(video)});
-   giftVideosState[id]=video;
-   $('cgName').value='';$('cgCoins').value='';$('cgIcon').value='';$('cgVideo').value='';
-   renderGiftEditor();
-   $('giftAdminMsg').textContent='Gift ditambahkan ke daftar. Klik "Simpan Semua Video Gift" untuk menerapkan ke semua member.';
+   btn.disabled=true;
+   try{
+    let videoUrl='';
+    if(pendingCustomVideoFile){
+     btn.textContent='Mengunggah video… 0%';
+     videoUrl=await uploadVideoToRailway('gift_'+id,pendingCustomVideoFile,pct=>{
+      btn.textContent=`Mengunggah video… ${pct}%`;
+     });
+    }
+    customGiftsState.push({id,name,coins,icon,video:videoUrl,videoEnabled:Boolean(videoUrl)});
+    giftVideosState[id]=videoUrl;
+    await persistGiftVideos(`✅ Gift "${name}" ditambahkan & langsung aktif di member!`);
+    $('cgName').value='';$('cgCoins').value='';$('cgIcon').value='';
+    pendingCustomVideoFile=null;
+    if($('cgVideoFile'))$('cgVideoFile').value='';
+    if($('cgVideoLabel'))$('cgVideoLabel').textContent='📁 Pilih Video Galeri';
+    renderGiftEditor();
+   }catch(e){
+    $('giftAdminMsg').textContent='❌ Gagal: '+e.message;
+   }finally{
+    btn.disabled=false;btn.textContent='+ Tambah ke Daftar Gift';
+   }
   };
  }
 
@@ -1983,14 +2145,7 @@ initDashboard();
    const btn=$('saveGiftVideosBtn');
    btn.disabled=true;btn.textContent='Menyimpan…';
    try{
-    document.querySelectorAll('#giftAdminList input[data-gift-id]').forEach(inp=>{
-     giftVideosState[inp.dataset.giftId]=inp.value.trim();
-    });
-    const res=await api({action:'save_gift_videos',giftVideos:giftVideosState,customGifts:customGiftsState});
-    giftVideosState=res.giftVideos||{};
-    customGiftsState=res.customGifts||[];
-    renderGiftEditor();
-    $('giftAdminMsg').textContent='✅ Semua video gift berhasil disimpan dan langsung aktif di auction.html member!';
+    await persistGiftVideos('✅ Semua video gift berhasil disimpan & langsung aktif di auction.html member!');
    }catch(e){
     $('giftAdminMsg').textContent='❌ Gagal menyimpan: '+e.message;
    }finally{
@@ -2009,7 +2164,7 @@ initDashboard();
   const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
   let data='';
   for(const quality of [.82,.72,.62,.52,.42]){data=canvas.toDataURL('image/jpeg',quality);if(data.length<=105000)break;}
-  if(data.length>180000)throw new Error('Ukuran QRIS masih terlalu besar. Pilih gambar resolusi lebih rendah.');
+  if(data.length>1200000)throw new Error('Ukuran QRIS terlalu besar.');
   return data;
  }
  $('adminQrisFile').onchange=async e=>{
@@ -2022,7 +2177,7 @@ initDashboard();
   try{
    if(!qrisData&&!$('adminQrisPreview').src)throw new Error('Pilih gambar QRIS terlebih dahulu.');
    $('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan…';
-   await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});
+   const qrRes=await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});if(qrRes.qrisImage){qrisData='';$('adminQrisPreview').src=qrRes.qrisImage;}
    $('adminQrisEmpty').style.display='none';
    alert('QRIS berhasil disimpan.');
   }catch(e){alert(e.message)}
