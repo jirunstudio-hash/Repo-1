@@ -211,11 +211,22 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
   let proofDataUrl = '';
   let selectedAmount = 50000;
   let isChecking = false;
+  let pendingCheck = false;
   let isRedirecting = false;
   let ws = null;
   let wsRetry = null;
 
   const expiredFlag = new URLSearchParams(location.search).get('expired') === '1';
+
+  function normalizePricing(raw) {
+    const p = raw && typeof raw === 'object' ? raw : {};
+    const price = Math.max(1000, Number(p.price) || 50000);
+    const durationValue = Math.max(1, Number(p.durationValue) || 24);
+    const durationUnit = p.durationUnit === 'days' ? 'days' : 'hours';
+    const computedHours = durationUnit === 'days' ? durationValue * 24 : durationValue;
+    const hoursPerPack = Math.max(1, Number(p.hoursPerPack) || computedHours || 24);
+    return { price, durationValue, durationUnit, hoursPerPack };
+  }
 
   function getOrCreateDeviceId() {
     const KEY = 'jk_device_id';
@@ -245,21 +256,35 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
       userAgent: ua
     };
-    if (/iPhone/i.test(ua)) info.model = 'Apple iPhone';
-    else if (/iPad/i.test(ua)) info.model = 'Apple iPad';
-    else {
-      const m = ua.match(/Android[^;]+;\s*([^)]+)\)/i);
-      const raw = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : '';
-      if (raw && raw !== 'K') info.model = raw;
-      else if (/Android/i.test(ua)) info.model = 'Android HP';
-      else if (/Windows/i.test(ua)) info.model = 'Windows PC';
-      else if (/Macintosh/i.test(ua)) info.model = 'Mac';
+    if (navigator.userAgentData?.getHighEntropyValues) {
+      try {
+        const h = await navigator.userAgentData.getHighEntropyValues(['model', 'platform', 'platformVersion']);
+        if (h.model && h.model.trim() && h.model.trim() !== 'K') info.model = h.model.trim();
+        if (h.platform) info.os = `${h.platform} ${h.platformVersion || ''}`.trim();
+      } catch (_) {}
+    }
+    if (info.model === 'Perangkat') {
+      if (/iPhone/i.test(ua)) info.model = 'Apple iPhone';
+      else if (/iPad/i.test(ua)) info.model = 'Apple iPad';
+      else {
+        const m = ua.match(/Android[^;]+;\s*([^)]+)\)/i);
+        const raw = m && m[1] ? m[1].replace(/Build\/.*/i, '').trim() : '';
+        if (raw && raw !== 'K') info.model = raw;
+        else if (/Android/i.test(ua)) info.model = 'Android HP';
+        else if (/Windows/i.test(ua)) info.model = 'Windows PC';
+        else if (/Macintosh/i.test(ua)) info.model = 'Mac';
+      }
     }
     return info;
   }
 
   const deviceId = getOrCreateDeviceId();
-  let deviceInfo = { model: 'Perangkat', os: navigator.platform || '-', screen: `${screen.width}x${screen.height}`, userAgent: navigator.userAgent || '' };
+  let deviceInfo = {
+    model: 'Perangkat',
+    os: navigator.platform || '-',
+    screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
+    userAgent: navigator.userAgent || ''
+  };
   $('devShort').textContent = 'ID: …' + deviceId.slice(-6).toUpperCase();
 
   function showMsg(text, type = 'err') {
@@ -276,11 +301,12 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
   }
 
   function fmtHours(hours) {
-    if (hours >= 24 && hours % 24 === 0) {
-      const d = hours / 24;
-      return `${d} Hari (${hours} Jam)`;
+    const h = Math.max(1, Number(hours) || pricing.hoursPerPack || 24);
+    if (h >= 24 && h % 24 === 0) {
+      const d = h / 24;
+      return `${d} Hari (${h} Jam)`;
     }
-    return `${hours} Jam`;
+    return `${h} Jam`;
   }
 
   function calcDuration(amount) {
@@ -380,7 +406,7 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     } catch (err) {
       proofDataUrl = '';
       e.target.value = '';
-      $('proofPreview').classList.remove('show');
+      $('proofPreview').className = 'proof-preview';
       showMsg(err.message || 'Gagal memproses foto.');
     } finally {
       $('submitPay').disabled = false;
@@ -395,7 +421,6 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     $('proofImg').removeAttribute('src');
   });
 
-  // Masuk otomatis 0 detik tanpa bug verifikasi ekstra!
   async function autoEnterMember() {
     if (isRedirecting) return;
     isRedirecting = true;
@@ -413,10 +438,14 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
         location.replace('/member.html');
         return;
       }
+      const errData = await login.json().catch(() => ({}));
       isRedirecting = false;
-      setBanner('Gagal masuk otomatis. Mencoba ulang…', 'expired');
+      $('paymentFormWrap').style.display = 'block';
+      setBanner(errData.error || 'Gagal masuk otomatis. Mencoba ulang…', 'expired');
     } catch (_) {
       isRedirecting = false;
+      $('paymentFormWrap').style.display = 'block';
+      setBanner('Koneksi terganggu saat masuk otomatis. Mencoba ulang…', 'pending');
     }
   }
 
@@ -436,7 +465,7 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
             $('paymentFormWrap').style.display = 'block';
             setBanner('Bukti transfer ditolak admin. Gagal masuk — silakan upload bukti yang benar.', 'expired');
           } else if (msg.status === 'pricing_updated') {
-            checkPaymentStatus();
+            checkPaymentStatus(true);
           }
         }
       };
@@ -448,8 +477,23 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     } catch (_) {}
   }
 
-  async function checkPaymentStatus() {
-    if (isChecking || isRedirecting) return;
+  function showPendingState(amt, hrs) {
+    $('pendingView').classList.add('show');
+    $('paymentFormWrap').style.display = 'none';
+    const safeAmt = Number(amt) || pricing.price;
+    const safeHrs = Number(hrs) || pricing.hoursPerPack;
+    $('pendingDesc').textContent =
+      `Bukti transfer Rp${safeAmt.toLocaleString('id-ID')} (${fmtHours(safeHrs)}) sedang diperiksa admin. Begitu diterima, langsung masuk otomatis dalam 0 detik.`;
+    setBanner('Menunggu konfirmasi admin (realtime 0 detik).', 'pending');
+    hideMsg();
+  }
+
+  async function checkPaymentStatus(force = false) {
+    if (isRedirecting) return;
+    if (isChecking) {
+      if (force) pendingCheck = true;
+      return;
+    }
     isChecking = true;
     try {
       const r = await fetch('/api/payment?deviceId=' + encodeURIComponent(deviceId), {
@@ -460,8 +504,9 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       if (!r.ok) return;
 
       if (d.pricing && typeof d.pricing === 'object') {
-        const changed = JSON.stringify(d.pricing) !== JSON.stringify(pricing);
-        pricing = d.pricing;
+        const nextPricing = normalizePricing(d.pricing);
+        const changed = JSON.stringify(nextPricing) !== JSON.stringify(pricing);
+        pricing = nextPricing;
         if (changed || !$('pkgGrid').children.length) renderPackages();
       }
 
@@ -494,14 +539,7 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       }
 
       if (d.status === 'pending') {
-        $('pendingView').classList.add('show');
-        $('paymentFormWrap').style.display = 'none';
-        const amt = Number(d.pendingAmount || pricing.price);
-        const hrs = Number(d.pendingHours || pricing.hoursPerPack);
-        $('pendingDesc').textContent =
-          `Bukti transfer Rp${amt.toLocaleString('id-ID')} (${fmtHours(hrs)}) sedang diperiksa admin. Begitu diterima, langsung masuk otomatis dalam 0 detik.`;
-        setBanner('Menunggu konfirmasi admin (realtime 0 detik).', 'pending');
-        hideMsg();
+        showPendingState(d.pendingAmount, d.pendingHours);
         return;
       }
 
@@ -518,6 +556,10 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     } catch (_) {}
     finally {
       isChecking = false;
+      if (pendingCheck) {
+        pendingCheck = false;
+        checkPaymentStatus(false);
+      }
     }
   }
 
@@ -553,8 +595,10 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
       proofDataUrl = '';
       $('proofFile').value = '';
       $('proofPreview').classList.remove('show');
-      showMsg(res.message, 'ok');
-      await checkPaymentStatus();
+      $('proofImg').removeAttribute('src');
+      showMsg(res.message || 'Bukti terkirim.', 'ok');
+      showPendingState(d.amount, d.hours);
+      await checkPaymentStatus(true);
     } catch (err) {
       showMsg(err.message || 'Gagal mengirim bukti.');
     } finally {
@@ -571,12 +615,12 @@ h1{font-size:21px;font-weight:850;letter-spacing:-.4px;margin-bottom:4px}
     deviceInfo = await detectDevice();
     $('devName').textContent = deviceInfo.model;
     connectRealtimeWS();
-    await checkPaymentStatus();
-    setInterval(checkPaymentStatus, 1800);
+    await checkPaymentStatus(true);
+    setInterval(() => checkPaymentStatus(false), 1800);
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) checkPaymentStatus();
+      if (!document.hidden) checkPaymentStatus(true);
     });
-    window.addEventListener('focus', checkPaymentStatus);
+    window.addEventListener('focus', () => checkPaymentStatus(true));
   })();
 })();
 </script>
