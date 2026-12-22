@@ -567,9 +567,29 @@ button{cursor:pointer;border:0;background:none;color:inherit}
           <label class="upload-drop" for="adminQrisFile"><span class="upload-symbol">＋</span><strong>Pilih gambar dari galeri</strong><small>JPG, PNG atau WEBP · otomatis dikompres</small><input id="adminQrisFile" type="file" accept="image/*"></label>
           <div class="qris-preview-wrap"><img id="adminQrisPreview" alt="Pratinjau QRIS" style="display:none"><span id="adminQrisEmpty">Belum ada QRIS tersimpan</span></div>
           <button class="submit-btn payment-save" type="button" id="saveAdminQris">Simpan QRIS</button>
+          <button class="action-btn rose payment-save" type="button" id="deleteAdminQris" style="margin-top:8px">Hapus QRIS</button>
         </div>
         <div class="payment-setting-card contact-card">
-          <div class="setting-title"><span class="setting-icon">⚡</span><div><strong>Skema Tarif &amp; Auto-Login</strong><small>Berlaku otomatis untuk semua perangkat member.</small></div></div>
+          <div class="setting-title"><span class="setting-icon">Rp</span><div><strong>Pengaturan Harga &amp; Durasi</strong><small>Ubah bebas (mis. 1 jam Rp30.000 atau 24 jam Rp50.000).</small></div></div>
+          <label class="field-lbl" for="priceInput" style="display:block;margin:8px 0 5px;font-size:11px;font-weight:800;color:#555d70">Harga (Rp)</label>
+          <input class="input" id="priceInput" type="number" min="1000" step="1000" value="50000" inputmode="numeric" style="background:#f8f9fc;border-radius:11px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+            <div>
+              <label class="field-lbl" for="durValueInput" style="display:block;margin:0 0 5px;font-size:11px;font-weight:800;color:#555d70">Durasi</label>
+              <input class="input" id="durValueInput" type="number" min="1" max="365" value="24" inputmode="numeric" style="background:#f8f9fc;border-radius:11px">
+            </div>
+            <div>
+              <label class="field-lbl" for="durUnitInput" style="display:block;margin:0 0 5px;font-size:11px;font-weight:800;color:#555d70">Satuan</label>
+              <select class="input" id="durUnitInput" style="background:#f8f9fc;border-radius:11px">
+                <option value="hours">Jam</option>
+                <option value="days">Hari</option>
+              </select>
+            </div>
+          </div>
+          <button class="submit-btn payment-save" type="button" id="savePricingBtn">Simpan Harga</button>
+          <div id="pricingMsg" class="payment-note" style="margin-top:10px;font-size:11.5px;color:#059669;font-weight:700">Aktif: Rp50.000 / 24 Jam</div>
+        </div>
+      </div>
           <div class="payment-note" style="margin-top:4px;font-size:12px;line-height:1.65;color:#2f3649;background:#f3f4ff">
             <b>Rp50.000</b> = 1 Hari (24 Jam)<br>
             <b>Rp100.000</b> = 2 Hari (48 Jam)<br>
@@ -612,6 +632,23 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <div id="giftAdminMsg" style="margin-top:10px;font-size:12px;font-weight:700;color:#059669"></div>
       </div>
     </section>
+    
+    <section class="composer payment-console" id="liveFeedPanel" style="margin-top:16px">
+      <div class="payment-console-head">
+        <div>
+          <span class="eyebrow">REALTIME TIKTOK LIVE</span>
+          <h2>Layar Komentar &amp; Gift LIVE</h2>
+          <p>Menampilkan komentar dan gift masuk secara realtime (0 detik) dari akun TikTok member yang sedang LIVE.</p>
+        </div>
+        <button class="action-btn" type="button" id="clearLiveFeedBtn">Bersihkan</button>
+      </div>
+      <div style="padding:12px 20px 16px">
+        <div id="liveFeedBox" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid #edf0f6;border-radius:12px;background:#0f172a;color:#f8fafc;font-size:12.5px">
+          <div style="color:#94a3b8;text-align:center;padding:14px">Menunggu komentar atau gift dari member yang sedang LIVE…</div>
+        </div>
+      </div>
+    </section>
+
     <div id="giftVideoModal" class="watch-modal hidden" role="dialog" aria-modal="true" style="z-index:9999">
       <div style="background:#111827;border-radius:18px;padding:14px;max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 24px 60px rgba(0,0,0,.45)">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
@@ -630,19 +667,6 @@ button{cursor:pointer;border:0;background:none;color:inherit}
         <img id="proofZoomImg" alt="Bukti Transfer" style="max-width:85vw;max-height:76vh;object-fit:contain;border-radius:10px;background:#f3f4f6">
       </div>
     </div>
-
-    <section class="composer">
-      <div class="composer-top">
-        <h2>Buat Akun Member</h2>
-        <span>Username &amp; Password</span>
-      </div>
-      <div class="composer-grid">
-        <input id="newUser" class="input" placeholder="Username member" autocomplete="off">
-        <input id="newPass" class="input" type="text" placeholder="Password member" autocomplete="off">
-        <button class="submit-btn" id="add">Buat Akun</button>
-      </div>
-      <div id="msg"></div>
-    </section>
 
     <div class="list-bar">
       <span class="list-bar-title" id="listCount">Daftar Member</span>
@@ -777,7 +801,7 @@ function updateWatchModalHeader(member) {
 async function disconnectMemberLive(member, btn = null) {
   const roomId = member.roomId || member.username;
   const targetLabel = member.tiktok?.handle || member.username;
-  if (!confirm(`Putuskan koneksi LIVE TikTok untuk ${targetLabel}?`)) return;
+  
 
   if (btn) btn.disabled = true;
   try {
@@ -1021,7 +1045,7 @@ function switchActiveMemberCamera(facing) {
 }
 
 async function resetMemberDevice(member) {
-  if (!confirm(`Reset kunci HP untuk akun "${member.username}"? Member bisa login ulang di HP baru.`)) return;
+  
   try {
     const r = await fetch(`${BACKEND_URL}/api/device-reset`, {
       method: 'POST',
@@ -1538,9 +1562,13 @@ function renderMembers() {
       if (remMs > 0) {
         const hrs = Math.floor(remMs / 3600000);
         const mins = Math.floor((remMs % 3600000) / 60000);
-        expTitle.textContent = `Sisa Akses: ${hrs} jam ${mins} mnt (${new Date(m.expiresAt).toLocaleString('id-ID')})`;
+        expTitle.dataset.expiresAt = m.expiresAt;
+        expTitle.classList.add('live-member-timer');
+        expTitle.textContent = `Sisa Waktu: ${hrs}j ${mins}m`;
       } else {
-        expTitle.textContent = `Akses HABIS (${new Date(m.expiresAt).toLocaleString('id-ID')})`;
+        expTitle.dataset.expiresAt = m.expiresAt;
+        expTitle.classList.add('live-member-timer');
+        expTitle.textContent = 'Waktu HABIS';
         expTitle.style.color = '#e11d48';
       }
     } else {
@@ -1802,27 +1830,38 @@ initDashboard();
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
+ const BACKEND_WS='wss://jirun-backend-production.up.railway.app';
  let qrisData='';
+ let currentPricing={price:50000,durationValue:24,durationUnit:'hours',hoursPerPack:24};
+ let serverOffsetMs=0;
+ let adminWs=null;
+ let adminWsRetry=null;
+
  const DEFAULT_GIFTS=[
-  {id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',name:'Api Naga'},
-  {id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992rhujp1.mp4',name:'Fire Phoenix'},
-  {id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'https://c.top4top.io/m_3992yzmhz1.mp4',name:'Singa'},
-  {id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'https://f.top4top.io/m_3992v1c0f1.mp4',name:'Pegasus'},
-  {id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'https://g.top4top.io/m_3992uu1v41.mp4',name:'Petir Merah'},
-  {id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'https://i.top4top.io/m_39926ckgp1.mp4',name:'Rust vs World'},
-  {id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'https://j.top4top.io/m_3992p5f111.mp4',name:'Sam di Kota Baru'},
-  {id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'https://k.top4top.io/m_3992b19u31.mp4',name:'Thunder Falcon'},
-  {id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'https://a.top4top.io/m_3992mp44z1.mp4',name:'Trisula Pemanggil Pasang'},
-  {id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'https://d.top4top.io/m_3992l16n21.mp4',name:'TikTok Universe'},
-  {id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'https://f.top4top.io/m_39929oeav1.mp4',name:'Rin the Snowborn'},
-  {id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'https://g.top4top.io/m_3992lki2v1.mp4',name:"Yuki's Vigilance"},
-  {id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'https://i.top4top.io/m_3992avibe1.mp4',name:'Scion of the Sea'},
-  {id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'https://j.top4top.io/m_39926qe011.mp4',name:'Snowmoon Parasol'},
-  {id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'https://d.top4top.io/m_3992l6s0v1.mp4',name:'Villainy Slain'}
+  {id:'gift_1',coins:26999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/e5af942cbf6c909da2f11950b1df8b8d.png~tplv-obj.webp',video:'',name:'Api Naga'},
+  {id:'gift_2',coins:41999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp',video:'',name:'Fire Phoenix'},
+  {id:'gift_3',coins:29999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/4fb89af2082a290b37d704e20f4fe729~tplv-obj.webp',video:'',name:'Singa'},
+  {id:'gift_4',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp',video:'',name:'Pegasus'},
+  {id:'gift_5',coins:12000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/5f48599c8d2a7bbc6e6fcf11ba2c809f~tplv-obj.webp',video:'',name:'Petir Merah'},
+  {id:'gift_6',coins:18999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/0a295ee8674ff2a9a05ef8e9151bbe75.png~tplv-obj.webp',video:'',name:'Rust vs World'},
+  {id:'gift_7',coins:6000,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/291de897e4a8c3b72c358a9734c5b7d8.png~tplv-obj.webp',video:'',name:'Sam di Kota Baru'},
+  {id:'gift_8',coins:39999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/491bbbd84842fa1089c29d6e61211bb3.png~tplv-obj.webp',video:'',name:'Thunder Falcon'},
+  {id:'gift_9',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/7bb5606841ee8deaec981c85587ab2be.png~tplv-obj.webp',video:'',name:'Trisula Pemanggil Pasang'},
+  {id:'gift_10',coins:44999,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp',video:'',name:'TikTok Universe'},
+  {id:'gift_11',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/242b68f7c08a95d710e3062a2647c027.png~tplv-obj.webp',video:'',name:'Rin the Snowborn'},
+  {id:'gift_12',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/ce72697aca20b8741b1d5bff2035db78.png~tplv-obj.webp',video:'',name:"Yuki's Vigilance"},
+  {id:'gift_13',coins:42999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/b03bfc3fc7cc9d92ae65a0626711d229.png~tplv-obj.webp',video:'',name:'Scion of the Sea'},
+  {id:'gift_14',coins:14999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/dd59e39090e22d3c46353f8e997daa3c.png~tplv-obj.webp',video:'',name:'Snowmoon Parasol'},
+  {id:'gift_15',coins:25999,icon:'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/bab7672a280f87ce5ff864c5fdaeeafa.png~tplv-obj.webp',video:'',name:'Villainy Slain'}
  ];
  let giftVideosState={};
  let customGiftsState=[];
  let giftEditorInitialized=false;
+ let pricingInitialized=false;
+
+ function toast(msg,isErr=false){
+  if(typeof notify==='function'){notify(msg,isErr);return;}
+ }
 
  const api=async(body)=>{
   const r=await fetch('/api/admin',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(body)});
@@ -1830,6 +1869,74 @@ initDashboard();
   if(!r.ok)throw Error(d.error||'Permintaan gagal');
   return d;
  };
+
+ function fmtCountdown(ms){
+  if(ms<=0)return 'Waktu HABIS';
+  const s=Math.floor(ms/1000);
+  const d=Math.floor(s/86400);
+  const h=Math.floor((s%86400)/3600);
+  const m=Math.floor((s%3600)/60);
+  const sec=s%60;
+  const pad=n=>String(n).padStart(2,'0');
+  return d>0?`Sisa Waktu: ${d}h ${pad(h)}:${pad(m)}:${pad(sec)}`:`Sisa Waktu: ${pad(h)}:${pad(m)}:${pad(sec)}`;
+ }
+
+ function tickMemberTimers(){
+  document.querySelectorAll('.live-member-timer[data-expires-at]').forEach(el=>{
+   const exp=Date.parse(el.dataset.expiresAt||'');
+   if(!exp)return;
+   const rem=exp-(Date.now()+serverOffsetMs);
+   el.textContent=fmtCountdown(rem);
+   el.style.color=rem<=0?'#e11d48':(rem<=3600000?'#d97706':'#059669');
+  });
+ }
+
+ function appendLiveFeed(ev){
+  const box=$('liveFeedBox');if(!box)return;
+  if(box.dataset.empty!=='0'){box.innerHTML='';box.dataset.empty='0';}
+  const line=document.createElement('div');
+  line.style.cssText='padding:7px 10px;border-radius:9px;background:rgba(255,255,255,.06);display:flex;gap:8px;align-items:baseline;justify-content:space-between';
+  const left=document.createElement('span');
+  const host=ev.hostUsername?`[@${ev.hostUsername}] `:'';
+  if(ev.eventType==='gift'){
+   left.innerHTML=`<strong style="color:#fbbf24">${host}🎁 ${ev.nickname||ev.username}</strong> mengirim <b>${ev.giftName||'Gift'}</b> x${ev.count||1} <span style="color:#34d399">(${Number(ev.coins||0).toLocaleString('id-ID')} koin)</span>`;
+  }else{
+   left.innerHTML=`<strong style="color:#60a5fa">${host}💬 ${ev.nickname||ev.username}:</strong> ${String(ev.comment||'').replace(/[<>]/g,'')}`;
+  }
+  const tm=document.createElement('small');
+  tm.style.cssText='color:#94a3b8;font-size:10px;white-space:nowrap';
+  tm.textContent=new Date(ev.ts||Date.now()).toLocaleTimeString('id-ID');
+  line.append(left,tm);
+  box.prepend(line);
+  while(box.children.length>80)box.removeChild(box.lastChild);
+ }
+ if($('clearLiveFeedBtn'))$('clearLiveFeedBtn').onclick=()=>{
+  const box=$('liveFeedBox');if(!box)return;
+  box.innerHTML='<div style="color:#94a3b8;text-align:center;padding:14px">Menunggu komentar atau gift dari member yang sedang LIVE…</div>';
+  box.dataset.empty='1';
+ };
+
+ function connectAdminWS(){
+  if(adminWs&&(adminWs.readyState===WebSocket.OPEN||adminWs.readyState===WebSocket.CONNECTING))return;
+  try{
+   adminWs=new WebSocket(`${BACKEND_WS}?role=admin`);
+   adminWs.onopen=()=>{try{adminWs.send(JSON.stringify({type:'JOIN_ADMIN'}));}catch(_){}};
+   adminWs.onmessage=ev=>{
+    let msg;try{msg=JSON.parse(ev.data);}catch{return;}
+    if(msg.type==='PAYMENT_UPDATE'){
+     loadPayments();
+     if(typeof load==='function')load();
+    }else if(msg.type==='LIVE_FEED_EVENT'){
+     appendLiveFeed(msg);
+    }
+   };
+   adminWs.onclose=()=>{
+    adminWs=null;
+    clearTimeout(adminWsRetry);
+    adminWsRetry=setTimeout(connectAdminWS,1500);
+   };
+  }catch(_){}
+ }
 
  function openProofZoom(src,title){
   const m=$('proofZoomModal');if(!m||!src)return;
@@ -1844,9 +1951,7 @@ initDashboard();
   const m=$('giftVideoModal'),v=$('giftVideoPreviewEl');
   if(!m||!v||!url)return;
   $('giftVideoModalTitle').textContent='Preview · '+(title||'Video Gift');
-  v.src=url;
-  m.classList.remove('hidden');
-  v.play().catch(()=>{});
+  v.src=url;m.classList.remove('hidden');v.play().catch(()=>{});
  }
  function closeGiftVideoPreview(){
   const m=$('giftVideoModal'),v=$('giftVideoPreviewEl');
@@ -1858,7 +1963,7 @@ initDashboard();
 
  function uploadVideoToRailway(mediaKey,file,onProgress){
   return new Promise((resolve,reject)=>{
-   if(!file||!file.type.startsWith('video/'))return reject(new Error('Pilih file video dari galeri (MP4/WEBM/MOV).'));
+   if(!file||!file.type.startsWith('video/'))return reject(new Error('Pilih file video dari galeri.'));
    if(file.size>100*1024*1024)return reject(new Error('Ukuran video maksimal 100 MB.'));
    const url=`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`;
    const xhr=new XMLHttpRequest();
@@ -1872,28 +1977,23 @@ initDashboard();
    xhr.onload=()=>{
     if(xhr.status>=200&&xhr.status<300){
      resolve(`${BACKEND_URL}/media/${encodeURIComponent(mediaKey)}?room=system_assets&v=${Date.now()}`);
-    }else{
-     let msg='Upload gagal ('+xhr.status+')';
-     try{const j=JSON.parse(xhr.responseText);if(j.error)msg=j.error;}catch(_){}
-     reject(new Error(msg));
-    }
+    }else reject(new Error('Upload gagal ('+xhr.status+')'));
    };
-   xhr.onerror=()=>reject(new Error('Gagal terhubung ke server media Railway.'));
+   xhr.onerror=()=>reject(new Error('Gagal terhubung ke server Railway.'));
    xhr.send(file);
   });
  }
 
  async function deleteVideoFromRailway(mediaKey){
-  try{
-   await fetch(`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`,{method:'DELETE'});
-  }catch(_){}
+  try{await fetch(`${BACKEND_URL}/api/media/${encodeURIComponent(mediaKey)}?room=system_assets`,{method:'DELETE'});}catch(_){}
  }
 
  async function persistGiftVideos(msgOk){
   const res=await api({action:'save_gift_videos',giftVideos:giftVideosState,customGifts:customGiftsState});
   giftVideosState=res.giftVideos||{};
   customGiftsState=res.customGifts||[];
-  if($('giftAdminMsg'))$('giftAdminMsg').textContent=msgOk||'✅ Video gift tersimpan & langsung aktif di member!';
+  if($('giftAdminMsg'))$('giftAdminMsg').textContent=msgOk||'✅ Vidio Telah Siap & langsung aktif di member!';
+  toast(msgOk||'Vidio Telah Siap!');
  }
 
  function renderGiftEditor(){
@@ -1914,7 +2014,7 @@ initDashboard();
    const currentUrl=giftVideosState[g.id]!==undefined?String(giftVideosState[g.id]||'').trim():String(g.video||'').trim();
    const statusEl=document.createElement('span');
    statusEl.style.cssText=`display:inline-block;margin-top:3px;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;background:${currentUrl?'rgba(5,150,105,.1)':'rgba(217,119,6,.12)'};color:${currentUrl?'#059669':'#b45309'}`;
-   statusEl.textContent=currentUrl?'✅ Video Siap Pakai':'⚠️ Belum Ada Video';
+   statusEl.textContent=currentUrl?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
    info.append(nm,cn,statusEl);
 
    const ops=document.createElement('div');
@@ -1936,8 +2036,7 @@ initDashboard();
     statusEl.textContent='⏳ Mengunggah… 0%';
     upTxt.textContent='Mengunggah…';
     try{
-     const mediaKey='gift_'+g.id;
-     const uploadedUrl=await uploadVideoToRailway(mediaKey,f,pct=>{
+     const uploadedUrl=await uploadVideoToRailway('gift_'+g.id,f,pct=>{
       statusEl.textContent=`⏳ Mengunggah… ${pct}%`;
      });
      giftVideosState[g.id]=uploadedUrl;
@@ -1945,7 +2044,7 @@ initDashboard();
       const cg=customGiftsState.find(x=>x.id===g.id);
       if(cg){cg.video=uploadedUrl;cg.videoEnabled=true;}
      }
-     await persistGiftVideos(`✅ Video "${g.name||g.id}" berhasil diupload & langsung aktif di member!`);
+     await persistGiftVideos(`✅ "${g.name||g.id}": Vidio Telah Siap!`);
      renderGiftEditor();
     }catch(err){
      statusEl.style.background='rgba(225,29,72,.1)';
@@ -1969,7 +2068,6 @@ initDashboard();
     const clr=document.createElement('button');
     clr.type='button';clr.className='mini-btn';clr.textContent='Hapus Video';
     clr.onclick=async()=>{
-     if(!confirm(`Hapus video untuk "${g.name||g.id}"?`))return;
      giftVideosState[g.id]='';
      if(g.isCustom){
       const cg=customGiftsState.find(x=>x.id===g.id);
@@ -1986,7 +2084,6 @@ initDashboard();
     const del=document.createElement('button');
     del.type='button';del.className='mini-btn kill';del.textContent='Hapus Gift';
     del.onclick=async()=>{
-     if(!confirm(`Hapus gift custom "${g.name||g.id}"?`))return;
      customGiftsState=customGiftsState.filter(x=>x.id!==g.id);
      delete giftVideosState[g.id];
      await deleteVideoFromRailway('gift_'+g.id);
@@ -2006,23 +2103,41 @@ initDashboard();
    const r=await fetch('/api/admin',{credentials:'same-origin',cache:'no-store'});
    if(!r.ok)return;
    const d=await r.json();
+   if(d.serverTime)serverOffsetMs=Number(d.serverTime)-Date.now();
+   if(d.settings?.pricing){
+    currentPricing=d.settings.pricing;
+    if(!pricingInitialized){
+     if($('priceInput'))$('priceInput').value=currentPricing.price;
+     if($('durValueInput'))$('durValueInput').value=currentPricing.durationValue;
+     if($('durUnitInput'))$('durUnitInput').value=currentPricing.durationUnit;
+     pricingInitialized=true;
+    }
+    const unitLbl=currentPricing.durationUnit==='days'?'Hari':'Jam';
+    if($('pricingMsg'))$('pricingMsg').textContent=`Aktif: Rp${Number(currentPricing.price).toLocaleString('id-ID')} / ${currentPricing.durationValue} ${unitLbl}`;
+   }
+
    if(d.settings?.qrisImage){
-    $('adminQrisPreview').src=d.settings.qrisImage;
+    if($('adminQrisPreview').getAttribute('src')!==d.settings.qrisImage){
+     $('adminQrisPreview').src=d.settings.qrisImage;
+    }
     $('adminQrisPreview').style.display='block';
     $('adminQrisEmpty').style.display='none';
    }else{
+    $('adminQrisPreview').removeAttribute('src');
     $('adminQrisPreview').style.display='none';
     $('adminQrisEmpty').style.display='block';
    }
+
    if(!giftEditorInitialized){
     giftVideosState=(d.settings?.giftVideos&&typeof d.settings.giftVideos==='object')?{...d.settings.giftVideos}:{};
     customGiftsState=Array.isArray(d.settings?.customGifts)?[...d.settings.customGifts]:[];
     renderGiftEditor();
     giftEditorInitialized=true;
    }
+
    const pending=(d.payments||[]).filter(x=>x.status==='pending');
    const box=$('pendingPayments');
-   box.innerHTML=pending.length?'':'';
+   box.innerHTML='';
    pending.forEach(p=>{
     const row=document.createElement('div');
     row.style.cssText='display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px;border:1px solid #e5e7eb;border-radius:14px;margin:10px 0;background:#fff';
@@ -2034,20 +2149,18 @@ initDashboard();
      th.src=p.proofImage;th.alt='Bukti TF';
      th.style.cssText='width:100%;height:100%;object-fit:cover';
      thumbWrap.title='Klik untuk perbesar bukti transfer';
-     thumbWrap.onclick=()=>openProofZoom(p.proofImage,`Bukti TF · Rp${Number(p.amount||50000).toLocaleString('id-ID')}`);
+     thumbWrap.onclick=()=>openProofZoom(p.proofImage,`Bukti TF · Rp${Number(p.amount||0).toLocaleString('id-ID')}`);
      thumbWrap.append(th);
     }else{
-     thumbWrap.textContent='No Foto';
-     thumbWrap.style.fontSize='10px';
+     thumbWrap.textContent='No Foto';thumbWrap.style.fontSize='10px';
     }
 
     const meta=document.createElement('div');
     meta.style.cssText='min-width:180px;flex:1;font-size:12.5px;line-height:1.45;color:#1f2937';
     const dev=p.device||{};
-    const days=Number(p.days)||Math.max(1,Math.floor((Number(p.amount)||50000)/50000));
-    const hrs=days*24;
+    const hrs=Number(p.hours)||currentPricing.hoursPerPack||24;
     const t1=document.createElement('strong');
-    t1.textContent=`Rp${Number(p.amount||50000).toLocaleString('id-ID')} · ${days} Hari (${hrs} Jam)`;
+    t1.textContent=`Rp${Number(p.amount||0).toLocaleString('id-ID')} · ${hrs} Jam`;
     t1.style.cssText='display:block;font-size:13.5px;color:#059669';
     const t2=document.createElement('div');
     t2.textContent=`${dev.model||'Perangkat'} · ${dev.os||'-'} · ID …${String(p.deviceId||'').slice(-6).toUpperCase()}`;
@@ -2058,45 +2171,68 @@ initDashboard();
 
     const actions=document.createElement('div');
     actions.style.cssText='display:flex;flex-wrap:wrap;gap:6px;align-items:center';
-    const sel=document.createElement('select');
-    sel.className='input';
-    sel.style.cssText='width:auto;padding:7px 9px;font-size:12px;font-weight:700';
-    [1,2,3,4,5,7,14,30].forEach(n=>{
-     const opt=document.createElement('option');
-     opt.value=String(n);
-     opt.textContent=`${n} Hari (${n*24}j)`;
-     if(n===days)opt.selected=true;
-     sel.append(opt);
-    });
+    const hrsInp=document.createElement('input');
+    hrsInp.type='number';hrsInp.min='1';hrsInp.max='8760';hrsInp.value=String(hrs);
+    hrsInp.className='input';
+    hrsInp.title='Durasi dalam jam';
+    hrsInp.style.cssText='width:78px;padding:7px 8px;font-size:12px;font-weight:800;text-align:center';
+    const hrsLbl=document.createElement('span');
+    hrsLbl.textContent='jam';
+    hrsLbl.style.cssText='font-size:11.5px;color:#6b7280;font-weight:700';
+
     const ok=document.createElement('button');
     ok.className='action-btn emerald';
-    ok.textContent='ACC';
+    ok.textContent='Terima';
     ok.onclick=async()=>{
-     ok.disabled=true;
+     ok.disabled=true;no.disabled=true;
      try{
-      const chosenDays=Number(sel.value)||days;
-      await api({action:'approve_payment',id:p.id,days:chosenDays});
-      await loadPayments();
-      if(typeof load==='function')await load();
-      alert(`Berhasil ACC ${chosenDays} hari (${chosenDays*24} jam). Perangkat member otomatis masuk!`);
-     }catch(e){alert(e.message)}
-     finally{ok.disabled=false}
+      const chosenHours=Math.max(1,Math.floor(Number(hrsInp.value)||hrs));
+      await api({action:'approve_payment',id:p.id,hours:chosenHours});
+      row.remove();
+      toast(`Diterima (${chosenHours} jam) — member langsung masuk!`);
+      if(typeof load==='function')load();
+      loadPayments();
+     }catch(e){toast(e.message,true);ok.disabled=false;no.disabled=false;}
     };
     const no=document.createElement('button');
     no.className='action-btn rose';
     no.textContent='Tolak';
     no.onclick=async()=>{
-     no.disabled=true;
-     try{await api({action:'reject_payment',id:p.id});await loadPayments();}
-     catch(e){alert(e.message)}
-     finally{no.disabled=false}
+     ok.disabled=true;no.disabled=true;
+     try{
+      await api({action:'reject_payment',id:p.id});
+      row.remove();
+      toast('Pembayaran ditolak — member langsung diblokir.');
+      loadPayments();
+     }catch(e){toast(e.message,true);ok.disabled=false;no.disabled=false;}
     };
-    actions.append(sel,ok,no);
+    actions.append(hrsInp,hrsLbl,ok,no);
     row.append(thumbWrap,meta,actions);
     box.append(row);
    });
-  }catch(e){$('pendingPayments').textContent='Gagal memuat: '+e.message}
+   tickMemberTimers();
+  }catch(e){}
  };
+
+ if($('savePricingBtn')){
+  $('savePricingBtn').onclick=async()=>{
+   const btn=$('savePricingBtn');
+   btn.disabled=true;btn.textContent='Menyimpan…';
+   try{
+    const res=await api({
+     action:'save_pricing',
+     price:Number($('priceInput').value),
+     durationValue:Number($('durValueInput').value),
+     durationUnit:$('durUnitInput').value
+    });
+    currentPricing=res.pricing;
+    const unitLbl=currentPricing.durationUnit==='days'?'Hari':'Jam';
+    $('pricingMsg').textContent=`Aktif: Rp${Number(currentPricing.price).toLocaleString('id-ID')} / ${currentPricing.durationValue} ${unitLbl}`;
+    toast('Harga berhasil diperbarui!');
+   }catch(e){toast(e.message,true);}
+   finally{btn.disabled=false;btn.textContent='Simpan Harga';}
+  };
+ }
 
  let pendingCustomVideoFile=null;
  if($('cgVideoFile')){
@@ -2113,30 +2249,27 @@ initDashboard();
    const name=$('cgName').value.trim()||'Gift Custom';
    const coins=Math.max(0,parseInt($('cgCoins').value,10)||0);
    const icon=$('cgIcon').value.trim();
-   if(!icon){alert('Isi URL ikon gambar terlebih dahulu.');return;}
+   if(!icon){toast('Isi URL ikon gambar terlebih dahulu.',true);return;}
    const id='custom_'+Date.now();
    btn.disabled=true;
    try{
     let videoUrl='';
     if(pendingCustomVideoFile){
-     btn.textContent='Mengunggah video… 0%';
+     btn.textContent='Mengunggah… 0%';
      videoUrl=await uploadVideoToRailway('gift_'+id,pendingCustomVideoFile,pct=>{
-      btn.textContent=`Mengunggah video… ${pct}%`;
+      btn.textContent=`Mengunggah… ${pct}%`;
      });
     }
     customGiftsState.push({id,name,coins,icon,video:videoUrl,videoEnabled:Boolean(videoUrl)});
     giftVideosState[id]=videoUrl;
-    await persistGiftVideos(`✅ Gift "${name}" ditambahkan & langsung aktif di member!`);
+    await persistGiftVideos(`✅ Gift "${name}" ditambahkan!`);
     $('cgName').value='';$('cgCoins').value='';$('cgIcon').value='';
     pendingCustomVideoFile=null;
     if($('cgVideoFile'))$('cgVideoFile').value='';
     if($('cgVideoLabel'))$('cgVideoLabel').textContent='📁 Pilih Video Galeri';
     renderGiftEditor();
-   }catch(e){
-    $('giftAdminMsg').textContent='❌ Gagal: '+e.message;
-   }finally{
-    btn.disabled=false;btn.textContent='+ Tambah ke Daftar Gift';
-   }
+   }catch(e){toast(e.message,true);}
+   finally{btn.disabled=false;btn.textContent='+ Tambah ke Daftar Gift';}
   };
  }
 
@@ -2144,13 +2277,9 @@ initDashboard();
   $('saveGiftVideosBtn').onclick=async()=>{
    const btn=$('saveGiftVideosBtn');
    btn.disabled=true;btn.textContent='Menyimpan…';
-   try{
-    await persistGiftVideos('✅ Semua video gift berhasil disimpan & langsung aktif di auction.html member!');
-   }catch(e){
-    $('giftAdminMsg').textContent='❌ Gagal menyimpan: '+e.message;
-   }finally{
-    btn.disabled=false;btn.textContent='Simpan Semua Video Gift';
-   }
+   try{await persistGiftVideos('✅ Semua video gift disimpan & langsung aktif!');}
+   catch(e){toast(e.message,true);}
+   finally{btn.disabled=false;btn.textContent='Simpan Semua Video Gift';}
   };
  }
 
@@ -2162,30 +2291,55 @@ initDashboard();
   const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
   const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  let data='';
-  for(const quality of [.82,.72,.62,.52,.42]){data=canvas.toDataURL('image/jpeg',quality);if(data.length<=105000)break;}
-  if(data.length>1200000)throw new Error('Ukuran QRIS terlalu besar.');
-  return data;
+  return canvas.toDataURL('image/jpeg',0.85);
  }
+
  $('adminQrisFile').onchange=async e=>{
   const f=e.target.files?.[0];if(!f)return;
-  try{$('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Memproses gambar…';qrisData=await compressQris(f);$('adminQrisPreview').src=qrisData;$('adminQrisPreview').style.display='block';$('adminQrisEmpty').style.display='none';}
-  catch(err){qrisData='';e.target.value='';alert(err.message)}
-  finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS'}
- };
- $('saveAdminQris').onclick=async()=>{
   try{
-   if(!qrisData&&!$('adminQrisPreview').src)throw new Error('Pilih gambar QRIS terlebih dahulu.');
-   $('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan…';
-   const qrRes=await api({action:'save_qris',image:qrisData||$('adminQrisPreview').src});if(qrRes.qrisImage){qrisData='';$('adminQrisPreview').src=qrRes.qrisImage;}
+   $('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan permanen…';
+   qrisData=await compressQris(f);
+   const qrRes=await api({action:'save_qris',image:qrisData});
+   qrisData='';
+   $('adminQrisPreview').src=qrRes.qrisImage;
+   $('adminQrisPreview').style.display='block';
    $('adminQrisEmpty').style.display='none';
-   alert('QRIS berhasil disimpan.');
-  }catch(e){alert(e.message)}
-  finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS'}
+   toast('QRIS berhasil ditanam permanen!');
+  }catch(err){qrisData='';e.target.value='';toast(err.message,true);}
+  finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS';}
  };
 
+ $('saveAdminQris').onclick=async()=>{
+  try{
+   if(!qrisData&&!$('adminQrisPreview').getAttribute('src')){toast('Pilih gambar QRIS terlebih dahulu.',true);return;}
+   $('saveAdminQris').disabled=true;$('saveAdminQris').textContent='Menyimpan…';
+   const qrRes=await api({action:'save_qris',image:qrisData||$('adminQrisPreview').getAttribute('src')});
+   qrisData='';
+   if(qrRes.qrisImage)$('adminQrisPreview').src=qrRes.qrisImage;
+   $('adminQrisPreview').style.display='block';
+   $('adminQrisEmpty').style.display='none';
+   toast('QRIS tersimpan permanen!');
+  }catch(e){toast(e.message,true);}
+  finally{$('saveAdminQris').disabled=false;$('saveAdminQris').textContent='Simpan QRIS';}
+ };
+
+ if($('deleteAdminQris')){
+  $('deleteAdminQris').onclick=async()=>{
+   try{
+    await api({action:'delete_qris'});
+    qrisData='';
+    $('adminQrisPreview').removeAttribute('src');
+    $('adminQrisPreview').style.display='none';
+    $('adminQrisEmpty').style.display='block';
+    toast('QRIS dihapus.');
+   }catch(e){toast(e.message,true);}
+  };
+ }
+
  window.loadAdminPayments=loadPayments;
- setInterval(()=>{if(!$('panel').classList.contains('hidden'))loadPayments()},3000);
+ connectAdminWS();
+ setInterval(tickMemberTimers,1000);
+ setInterval(()=>{if(!$('panel').classList.contains('hidden'))loadPayments()},2500);
 })();
 </script>
 
