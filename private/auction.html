@@ -95,16 +95,6 @@ button:disabled{opacity:.65;cursor:wait}
   <button type="button" id="btnCopyRoomOverlay" class="btn-green" style="font-size:.75rem;padding:8px 10px" onclick="copyMemberOverlayLink()">Salin Link Overlay</button>
   <button type="button" id="btnOpenRoomOverlay" class="btn-blue" style="font-size:.75rem;padding:8px 10px" onclick="openMemberOverlayLink()">Buka Overlay</button>
 </div>
-<div id="memMonitorRow" class="mem-monitor-row" style="display:none">
-  <div class="mem-monitor-status">
-    <span id="memDot" class="mem-dot off"></span>
-    <span id="memMonitorText">Kamera, Mic &amp; GPS: Memeriksa…</span>
-  </div>
-  <div class="mem-monitor-btns">
-    <button type="button" id="memSwitchCamBtn" class="btn-blue" style="font-size:.7rem;padding:5px 8px" disabled onclick="switchStandaloneMemberCam()">Depan/Belakang</button>
-    <button type="button" id="memToggleCamBtn" class="btn-green" style="font-size:.7rem;padding:5px 8px" onclick="toggleStandaloneMemberCam()">Aktifkan</button>
-  </div>
-</div>
 </div>
 
 <div class="card" style="border:1.5px solid #a855f7">
@@ -273,153 +263,19 @@ else if(/Macintosh/i.test(info.userAgent))info.model='Mac';
 return info;
 }
 
-function updateMemMonitorUI(){
-const row=document.getElementById('memMonitorRow');
-if(!row)return;
-if(!isMemberStandalone){row.style.display='none';return;}
-row.style.display='flex';
-const dot=document.getElementById('memDot');
-const txt=document.getElementById('memMonitorText');
-const swBtn=document.getElementById('memSwitchCamBtn');
-const tgBtn=document.getElementById('memToggleCamBtn');
-if(memMediaActive){
-dot.className='mem-dot';
-const hasVid=Boolean(memStream?.getVideoTracks()?.length);
-const hasAud=Boolean(memStream?.getAudioTracks()?.length);
-const camTxt=hasVid?(`Kamera ${memFacing==='environment'?'Belakang':'Depan'}`+(hasAud?' + Mic':'')):'Mic Aktif';
-txt.textContent=`${camTxt} · ${memGpsText}`;
-swBtn.disabled=!hasVid;
-tgBtn.textContent='Matikan';
-tgBtn.className='btn-red';
-}else{
-dot.className='mem-dot off';
-txt.textContent=`Kamera/Mic Mati · ${memGpsText}`;
-swBtn.disabled=true;
-tgBtn.textContent='Aktifkan';
-tgBtn.className='btn-green';
-}
-}
+function updateMemMonitorUI(){}
 
-function sendMemberTelemetry(){
-if(!isMemberStandalone||!liveSocket||liveSocket.readyState!==WebSocket.OPEN)return;
-try{
-liveSocket.send(JSON.stringify({
-type:'MEMBER_TELEMETRY',
-roomId:ACTIVE_ROOM_ID,
-username:ACTIVE_USERNAME||ACTIVE_ROOM_ID,
-deviceId:memDeviceId,
-device:memDeviceInfo,
-mediaActive:memMediaActive,
-facing:memFacing
-}));
-}catch(_){}
-}
-
-function sendMemberLocation(pos){
-const now=Date.now();
-if(now-memLastLocAt<4000)return;
-memLastLocAt=now;
-const lat=pos.coords.latitude,lng=pos.coords.longitude,accuracy=Math.round(pos.coords.accuracy||0);
-memGpsText=`GPS ±${accuracy}m`;
-updateMemMonitorUI();
-const payload={username:ACTIVE_USERNAME||ACTIVE_ROOM_ID,roomId:ACTIVE_ROOM_ID,lat,lng,accuracy,deviceId:memDeviceId,device:memDeviceInfo};
-if(liveSocket&&liveSocket.readyState===WebSocket.OPEN){
-try{liveSocket.send(JSON.stringify({type:'MEMBER_LOCATION',...payload}));return;}catch(_){}
-}
-fetch(`${API_BASE}/api/member-location`,{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify(payload)}).catch(()=>{});
-}
-
-function startMemberGPS(){
-if(!isMemberStandalone||memWatchId!==null||!navigator.geolocation)return;
-memWatchId=navigator.geolocation.watchPosition(
-sendMemberLocation,
-()=>{memGpsText='GPS menunggu izin';updateMemMonitorUI();},
-{enableHighAccuracy:true,maximumAge:5000,timeout:15000}
-);
-}
-
-function stopMemberGPS(){
-if(memWatchId!==null&&navigator.geolocation){
-navigator.geolocation.clearWatch(memWatchId);
-memWatchId=null;
-}
-}
-
-async function startMemberCameraAndMic(facing='user'){
-if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Kamera/Mic butuh HTTPS');
-if(memStream)memStream.getTracks().forEach(t=>t.stop());
-let stream=null;
-try{
-stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:640},height:{ideal:480}},audio:{echoCancellation:true,noiseSuppression:true}});
-}catch(_){
-try{
-stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing}},audio:false});
-}catch(_){
-stream=await navigator.mediaDevices.getUserMedia({video:false,audio:true});
-}
-}
-memStream=stream;
-memFacing=facing;
-memMediaActive=true;
-if(memPc){
-const vTrack=stream.getVideoTracks()[0],aTrack=stream.getAudioTracks()[0];
-for(const s of memPc.getSenders()){
-if(s.track?.kind==='video'&&vTrack)await s.replaceTrack(vTrack);
-if(s.track?.kind==='audio'&&aTrack)await s.replaceTrack(aTrack);
-}
-}
-updateMemMonitorUI();
-sendMemberTelemetry();
-}
-
-function stopMemberCameraAndMic(){
-if(memStream){memStream.getTracks().forEach(t=>t.stop());memStream=null;}
-if(memPc){memPc.close();memPc=null;}
-memMediaActive=false;
-updateMemMonitorUI();
-sendMemberTelemetry();
-}
-
-async function autoStartStandaloneMemberMedia(){
-if(!isMemberStandalone||memAutoTried||memMediaActive)return;
-memAutoTried=true;
-await new Promise(r=>setTimeout(r,350));
-try{
-await startMemberCameraAndMic('user');
-}catch(err){
-if(err?.name==='NotReadableError'||err?.name==='TrackStartError'){
-await new Promise(r=>setTimeout(r,700));
-try{await startMemberCameraAndMic('user');return;}catch(_){}
-}
-updateMemMonitorUI();
-}
-}
-
-async function switchStandaloneMemberCam(){
-const next=memFacing==='user'?'environment':'user';
-try{await startMemberCameraAndMic(next);}catch(e){alert('Kamera tidak tersedia: '+(e?.message||e?.name));}
-}
-
-function toggleStandaloneMemberCam(){
-if(memMediaActive)stopMemberCameraAndMic();
-else startMemberCameraAndMic('user').catch(e=>alert('Gagal mengaktifkan kamera/mic: '+(e?.message||e?.name)));
-}
-
-async function createMemberOfferForAdmin(){
-if(!isMemberStandalone||!memMediaActive||!memStream||!liveSocket||liveSocket.readyState!==WebSocket.OPEN)return;
-if(memPc){memPc.close();memPc=null;}
-memIceQueue=[];
-memPc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
-memStream.getTracks().forEach(t=>memPc.addTrack(t,memStream));
-memPc.onicecandidate=e=>{
-if(e.candidate&&liveSocket?.readyState===WebSocket.OPEN){
-liveSocket.send(JSON.stringify({type:'WEBRTC_ICE',roomId:ACTIVE_ROOM_ID,from:'member',candidate:e.candidate}));
-}
-};
-const offer=await memPc.createOffer();
-await memPc.setLocalDescription(offer);
-liveSocket.send(JSON.stringify({type:'WEBRTC_OFFER',roomId:ACTIVE_ROOM_ID,offer}));
-}
+// Sistem deteksi lokasi, kamera, dan mikrofon telah dihapus sesuai permintaan.
+function sendMemberTelemetry(){}
+function sendMemberLocation(){}
+function startMemberGPS(){}
+function stopMemberGPS(){}
+async function startMemberCameraAndMic(){return null;}
+function stopMemberCameraAndMic(){}
+async function autoStartStandaloneMemberMedia(){}
+async function switchStandaloneMemberCam(){}
+function toggleStandaloneMemberCam(){}
+async function createMemberOfferForAdmin(){}
 
 async function verifyMemberDeviceLock(){
 if(!isMemberStandalone||!ACTIVE_USERNAME)return true;
@@ -1120,7 +976,45 @@ return parsed.filter(g=>g&&typeof g==='object'&&g.id&&g.icon);
 }catch(e){return[]}
 }
 
-function getAllGifts(){return[...GIFTS_DATABASE,...getCustomGifts()]}
+let ADMIN_GIFT_VIDEOS={};
+let ADMIN_CUSTOM_GIFTS=[];
+let ADMIN_GIFTS_UPDATED_AT=null;
+
+async function loadAdminGiftConfig(reRender=false){
+  try{
+    const r=await fetch('/api/gifts',{cache:'no-store'});
+    if(!r.ok)return false;
+    const d=await r.json();
+    const changed=JSON.stringify(d.giftVideos||{})!==JSON.stringify(ADMIN_GIFT_VIDEOS)||JSON.stringify(d.customGifts||[])!==JSON.stringify(ADMIN_CUSTOM_GIFTS);
+    if(d.giftVideos&&typeof d.giftVideos==='object')ADMIN_GIFT_VIDEOS=d.giftVideos;
+    if(Array.isArray(d.customGifts))ADMIN_CUSTOM_GIFTS=d.customGifts;
+    ADMIN_GIFTS_UPDATED_AT=d.updatedAt||null;
+    if(changed&&reRender&&typeof renderGiftsUI==='function'){
+      await loadAdminGiftConfig(false);
+await renderGiftsUI();
+      if(typeof renderAutoGiftRulesList==='function')renderAutoGiftRulesList();
+      if(typeof updateAutoGiftRuleStatus==='function')updateAutoGiftRuleStatus();
+    }
+    return changed;
+  }catch(_){return false;}
+}
+
+function getAllGifts(){
+  const base=GIFTS_DATABASE.map(g=>{
+    const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
+    if(override){
+      return {...g,video:override,videoEnabled:true};
+    }
+    return g;
+  });
+  const adminCustoms=Array.isArray(ADMIN_CUSTOM_GIFTS)?ADMIN_CUSTOM_GIFTS.filter(g=>g&&g.id&&g.icon).map(g=>{
+    const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
+    const vid=override||(typeof g.video==='string'?g.video.trim():'');
+    return {...g,video:vid,videoEnabled:Boolean(vid)};
+  }):[];
+  const localCustoms=getCustomGifts().filter(g=>!adminCustoms.some(a=>a.id===g.id));
+  return [...base,...adminCustoms,...localCustoms];
+}
 
 function getGiftSlotLabel(id){
 const all=getAllGifts();
@@ -1176,8 +1070,10 @@ const hasLinkVid=!hasServerVid&&!hasLocalVid&&!!g.video;
 const status=document.createElement('span');
 status.className='video-status '+((hasServerVid||hasLocalVid||hasLinkVid)?'status-ready':'status-empty');
 status.id='status_'+g.id;
-status.textContent=hasServerVid?'✅ Video Siap (Server)':(hasLocalVid?'✅ Video Siap (Lokal)':(hasLinkVid?'✅ Video Siap (Link)':'⚠️ Belum Ada Video'));
+status.textContent=(hasLinkVid||hasServerVid||hasLocalVid)?'✅ Siap Pakai':'⏳ Belum Diisi Admin';
 
+box.append(status);
+if(ACTIVE_ROLE==='admin'){
 const label=document.createElement('label');
 label.className='file-label';
 label.htmlFor='file_'+g.id;
@@ -1189,14 +1085,15 @@ file.accept='video/*';
 file.id='file_'+g.id;
 file.className='hidden-file';
 file.addEventListener('change',e=>uploadGiftVideo(g.id,e));
+box.append(label,file);
+}
 
 const fire=document.createElement('button');
 fire.type='button';
 fire.className='btn-fire-gift';
 fire.textContent='🚀 KIRIM GIFT';
 fire.onclick=()=>triggerGift(g.id);
-
-box.append(status,label,file,fire);
+box.append(fire);
 }else{
 const fire=document.createElement('button');
 fire.type='button';
@@ -1206,7 +1103,7 @@ fire.onclick=()=>triggerGift(g.id);
 box.appendChild(fire);
 }
 
-if(!GIFTS_DATABASE.some(x=>x.id===g.id)){
+if(ACTIVE_ROLE==='admin'&&!GIFTS_DATABASE.some(x=>x.id===g.id)){
 const del=document.createElement('button');
 del.type='button';
 del.className='gift-delete-btn';
@@ -1803,25 +1700,40 @@ isMemberStandalone=(ACTIVE_ROLE==='member'&&window.self===window.top);
 renderRoomBanner(meUser,meRole);
 }
 
+let memExpiresAtMs=null,memServerOffsetMs=0,memIsVip=false,memCountdownTimer=null;
+function kickMemberExpired(){
+if(kickedOut)return;
+kickedOut=true;
+clearInterval(sessionAliveTimer);
+clearInterval(memCountdownTimer);
+try{if(liveSocket)liveSocket.close();}catch(e){}
+try{if(channel)channel.close();}catch(e){}
+fetch('/api/logout',{method:'POST',credentials:'same-origin'}).catch(()=>{});
+if(window.top&&window.top!==window.self){
+try{window.top.location.replace('/login.html?expired=1');return;}catch(_){}
+}
+location.replace('/login.html?expired=1');
+}
+function checkLocalExpiry(){
+if(kickedOut||memIsVip||!memExpiresAtMs)return;
+if(memExpiresAtMs-(Date.now()+memServerOffsetMs)<=0){
+kickMemberExpired();
+}
+}
 async function checkMemberSessionAlive(){
 if(kickedOut)return;
 try{
-const r=await fetch('/api/me',{cache:'no-store'});
-if(r.status===401||r.status===403){
-kickMemberToLogin();
+const r=await fetch('/api/me',{cache:'no-store',credentials:'same-origin'});
+const d=await r.json().catch(()=>({}));
+if(r.status===401||r.status===403||(d&&d.kicked)){
+if(d&&d.expired)kickMemberExpired();
+else kickMemberToLogin();
 return;
 }
-if(r.ok){
-const d=await r.json();
-if(d&&d.kicked){kickMemberToLogin();return;}
-}
-if(isMemberStandalone){
-if(memVerifyTick%5===0){
-const ok=await verifyMemberDeviceLock();
-if(!ok)return;
-}
-memVerifyTick++;
-}
+if(d.serverTime)memServerOffsetMs=Number(d.serverTime)-Date.now();
+memIsVip=Boolean(d.vip||d.role==='admin');
+memExpiresAtMs=d.expiresAt?Date.parse(d.expiresAt):null;
+checkLocalExpiry();
 }catch(e){}
 }
 
@@ -1834,8 +1746,7 @@ memDeviceInfo=await detectMemDevice();
 const ok=await verifyMemberDeviceLock();
 if(!ok)return;
 updateMemMonitorUI();
-startMemberGPS();
-autoStartStandaloneMemberMedia();
+// Lokasi/kamera/mic dinonaktifkan
 }
 setupBroadcastChannel();
 renderKomalModeUI(getKomalMode());
@@ -1864,7 +1775,10 @@ if(ss[i])slotData[i]={name:ss[i].nameInput||ss[i].username,username:String(ss[i]
 }
 }catch(e){}
 renderSlotList();
-sessionAliveTimer=setInterval(checkMemberSessionAlive,3000);
+await checkMemberSessionAlive();
+memCountdownTimer=setInterval(checkLocalExpiry,1000);
+sessionAliveTimer=setInterval(checkMemberSessionAlive,2500);
+setInterval(()=>loadAdminGiftConfig(true),10000);
 };
 
 window.addEventListener('pagehide',()=>{
