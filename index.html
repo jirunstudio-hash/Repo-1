@@ -93,8 +93,8 @@
             <div class="plan-name">PAKET AKSES FLEKSIBEL</div>
             <div class="limited">REALTIME</div>
           </div>
-          <div class="price">Rp50.000 <small>/ 24 jam</small></div>
-          <div class="sub">Transfer Rp100.000 otomatis 2 hari (48 jam), Rp150.000 = 3 hari (72 jam), dst.</div>
+          <div class="price" id="planPrice">Rp50.000 <small>/ 24 jam</small></div>
+          <div class="sub" id="planSub">Transfer kelipatan tarif otomatis menambah durasi akses secara proporsional.</div>
           <div class="line"></div>
           <ul class="features">
             <li><span class="check">✓</span><span>Deteksi perangkat otomatis tanpa login ulang</span></li>
@@ -102,13 +102,13 @@
             <li><span class="check">✓</span><span>Video gift sudah disiapkan admin (siap pakai)</span></li>
             <li><span class="check">✓</span><span>Tanpa izin lokasi, kamera, atau mikrofon</span></li>
           </ul>
-          <a class="cta" href="/login.html">BAYAR &amp; MASUK SEKARANG →</a>
+          <a class="cta" id="ctaBtn" href="/login.html">BAYAR &amp; MASUK SEKARANG →</a>
           <p class="note">Setelah admin menyetujui bukti transfer, halaman akan otomatis mengarahkan perangkat Anda masuk ke panel.</p>
         </div>
       </section>
 
       <section class="steps" aria-label="Cara akses">
-        <article class="step"><div class="num">01 / SCAN</div><h3>Scan QRIS &amp; pilih durasi</h3><p>Rp50.000 untuk 24 jam, kelipatan Rp50.000 menambah 24 jam.</p></article>
+        <article class="step"><div class="num">01 / SCAN</div><h3>Scan QRIS &amp; pilih durasi</h3><p>Pilih paket durasi dan scan QRIS yang tampil di halaman aktivasi.</p></article>
         <article class="step"><div class="num">02 / UPLOAD</div><h3>Kirim bukti transfer</h3><p>Upload foto bukti transfer langsung dari galeri HP Anda.</p></article>
         <article class="step"><div class="num">03 / MASUK</div><h3>Otomatis aktif</h3><p>Begitu admin ACC, perangkat langsung masuk tanpa refresh.</p></article>
       </section>
@@ -116,5 +116,70 @@
 
     <footer>© 2026 Jirun Komal · Sistem Akses Otomatis</footer>
   </div>
+
+  <script>
+  (() => {
+    function getExistingDeviceId() {
+      let id = '';
+      try { id = localStorage.getItem('jk_device_id') || ''; } catch (_) {}
+      if (!id) {
+        const m = document.cookie.match(/(?:^|;\s*)jk_device_id=([^;]+)/);
+        if (m) id = decodeURIComponent(m[1]);
+      }
+      return id;
+    }
+
+    async function checkAccess() {
+      try {
+        const meRes = await fetch(`/api/me?_=${Date.now()}`, { cache: 'no-store', credentials: 'same-origin' });
+        if (meRes.ok) {
+          const me = await meRes.json().catch(() => ({}));
+          if (me && me.role === 'member' && !me.kicked && !me.expired) {
+            location.replace('/member.html');
+            return;
+          }
+        }
+      } catch (_) {}
+
+      const devId = getExistingDeviceId();
+      try {
+        const url = `/api/payment?deviceId=${encodeURIComponent(devId || 'check')}&_=${Date.now()}`;
+        const r = await fetch(url, { cache: 'no-store', credentials: 'same-origin' });
+        if (!r.ok) return;
+        const d = await r.json().catch(() => ({}));
+
+        if (d.pricing && typeof d.pricing === 'object') {
+          const price = Math.max(1000, Number(d.pricing.price) || 50000);
+          const val = Math.max(1, Number(d.pricing.durationValue) || 24);
+          const unit = d.pricing.durationUnit === 'days' ? 'hari' : 'jam';
+          const priceEl = document.getElementById('planPrice');
+          if (priceEl) {
+            priceEl.innerHTML = `Rp${price.toLocaleString('id-ID')} <small>/ ${val} ${unit}</small>`;
+          }
+        }
+
+        if (devId && d.status === 'approved') {
+          const login = await fetch('/api/member-login', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deviceId: devId })
+          });
+          if (login.ok) {
+            location.replace('/member.html');
+            return;
+          }
+        }
+
+        if (devId && d.status === 'pending') {
+          const cta = document.getElementById('ctaBtn');
+          if (cta) cta.textContent = 'CEK STATUS KONFIRMASI ADMIN →';
+        }
+      } catch (_) {}
+    }
+
+    checkAccess();
+  })();
+  </script>
 </body>
 </html>
