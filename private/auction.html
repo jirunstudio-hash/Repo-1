@@ -28,11 +28,6 @@ button:disabled{opacity:.65;cursor:wait}
 .room-badge{background:#0ea5e926;border:1px solid #38bdf866;color:#7dd3fc;padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:700}
 .room-overlay-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .room-overlay-url{flex:1;min-width:200px;background:#0b0e17;border:1px solid #2b344d;border-radius:6px;padding:7px 10px;font-size:.74rem;color:#93c5fd;word-break:break-all}
-.mem-monitor-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:#0b0e17;border:1px solid #2b344d;border-radius:8px;padding:8px 10px;font-size:.74rem}
-.mem-monitor-status{display:flex;align-items:center;gap:6px;color:#cbd5e1;font-weight:700;min-width:0}
-.mem-dot{width:7px;height:7px;border-radius:50%;background:#10b981;flex:0 0 7px}
-.mem-dot.off{background:#ef4444}
-.mem-monitor-btns{display:flex;gap:6px;flex-shrink:0}
 .komal-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .komal-mode-btn{padding:10px 8px;border-radius:8px;border:1px solid #38384a;background:#22222d;color:#fff;font-size:.78rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
 .komal-mode-btn.active{background:#10b981;color:#000;border-color:#34d399}
@@ -217,12 +212,9 @@ let ACTIVE_ROOM_ID=sanitizeRoomId(URL_ROOM_PARAM||'default');
 let ACTIVE_USERNAME='',ACTIVE_ROLE='';
 let channel=null,sessionAliveTimer=null,kickedOut=false;
 
-/* === MODUL MEMBER KAMERA, MIC, GPS & 1 HP (AKTIF SAAT DIBUKA LANGSUNG OLEH MEMBER) === */
 let isMemberStandalone=false;
 let memDeviceId='',memDeviceInfo={model:'Tidak diketahui',os:'',userAgent:''};
-let memWatchId=null,memLastLocAt=0,memGpsText='GPS: menunggu…';
-let memStream=null,memFacing='user',memMediaActive=false,memAutoTried=false;
-let memPc=null,memIceQueue=[],memVerifyTick=0;
+let memPc=null,memIceQueue=[];
 
 function getMemDeviceId(){
 const KEY='jk_device_id';
@@ -264,17 +256,11 @@ return info;
 }
 
 function updateMemMonitorUI(){}
-
-// Sistem deteksi lokasi, kamera, dan mikrofon telah dihapus sesuai permintaan.
 function sendMemberTelemetry(){}
-function sendMemberLocation(){}
 function startMemberGPS(){}
 function stopMemberGPS(){}
 async function startMemberCameraAndMic(){return null;}
 function stopMemberCameraAndMic(){}
-async function autoStartStandaloneMemberMedia(){}
-async function switchStandaloneMemberCam(){}
-function toggleStandaloneMemberCam(){}
 async function createMemberOfferForAdmin(){}
 
 async function verifyMemberDeviceLock(){
@@ -296,6 +282,7 @@ kickedOut=true;
 stopMemberCameraAndMic();
 stopMemberGPS();
 clearInterval(sessionAliveTimer);
+clearInterval(memCountdownTimer);
 clearTimeout(liveSocketRetry);
 clearTimeout(lowCoinLoopTimer);
 if(liveSocket){
@@ -317,7 +304,7 @@ return `${base}_${ACTIVE_ROOM_ID}`;
 }
 
 function getMemberOverlayUrl(){
-const overlayRoom = ACTIVE_ROLE === 'admin' ? 'admin_studio' : ACTIVE_ROOM_ID;
+const overlayRoom=ACTIVE_ROLE==='admin'?(ACTIVE_ROOM_ID||'admin_studio'):ACTIVE_ROOM_ID;
 return `${OVERLAY_BASE}?room=${encodeURIComponent(overlayRoom)}`;
 }
 
@@ -334,13 +321,28 @@ if(oEl)oEl.textContent=url;
 async function copyMemberOverlayLink(){
 const url=getMemberOverlayUrl();
 const btn=document.getElementById('btnCopyRoomOverlay');
+let ok=false;
 try{
 await navigator.clipboard.writeText(url);
+ok=true;
+}catch(e){
+try{
+const ta=document.createElement('textarea');
+ta.value=url;
+ta.style.position='fixed';
+ta.style.opacity='0';
+document.body.appendChild(ta);
+ta.select();
+ok=document.execCommand('copy');
+document.body.removeChild(ta);
+}catch(_){}
+}
+if(ok){
 if(btn){
 btn.textContent='Tersalin!';
 setTimeout(()=>btn.textContent='Salin Link Overlay',1500);
 }
-}catch(e){
+}else{
 prompt('Salin link overlay khusus Anda:',url);
 }
 }
@@ -527,6 +529,10 @@ if(data.type==='DEVICE_REVOKED')await fetch('/api/logout',{method:'POST',credent
 kickMemberToLogin();
 return;
 }
+if(data.type==='GIFTS_UPDATED'){
+loadAdminGiftConfig(true);
+return;
+}
 if(isMemberStandalone){
 if(data.type==='WEBRTC_REQUEST'){await createMemberOfferForAdmin();return;}
 if(data.type==='WEBRTC_ANSWER'&&memPc&&data.answer){
@@ -537,12 +543,6 @@ return;
 if(data.type==='WEBRTC_ICE'&&memPc&&data.candidate&&data.from==='admin'){
 if(memPc.remoteDescription)await memPc.addIceCandidate(new RTCIceCandidate(data.candidate));
 else memIceQueue.push(data.candidate);
-return;
-}
-if(data.type==='GIFTS_UPDATED'){loadAdminGiftConfig(true);return;}
-if(data.type==='SWITCH_CAMERA'&&memMediaActive){
-const target=data.facing==='environment'?'environment':'user';
-await startMemberCameraAndMic(target).catch(()=>{});
 return;
 }
 }
@@ -982,39 +982,41 @@ let ADMIN_CUSTOM_GIFTS=[];
 let ADMIN_GIFTS_UPDATED_AT=null;
 
 async function loadAdminGiftConfig(reRender=false){
-  try{
-    const r=await fetch('/api/gifts',{cache:'no-store'});
-    if(!r.ok)return false;
-    const d=await r.json();
-    const changed=JSON.stringify(d.giftVideos||{})!==JSON.stringify(ADMIN_GIFT_VIDEOS)||JSON.stringify(d.customGifts||[])!==JSON.stringify(ADMIN_CUSTOM_GIFTS);
-    if(d.giftVideos&&typeof d.giftVideos==='object')ADMIN_GIFT_VIDEOS=d.giftVideos;
-    if(Array.isArray(d.customGifts))ADMIN_CUSTOM_GIFTS=d.customGifts;
-    ADMIN_GIFTS_UPDATED_AT=d.updatedAt||null;
-    if(changed&&reRender&&typeof renderGiftsUI==='function'){
-      await loadAdminGiftConfig(false);
+try{
+const r=await fetch('/api/gifts',{cache:'no-store'});
+if(!r.ok)return false;
+const d=await r.json();
+const nextVideos=d.giftVideos&&typeof d.giftVideos==='object'?d.giftVideos:{};
+const nextCustoms=Array.isArray(d.customGifts)?d.customGifts:[];
+const changed=JSON.stringify(nextVideos)!==JSON.stringify(ADMIN_GIFT_VIDEOS)||JSON.stringify(nextCustoms)!==JSON.stringify(ADMIN_CUSTOM_GIFTS);
+ADMIN_GIFT_VIDEOS=nextVideos;
+ADMIN_CUSTOM_GIFTS=nextCustoms;
+ADMIN_GIFTS_UPDATED_AT=d.updatedAt||null;
+if(changed&&reRender&&typeof renderGiftsUI==='function'){
 await renderGiftsUI();
-      if(typeof renderAutoGiftRulesList==='function')renderAutoGiftRulesList();
-      if(typeof updateAutoGiftRuleStatus==='function')updateAutoGiftRuleStatus();
-    }
-    return changed;
-  }catch(_){return false;}
+if(typeof renderAutoGiftRulesList==='function')renderAutoGiftRulesList();
+if(typeof updateAutoGiftRuleStatus==='function')updateAutoGiftRuleStatus();
+syncConfigToServer();
+}
+return changed;
+}catch(_){return false;}
 }
 
 function getAllGifts(){
-  const base=GIFTS_DATABASE.map(g=>{
-    const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
-    if(override){
-      return {...g,video:override,videoEnabled:true};
-    }
-    return g;
-  });
-  const adminCustoms=Array.isArray(ADMIN_CUSTOM_GIFTS)?ADMIN_CUSTOM_GIFTS.filter(g=>g&&g.id&&g.icon).map(g=>{
-    const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
-    const vid=override||(typeof g.video==='string'?g.video.trim():'');
-    return {...g,video:vid,videoEnabled:Boolean(vid)};
-  }):[];
-  const localCustoms=getCustomGifts().filter(g=>!adminCustoms.some(a=>a.id===g.id));
-  return [...base,...adminCustoms,...localCustoms];
+const base=GIFTS_DATABASE.map(g=>{
+const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
+if(override){
+return {...g,video:override,videoEnabled:true};
+}
+return g;
+});
+const adminCustoms=Array.isArray(ADMIN_CUSTOM_GIFTS)?ADMIN_CUSTOM_GIFTS.filter(g=>g&&g.id&&g.icon).map(g=>{
+const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
+const vid=override||(typeof g.video==='string'?g.video.trim():'');
+return {...g,video:vid,videoEnabled:Boolean(vid)};
+}):[];
+const localCustoms=getCustomGifts().filter(g=>!adminCustoms.some(a=>a.id===g.id));
+return [...base,...adminCustoms,...localCustoms];
 }
 
 function getGiftSlotLabel(id){
@@ -1101,7 +1103,7 @@ fire.type='button';
 fire.className='btn-fire-gift';
 fire.textContent='🚀 KIRIM GIFT';
 fire.onclick=()=>triggerGift(g.id);
-box.appendChild(fire);
+box.append(fire);
 }
 
 if(ACTIVE_ROLE==='admin'&&!GIFTS_DATABASE.some(x=>x.id===g.id)){
@@ -1110,7 +1112,7 @@ del.type='button';
 del.className='gift-delete-btn';
 del.textContent='🗑 Hapus Gift';
 del.onclick=()=>deleteCustomGift(g.id);
-box.appendChild(del);
+box.append(del);
 }
 
 return box;
@@ -1747,7 +1749,6 @@ memDeviceInfo=await detectMemDevice();
 const ok=await verifyMemberDeviceLock();
 if(!ok)return;
 updateMemMonitorUI();
-// Lokasi/kamera/mic dinonaktifkan
 }
 setupBroadcastChannel();
 renderKomalModeUI(getKomalMode());
@@ -1764,6 +1765,7 @@ liveDesiredUsername=savedLive;
 liveManuallyDisconnected=false;
 }
 }catch(e){}
+await loadAdminGiftConfig(false);
 ensureLiveSocket();
 await renderGiftsUI();
 renderAutoGiftRule();
