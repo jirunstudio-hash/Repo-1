@@ -237,7 +237,6 @@ button{font:inherit;cursor:pointer;border:0}
 
 <script>
 const OVERLAY_BASE = 'https://jirunstudio-hash.github.io/Repo-3/overlay.html';
-const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const BACKEND_WS = 'wss://jirun-backend-production.up.railway.app';
 
 let currentOverlayUrl = OVERLAY_BASE;
@@ -394,10 +393,11 @@ async function checkSession() {
   try {
     const r = await fetch('/api/me', { cache: 'no-store', credentials: 'same-origin' });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || d.kicked) {
+    if (r.status === 401 || r.status === 403 || d.kicked || d.expired) {
       await kickToLogin(Boolean(d.expired));
       return;
     }
+    if (!r.ok) return;
 
     if (d.serverTime) {
       serverOffsetMs = Number(d.serverTime) - Date.now();
@@ -468,7 +468,8 @@ copyBtn.onclick = async () => {
     copyBtn.textContent = 'Tersalin!';
     setTimeout(() => { copyBtn.textContent = 'Salin Link Overlay'; }, 1500);
   } else {
-    copyBtn.textContent = 'Tekan Lama URL'; setTimeout(() => { copyBtn.textContent = 'Salin Link Overlay'; }, 1800);
+    copyBtn.textContent = 'Tekan Lama URL';
+    setTimeout(() => { copyBtn.textContent = 'Salin Link Overlay'; }, 1800);
   }
 };
 
