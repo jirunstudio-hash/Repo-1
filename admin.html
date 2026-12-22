@@ -1110,7 +1110,6 @@ function connectAdminWebSocket() {
         if (d.type === 'ROOMS_STATUS') {
           applyRoomsStatus(d.rooms || {}, d.locations || {}, d.deviceLocks || {});
         } else if (d.type === 'PAYMENT_UPDATE') {
-          if (window.loadAdminPayments) window.loadAdminPayments();
           load().catch(() => {});
         } else if (d.type === 'LIVE_FEED_EVENT') {
           if (window.appendAdminLiveFeed) window.appendAdminLiveFeed(d);
@@ -1166,7 +1165,6 @@ function showDashboard() {
   $('panel').classList.remove('hidden');
   preloadPlayers();
   startLivePolling();
-  if (window.loadAdminPayments) window.loadAdminPayments();
 }
 
 function showLogin() {
@@ -1521,12 +1519,26 @@ function renderMembers() {
   });
 }
 
+let lastAdminFetchAt = 0;
+let inflightAdminLoad = null;
+
 async function load() {
-  const d = await api('/api/admin');
-  membersData = (d.members || []).map(normalizeMember);
-  applyRoomsStatus(lastRoomsCache, lastLocationsCache, lastLocksCache);
-  renderMembers();
-  pollLiveStatusRealtime();
+  if (inflightAdminLoad) return inflightAdminLoad;
+  inflightAdminLoad = (async () => {
+    try {
+      const d = await api('/api/admin');
+      lastAdminFetchAt = Date.now();
+      membersData = (d.members || []).map(normalizeMember);
+      applyRoomsStatus(lastRoomsCache, lastLocationsCache, lastLocksCache);
+      renderMembers();
+      if (window.applyAdminPaymentsData) window.applyAdminPaymentsData(d);
+      pollLiveStatusRealtime();
+      return d;
+    } finally {
+      inflightAdminLoad = null;
+    }
+  })();
+  return inflightAdminLoad;
 }
 
 $('watchClose').onclick = closeLiveViewer;
@@ -1587,7 +1599,6 @@ $('refresh').onclick = async () => {
   try {
     btn.disabled = true;
     await load();
-    if (window.loadAdminPayments) await window.loadAdminPayments();
     notify('Data diperbarui');
   } catch (e) {
     notify(e.message, true);
@@ -1953,12 +1964,12 @@ initDashboard();
     });
   }
 
-  const loadPayments = async () => {
-    try {
-      const r = await fetch(`/api/admin?_=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' });
-      if (!r.ok) return;
-      const d = await r.json();
-      if (d.serverTime) serverOffsetMs = Number(d.serverTime) - Date.now();
+  let paymentsBackoffUntil = 0;
+  let paymentsInflight = false;
+
+  const applyAdminPaymentsData = d => {
+    if (!d || typeof d !== 'object') return;
+    if (d.serverTime) serverOffsetMs = Number(d.serverTime) - Date.now();
       if (d.settings?.pricing) {
         currentPricing = d.settings.pricing;
         if (!pricingInitialized) {
@@ -2058,8 +2069,8 @@ initDashboard();
             notifyPaymentRealtime(p.deviceId, 'approved', { amount: p.amount, durationHours: chosenHours });
             row.remove();
             toast(`Diterima (${chosenHours} jam) — member langsung masuk!`);
-            if (typeof load === 'function') load();
-            loadPayments();
+            if (typeof load === 'function') await load();
+            else await loadPayments();
           } catch (e) {
             toast(e.message, true);
             ok.disabled = false;
@@ -2078,7 +2089,8 @@ initDashboard();
             notifyPaymentRealtime(p.deviceId, 'rejected', { amount: p.amount });
             row.remove();
             toast('Pembayaran ditolak — member langsung ditolak.');
-            loadPayments();
+            if (typeof load === 'function') await load();
+            else await loadPayments();
           } catch (e) {
             toast(e.message, true);
             ok.disabled = false;
@@ -2089,8 +2101,27 @@ initDashboard();
         row.append(thumbWrap, meta, actions);
         box.append(row);
       });
-      tickMemberTimers();
-    } catch (_) {}
+    tickMemberTimers();
+  };
+
+  const loadPayments = async () => {
+    if (paymentsInflight || Date.now() < paymentsBackoffUntil) return;
+    if (document.hidden || $('panel').classList.contains('hidden')) return;
+    paymentsInflight = true;
+    try {
+      const r = await fetch(`/api/admin?_=${Date.now()}`, { credentials: 'same-origin', cache: 'no-store' });
+      if (r.status === 429) {
+        paymentsBackoffUntil = Date.now() + 60000;
+        return;
+      }
+      if (!r.ok) return;
+      const d = await r.json();
+      paymentsBackoffUntil = 0;
+      applyAdminPaymentsData(d);
+    } catch (_) {
+    } finally {
+      paymentsInflight = false;
+    }
   };
 
   if ($('savePricingBtn')) {
@@ -2290,11 +2321,17 @@ initDashboard();
     };
   }
 
+  window.applyAdminPaymentsData = applyAdminPaymentsData;
   window.loadAdminPayments = loadPayments;
   setInterval(tickMemberTimers, 1000);
   setInterval(() => {
-    if (!$('panel').classList.contains('hidden')) loadPayments();
-  }, 2500);
+    if (!document.hidden && !$('panel').classList.contains('hidden')) loadPayments();
+  }, 30000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !$('panel').classList.contains('hidden') && (Date.now() - lastAdminFetchAt > 15000)) {
+      loadPayments();
+    }
+  });
 })();
 </script>
 
