@@ -173,7 +173,6 @@ body{display:flex;justify-content:center;align-items:center}
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);
 }
 
-/* Fallback warna adaptif saat foto profil diblokir CORS untuk pembacaan piksel */
 .slot-bg-blur{
     display:none;
     position:absolute;
@@ -196,11 +195,9 @@ body{display:flex;justify-content:center;align-items:center}
     z-index:2;
 }
 
-/* ICON + & TEKS REQUEST (ABU LEBIH GELAP DI ATAS KOTAK ABU) */
 .slot-plus-svg{width:clamp(20px,24cqmin,96px);height:clamp(20px,24cqmin,96px);stroke:#464950;stroke-width:3;stroke-linecap:round;z-index:3;margin-bottom:4%}
 .slot-req{color:#464950;font-size:clamp(10px,11.5cqmin,42px);font-weight:700;letter-spacing:.15px;z-index:3}
 
-/* Foto profil bulat HD di tengah */
 .slot-circle-img{
     width:49cqmin;
     height:49cqmin;
@@ -220,7 +217,6 @@ body{display:flex;justify-content:center;align-items:center}
     display:block;
 }
 
-/* Badge bintang cyan & angka koin kiri atas */
 .slot-coin-badge{
     position:absolute;
     top:clamp(4px,5.2cqmin,9px);
@@ -282,7 +278,6 @@ body{display:flex;justify-content:center;align-items:center}
     white-space:nowrap;
 }
 
-/* Badge gift kanan atas (sementara saat menerima gift) */
 .slot-top-badge{
     position:absolute;
     top:clamp(4px,5.2cqmin,9px);
@@ -297,7 +292,6 @@ body{display:flex;justify-content:center;align-items:center}
 }
 @keyframes popGiftBadge{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
 
-/* Pil nama + tombol plus kiri bawah (tajam & ringan) */
 .slot-name-pill{
     position:absolute;
     bottom:clamp(4px,5.2cqmin,9px);
@@ -345,7 +339,6 @@ body{display:flex;justify-content:center;align-items:center}
     pointer-events:none;
 }
 
-/* Ikon mikrofon kanan bawah sejajar dengan pil nama */
 .mic-container{
     position:absolute;
     bottom:clamp(4px,5.2cqmin,9px);
@@ -600,9 +593,6 @@ let slotJoinOrder=[],hostMediaObjectURL=null,currentHostVideoSrc='',hostLoopActi
 let hostImageObjectURL=null,currentHostImageSrc='',hostImageFromServer=false;
 let currentKomalMode='mode1',urlModeExplicit='';
 
-/* ==========================================
-   ICON BINTANG FULL PUTIH DI LINGKARAN BIRU (HD 256px)
-========================================== */
 const STAR_ICON_URL='https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9t4EFwfyZefhAujc0pK4bvdgImN1ZPs1H18jmVtBqkw&s=10';
 let resolvedStarIconSrc='';
 let starIconNeedsCssFilter=false;
@@ -833,9 +823,6 @@ applyStarIconToAllSlots();
 });
 }
 
-/* ==========================================
-   WARNA BACKGROUND KOTAK ADAPTIF DARI FOTO PROFIL (RINGAN & HD)
-========================================== */
 let colorProbeCanvas=null,colorProbeCtx=null;
 function computeAdaptiveGradient(imgEl){
 try{
@@ -936,9 +923,6 @@ applyAdaptiveFallbackBg(n,profileImg);
 probe.src=profileImg;
 }
 
-/* ==========================================
-   SISTEM MODE TAMPILAN KOMAL (MODE 1 / 2 / 3)
-========================================== */
 function normalizeKomalMode(mode){
 const s=String(mode||'').toLowerCase().trim();
 if(s==='mode2'||s==='2')return'mode2';
@@ -969,9 +953,6 @@ if(urlMode)urlModeExplicit=normalizeKomalMode(urlMode);
 applyKomalMode(urlModeExplicit||localStorage.getItem(KOMAL_MODE_KEY)||'mode1');
 }catch(e){}
 
-/* ==========================================
-   SISTEM NAMA HOST BAWAH (Enigma INVKER) - DARI CONTROL
-========================================== */
 function updateHostBottomName(name){
 const el=$('hostBottomText');
 if(!el)return;
@@ -1122,9 +1103,6 @@ mic.classList.toggle('is-unmuted',!Boolean(st));
 mic.title=st?'Mikrofon dimatikan (Muted)':'Mikrofon aktif'
 }
 
-/* ==========================================
-   SISTEM FOTO & VIDEO KOTAK HOST
-========================================== */
 function releaseHostImageObjectURL(){
 if(hostImageObjectURL){
 try{URL.revokeObjectURL(hostImageObjectURL)}catch(e){}
@@ -1637,12 +1615,13 @@ if(rawBlob)addCandidate(URL.createObjectURL(rawBlob));
 
 const rawDirect=String(data.src||data.videoUrl||data.video_url||data.videoSrc||data.video_src||data.mediaUrl||data.animationUrl||data.video||data.giftVideo||'').trim();
 const directSrc=resolveMediaUrl(rawDirect);
+const fallbackDirect=resolveMediaUrl(String(data.fallbackSrc||'').trim());
 
 let rawId=String(data.giftId||data.gift_id||data.rewardId||data.mediaKey||data.id||'').trim();
 const matchedMeta=findMatchedGiftMeta(data,rawId);
 if(!rawId&&matchedMeta?.id)rawId=String(matchedMeta.id).trim();
 
-// 2. IndexedDB lokal (cara yang sama persis dengan file yang berhasil!)
+// 2. IndexedDB lokal
 if(rawId){
 const cleanId=rawId.replace(/^video_/,'');
 for(const idKey of [cleanId,rawId,`gift_${cleanId}`]){
@@ -1652,12 +1631,14 @@ if(savedSrc)addCandidate(savedSrc);
 }
 }
 
-// 3. URL dari payload langsung / metadata gift (Vercel / CDN / blob)
+// 3. Prioritaskan URL langsung terbaru dari payload (termasuk video admin Railway) sebelum metadata cache
+if(directSrc)addCandidate(directSrc);
+if(fallbackDirect)addCandidate(fallbackDirect);
+
 if(matchedMeta){
 const metaVideo=resolveMediaUrl(matchedMeta.videoUrl||matchedMeta.video_url||matchedMeta.src||matchedMeta.videoSrc||matchedMeta.video||matchedMeta.mediaUrl||'');
 if(metaVideo&&!metaVideo.startsWith('blob:'))addCandidate(metaVideo);
 }
-if(directSrc)addCandidate(directSrc);
 
 // 4. Server backend Railway (/media/...)
 if(rawId){
@@ -1722,7 +1703,6 @@ grp.videoPromise=grp.videoPromise.then(async()=>{
 const list=await resolveGiftCandidates(data);
 if(!list.length)return;
 
-// Jangan timpa blob lokal yang sudah valid dengan URL non-blob dari echo WebSocket
 if(grp.src&&grp.src.startsWith('blob:')&&!list[0].startsWith('blob:')){
 const merged=[...grp.fallbacks];
 list.forEach(u=>{if(u&&u!==grp.src&&!merged.includes(u))merged.push(u);});
@@ -2348,9 +2328,6 @@ if(lsPhoto)setupHostImage(lsPhoto,false)
 
 connectWebSocket();
 
-/* ==========================================
-   WEBGL GIFT RENDERER (NYATU, SINKRON SUARA & VIDEO, RINGAN & HD)
-========================================== */
 let gl=null,glProgram=null,glTexture=null,glBuffers={},glReady=false,canvas2D=null;
 let uTopFadeLoc=null,uSideFadeLoc=null,uMasterAlphaLoc=null,uTexelLoc=null,uKeyModeLoc=null,uBlackFloorLoc=null;
 const giftCanvas=$('giftCanvas'),giftVideo=$('giftVideo'),giftOverlay=$('giftOverlayContainer');
