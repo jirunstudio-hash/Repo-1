@@ -773,9 +773,9 @@ hs.innerText=serverMediaMap.host_loop_video
 for(const g of getAllGifts()){
 const st=document.getElementById('status_'+g.id);
 if(!st)continue;
-const hasAdminVideo=Boolean(typeof g.video==='string'&&g.video.trim()!=='');
-st.className='video-status '+(hasAdminVideo?'status-ready':'status-empty');
-st.innerText=hasAdminVideo?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
+const ready=hasReadyVideo(g);
+st.className='video-status '+(ready?'status-ready':'status-empty');
+st.innerText=ready?'✅ Vidio Telah Siap':'⏳ Vidio Belum Siap';
 }
 }
 
@@ -936,12 +936,18 @@ const GIFTS_DATABASE=[
 {id:'catalog_114',name:'Topi dan Kumis',coins:99,icon:'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/2f1e4f3f5c728ffbfa35705b480fdc92~tplv-obj.webp',isVideoSlot:false}
 ];
 
+function cleanVideoUrl(v){
+const s=String(v||'').trim();
+if(!s||s==='undefined'||s==='null')return'';
+return s;
+}
+
 function isVideoGiftSection(g){
-return Boolean(g&&(g.isVideoSlot===true||g.videoEnabled===true||(typeof g.video==='string'&&g.video.trim()!=='')));
+return Boolean(g&&(g.isVideoSlot===true||g.videoEnabled===true||cleanVideoUrl(g.video)!==''));
 }
 
 function hasReadyVideo(g){
-return Boolean(g&&typeof g.video==='string'&&g.video.trim()!=='');
+return Boolean(g&&cleanVideoUrl(g.video)!=='');
 }
 
 let ADMIN_GIFT_VIDEOS={};
@@ -971,12 +977,12 @@ return changed;
 
 function getAllGifts(){
 const base=GIFTS_DATABASE.map(g=>{
-const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
+const override=cleanVideoUrl(ADMIN_GIFT_VIDEOS&&ADMIN_GIFT_VIDEOS[g.id]);
 return {...g,video:override,videoEnabled:Boolean(override)};
 });
 const adminCustoms=Array.isArray(ADMIN_CUSTOM_GIFTS)?ADMIN_CUSTOM_GIFTS.filter(g=>g&&g.id&&g.icon).map(g=>{
-const override=ADMIN_GIFT_VIDEOS&&typeof ADMIN_GIFT_VIDEOS[g.id]==='string'?ADMIN_GIFT_VIDEOS[g.id].trim():'';
-const vid=override||(typeof g.video==='string'?g.video.trim():'');
+const override=cleanVideoUrl(ADMIN_GIFT_VIDEOS&&ADMIN_GIFT_VIDEOS[g.id]);
+const vid=override||cleanVideoUrl(g.video);
 return {...g,video:vid,videoEnabled:Boolean(vid),isVideoSlot:Boolean(vid||g.videoEnabled)};
 }):[];
 return [...base,...adminCustoms];
@@ -1084,7 +1090,7 @@ const gift=getAllGifts().find(g=>g.id===id);
 if(!gift)return;
 const targetSlot=overrideSlot!==null?parseInt(overrideSlot,10):parseInt(document.getElementById('targetSlotGift').value,10);
 const coins=Number(gift.coins||0);
-const adminVideoUrl=typeof gift.video==='string'?gift.video.trim():'';
+const adminVideoUrl=cleanVideoUrl(gift.video);
 if(adminVideoUrl){
 const payload={
 action:'PLAY_GIFT',
@@ -1649,6 +1655,8 @@ await checkMemberSessionAlive();
 memCountdownTimer=setInterval(checkLocalExpiry,1000);
 sessionAliveTimer=setInterval(checkMemberSessionAlive,2500);
 setInterval(()=>loadAdminGiftConfig(true),10000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadAdminGiftConfig(true);});
+window.addEventListener('focus',()=>loadAdminGiftConfig(true));
 };
 
 window.addEventListener('pagehide',()=>{
