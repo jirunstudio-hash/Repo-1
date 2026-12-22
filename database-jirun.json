@@ -1,6 +1,6 @@
 {
   "app": "JIRUN KOMAL",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "settings": {
     "maintenance": false,
     "memberRegistration": false,
@@ -8,6 +8,11 @@
     "overlayEnabled": true,
     "announcement": "Selamat datang di JIRUN KOMAL",
     "qrisImage": "",
+    "pricing": {
+      "price": 50000,
+      "durationValue": 24,
+      "durationUnit": "hours"
+    },
     "giftVideos": {},
     "customGifts": [],
     "giftsUpdatedAt": null
