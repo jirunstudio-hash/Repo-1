@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { readDb, writeDb } = require('../lib/db');
 const { session, hashPassword } = require('../lib/auth');
+const { uploadImageToRailway, deleteImageFromRailway, isHttpUrl } = require('../lib/media');
 
 const BACKEND_URL = 'https://jirun-backend-production.up.railway.app';
 const PRICE_PER_DAY = 50000;
@@ -141,15 +142,17 @@ module.exports = async (req, res) => {
     const { action, id, username, password } = body;
 
     if (action === 'save_qris') {
-      const image = String(body.image || '');
-      if (image && (!image.startsWith('data:image/jpeg;') || image.length > 180000)) {
-        return res.status(400).json({
-          error: 'Data QRIS tidak valid atau terlalu besar. Pilih ulang gambar agar diproses otomatis.'
-        });
+      const image = String(body.image || '').trim();
+      if (!image) {
+        return res.status(400).json({ error: 'Pilih gambar QRIS terlebih dahulu.' });
       }
-      db.settings.qrisImage = image;
+      let finalUrl = image;
+      if (!isHttpUrl(image)) {
+        finalUrl = await uploadImageToRailway('admin_qris_image', image);
+      }
+      db.settings.qrisImage = finalUrl;
       await writeDb(db);
-      return res.status(200).json({ ok: true });
+      return res.status(200).json({ ok: true, qrisImage: finalUrl });
     }
 
     if (action === 'save_gift_videos') {
@@ -241,9 +244,12 @@ module.exports = async (req, res) => {
       pay.amount = approvedAmount;
       pay.expiresAt = expiresAt;
       pay.approvedAt = new Date(now).toISOString();
-      delete pay.proofImage; // Hemat kapasitas JSONStorage agar tetap cepat & bebas bug
+      const oldProofKey = pay.proofKey || '';
+      delete pay.proofImage;
+      delete pay.proofKey;
 
       await writeDb(db);
+      if (oldProofKey) await deleteImageFromRailway(oldProofKey);
       return res.status(200).json({
         ok: true,
         expiresAt,
@@ -258,8 +264,11 @@ module.exports = async (req, res) => {
       if (!pay) return res.status(404).json({ error: 'Pembayaran tidak ditemukan' });
       pay.status = 'rejected';
       pay.rejectedAt = new Date().toISOString();
+      const oldProofKey = pay.proofKey || '';
       delete pay.proofImage;
+      delete pay.proofKey;
       await writeDb(db);
+      if (oldProofKey) await deleteImageFromRailway(oldProofKey);
       return res.status(200).json({ ok: true });
     }
 
