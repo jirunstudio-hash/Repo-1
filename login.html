@@ -431,14 +431,14 @@ h1{
     <span class="badge"><span class="dot"></span>Live</span>
   </div>
 
-  <h1>Aktivasi Akses</h1>
+  <h1>Follow 👇</h1>
   <p class="sub">TikTok Resmi : jirunofficial</p>
 
   <div id="statusBanner" class="alert-banner"></div>
 
   <div class="device-pill">
-    <span>Perangkat: <strong id="devName">Mendeteksi…</strong></span>
-    <span id="devShort">ID: -</span>
+    <span>Perangkat : <strong id="devName">Mendeteksi…</strong></span>
+    <span id="devShort">ID : -</span>
   </div>
 
   <div id="pendingView" class="pending-box">
@@ -633,7 +633,7 @@ h1{
     const grid = $('pkgGrid');
     const base = Math.max(1000, Number(pricing.price) || 50000);
     const hrsPer = Math.max(1, Number(pricing.hoursPerPack) || 24);
-    $('qrisRate').innerHTML = `Tarif: <strong>Rp${base.toLocaleString('id-ID')} = ${fmtHours(hrsPer)}</strong>`;
+    $('qrisRate').innerHTML = `Tarif : <strong>Rp${base.toLocaleString('id-ID')} = ${fmtHours(hrsPer)}</strong>`;
     $('amountInput').min = String(base);
     $('amountInput').step = String(base);
 
@@ -874,7 +874,7 @@ h1{
         if ($('qrisImg').getAttribute('src') !== qris) {
           $('qrisImg').onload = () => {
             $('qrisImg').style.display = 'block';
-            $('qrisStatus').textContent = 'Scan QRIS untuk Transfer';
+            $('qrisStatus').textContent = 'Scan QRIS';
           };
           $('qrisImg').onerror = () => {
             $('qrisImg').style.display = 'none';
@@ -884,7 +884,7 @@ h1{
         }
         if ($('qrisImg').complete && $('qrisImg').naturalWidth) {
           $('qrisImg').style.display = 'block';
-          $('qrisStatus').textContent = 'Scan QRIS untuk Transfer';
+          $('qrisStatus').textContent = 'Scan QRIS';
         }
       } else {
         $('qrisImg').removeAttribute('src');
