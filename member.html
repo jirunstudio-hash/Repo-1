@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffde59">
-<title>JIRUN KOMAL · Member</title>
+<title>Jirun Komal</title>
 
 <link rel="dns-prefetch" href="https://wsrv.nl">
 <link rel="preconnect" href="https://wsrv.nl">
@@ -397,10 +397,10 @@ button{font:inherit;cursor:pointer;border:0;max-width:100%}
         </div>
         <div class="brand-meta">
           <strong>JIRUN KOMAL</strong>
-          <span>Panel Member · Siap Pakai</span>
+          <span>Panel Member</span>
         </div>
       </div>
-      <span class="badge"><span class="dot"></span>Aktif</span>
+      <span class="badge"><span class="dot"></span>Live</span>
     </div>
 
     <div class="user-box">
@@ -408,7 +408,7 @@ button{font:inherit;cursor:pointer;border:0;max-width:100%}
         <span>Perangkat Aktif</span>
         <strong id="who">Memeriksa sesi…</strong>
       </div>
-      <span class="room-pill mono" id="roomBadge">Room: -</span>
+      <span class="room-pill mono" id="roomBadge">Room : -</span>
     </div>
 
     <div id="timerBox" class="timer-box">
@@ -416,7 +416,7 @@ button{font:inherit;cursor:pointer;border:0;max-width:100%}
       <strong id="timeLeft" class="mono">Memuat…</strong>
     </div>
 
-    <div id="deviceBox" class="device-pill">Perangkat: mendeteksi…</div>
+    <div id="deviceBox" class="device-pill">Perangkat : mendeteksi…</div>
 
     <button type="button" class="btn-auction" id="btnAuction" disabled>Memuat Panel Auction…</button>
 
@@ -434,7 +434,7 @@ button{font:inherit;cursor:pointer;border:0;max-width:100%}
     </div>
 
     <div class="foot">
-      <span class="foot-note">JIRUN KOMAL · MEMBER</span>
+      <span class="foot-note">JIRUN OFFICIAL</span>
       <button type="button" class="btn-out" id="out">Keluar</button>
     </div>
   </section>
@@ -723,7 +723,7 @@ document.getElementById('out').onclick = async () => {
 (async () => {
   deviceId = getDeviceId();
   deviceInfo = await detectDevice();
-  deviceBoxEl.textContent = `Perangkat: ${deviceInfo.model} (${deviceInfo.os})`;
+  deviceBoxEl.textContent = `Perangkat : ${deviceInfo.model} (${deviceInfo.os})`;
   await checkSession();
   countdownTimer = setInterval(updateCountdown, 1000);
   sessionTimer = setInterval(() => { if (!document.hidden) checkSession(); }, 30000);
