@@ -33,43 +33,42 @@
       --ink:#111111;
       --muted:#475569;
       --red:#dc2626;
-      --red-dark:#991b1b;
       --yellow:#fde047;
-      --cyan:#38bdf8;
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
     body{
       margin:0;min-height:100vh;color:var(--ink);overflow-x:hidden;
+      display:flex;flex-direction:column;
       font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
       background-color:var(--paper);
       background-image:
-        radial-gradient(rgba(17,17,17,.085) 1.3px,transparent 1.3px),
-        radial-gradient(rgba(220,38,38,.05) 1.3px,transparent 1.3px);
+        radial-gradient(rgba(17,17,17,.08) 1.2px,transparent 1.2px),
+        radial-gradient(rgba(220,38,38,.045) 1.2px,transparent 1.2px);
       background-size:14px 14px;
       background-position:0 0,7px 7px;
     }
     a{color:inherit;text-decoration:none}
-    .wrap{width:min(1020px,92%);margin:auto}
+    .wrap{width:min(960px,92%);margin:0 auto;flex:1}
 
     /* Header Strip Komik */
     header{
-      padding:16px 0;margin-top:14px;
+      margin-top:18px;
+      padding:13px 18px;
       display:flex;align-items:center;justify-content:space-between;gap:14px;
       background:var(--white);
       border:3px solid var(--ink);
       border-radius:12px;
-      padding-left:18px;padding-right:18px;
-      box-shadow:6px 6px 0 var(--ink);
+      box-shadow:5px 5px 0 var(--ink);
     }
-    .brand{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:.6px;font-size:17px;text-transform:uppercase}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.5px;font-size:17px;text-transform:uppercase}
     .logo{
       position:relative;
-      width:46px;height:46px;border-radius:50%;overflow:hidden;flex:none;
+      width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;
       display:grid;place-items:center;
-      color:#ffffff;font-weight:950;font-size:17px;
+      color:#ffffff;font-weight:900;font-size:16px;
       background:linear-gradient(135deg,#dc2626,#7f1d1d);
-      border:3px solid var(--ink);
+      border:2.5px solid var(--ink);
       box-shadow:3px 3px 0 var(--ink);
     }
     .logo svg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -83,50 +82,50 @@
       background:var(--yellow);color:var(--ink);
       border:2.5px solid var(--ink);border-radius:8px;
       padding:7px 12px;box-shadow:3px 3px 0 var(--ink);
-      transform:rotate(-2deg);white-space:nowrap;
+      transform:rotate(-1.5deg);white-space:nowrap;
     }
 
-    main{padding:42px 0 64px}
+    main{padding:36px 0 56px}
 
     /* Hero Panel + Speedlines */
     .hero{
-      position:relative;text-align:center;max-width:820px;margin:0 auto 38px;
-      padding:28px 18px 14px;
+      position:relative;text-align:center;max-width:760px;margin:0 auto 34px;
+      padding:20px 12px 6px;
     }
     .hero::before{
-      content:"";position:absolute;inset:-10px -20px;z-index:-1;pointer-events:none;
-      background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(17,17,17,.04) 0deg 2deg,transparent 2deg 9deg);
-      -webkit-mask-image:radial-gradient(ellipse at 50% 45%,transparent 28%,#000 72%);
-      mask-image:radial-gradient(ellipse at 50% 45%,transparent 28%,#000 72%);
+      content:"";position:absolute;inset:-14px -24px;z-index:-1;pointer-events:none;
+      background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(17,17,17,.04) 0deg 2deg,transparent 2deg 9deg);
+      -webkit-mask-image:radial-gradient(ellipse at 50% 42%,transparent 28%,#000 72%);
+      mask-image:radial-gradient(ellipse at 50% 42%,transparent 28%,#000 72%);
     }
     .eyebrow{
-      display:inline-flex;align-items:center;gap:8px;padding:7px 14px;
+      display:inline-flex;align-items:center;gap:8px;padding:6px 13px;
       border:2.5px solid var(--ink);border-radius:8px;
       background:var(--white);color:var(--ink);
-      font-size:12px;font-weight:900;letter-spacing:1.2px;
-      box-shadow:4px 4px 0 var(--ink);
+      font-size:11.5px;font-weight:900;letter-spacing:1.2px;
+      box-shadow:3px 3px 0 var(--ink);
     }
     .dot{width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid var(--ink)}
     h1{
-      font-size:clamp(36px,6.8vw,64px);line-height:1.12;letter-spacing:-1.5px;
-      margin:22px 0 22px;font-weight:950;text-transform:uppercase;
+      font-size:clamp(34px,6.5vw,60px);line-height:1.12;letter-spacing:-1.2px;
+      margin:20px 0 32px;font-weight:900;text-transform:uppercase;
       text-shadow:3px 3px 0 var(--white);
     }
     h1 span{
-      display:inline-block;margin-top:6px;
+      display:inline-block;margin-top:8px;
       background:var(--red);color:var(--white);
-      padding:3px 18px;border:3px solid var(--ink);border-radius:10px;
-      box-shadow:6px 6px 0 var(--ink);
-      transform:rotate(-1.5deg);text-shadow:none;
+      padding:4px 18px;border:3px solid var(--ink);border-radius:10px;
+      box-shadow:5px 5px 0 var(--ink);
+      transform:rotate(-1.2deg);text-shadow:none;
     }
 
     /* Balon Kata Manga (Speech Bubble) */
     .intro{
-      position:relative;max-width:600px;margin:auto;
+      position:relative;max-width:590px;margin:auto;
       background:var(--white);color:var(--ink);
-      border:3px solid var(--ink);border-radius:16px;
-      padding:16px 22px;box-shadow:6px 6px 0 var(--ink);
-      font-size:clamp(14px,2vw,17px);line-height:1.65;font-weight:600;
+      border:3px solid var(--ink);border-radius:14px;
+      padding:16px 22px;box-shadow:5px 5px 0 var(--ink);
+      font-size:clamp(14px,2vw,16.5px);line-height:1.65;font-weight:600;
     }
     .intro::before{
       content:"";position:absolute;top:-17px;left:50%;transform:translateX(-50%);
@@ -141,27 +140,27 @@
 
     /* Panel Utama Harga */
     .card{
-      position:relative;max-width:720px;margin:40px auto 0;
-      border:3.5px solid var(--ink);border-radius:16px;
+      position:relative;max-width:760px;margin:34px auto 0;
+      border:3px solid var(--ink);border-radius:14px;
       background:var(--white);
-      box-shadow:9px 9px 0 var(--ink);
+      box-shadow:8px 8px 0 var(--ink);
     }
     .card::after{
-      content:"FAST!!";position:absolute;top:-15px;right:18px;
+      content:"FAST!!";position:absolute;top:-14px;right:18px;
       background:var(--yellow);color:var(--ink);
-      font-size:12px;font-weight:950;letter-spacing:1px;
-      padding:4px 12px;border:2.5px solid var(--ink);border-radius:8px;
-      box-shadow:3px 3px 0 var(--ink);transform:rotate(4deg);
+      font-size:11.5px;font-weight:900;letter-spacing:1px;
+      padding:4px 11px;border:2.5px solid var(--ink);border-radius:7px;
+      box-shadow:3px 3px 0 var(--ink);transform:rotate(3deg);
     }
     .card-inner{
-      border-radius:12px;padding:clamp(24px,5vw,40px);
+      border-radius:11px;padding:clamp(28px,5vw,40px) clamp(20px,5vw,38px);
       background:
-        radial-gradient(rgba(17,17,17,.05) 1.2px,transparent 1.2px) 0 0/10px 10px,
+        radial-gradient(rgba(17,17,17,.045) 1.1px,transparent 1.1px) 0 0/10px 10px,
         var(--white);
     }
-    .plan-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
     .plan-name{
-      font-size:13px;letter-spacing:1.4px;font-weight:950;
+      font-size:12.5px;letter-spacing:1.3px;font-weight:900;
       background:var(--ink);color:var(--yellow);
       padding:6px 12px;border-radius:6px;
     }
@@ -171,49 +170,55 @@
       border:2px solid var(--ink);border-radius:6px;padding:5px 10px;
       box-shadow:2px 2px 0 var(--ink);
     }
-    .price{margin:20px 0 6px;font-size:clamp(38px,7vw,56px);font-weight:950;letter-spacing:-1.5px;color:var(--ink)}
-    .price small{font-size:16px;letter-spacing:0;color:var(--muted);font-weight:700}
-    .sub{color:var(--muted);font-size:14px;font-weight:600;line-height:1.5}
-    .line{height:0;border-top:2.5px dashed var(--ink);margin:24px 0}
+    .price{margin:18px 0 6px;font-size:clamp(36px,7vw,54px);font-weight:900;letter-spacing:-1.5px;color:var(--ink)}
+    .price small{font-size:15px;letter-spacing:0;color:var(--muted);font-weight:700}
+    .sub{color:var(--muted);font-size:14px;font-weight:600;line-height:1.55}
+    .line{height:0;border-top:2.5px dashed var(--ink);margin:22px 0}
 
-    .features{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin:0;padding:0;list-style:none}
+    .features{display:grid;grid-template-columns:1fr 1fr;gap:13px 18px;margin:0;padding:0;list-style:none}
     .features li{
       display:flex;gap:10px;align-items:flex-start;
       color:var(--ink);font-size:14px;font-weight:700;line-height:1.45;
     }
     .check{
-      flex:none;width:24px;height:24px;border-radius:6px;display:grid;place-items:center;
+      flex:none;width:23px;height:23px;border-radius:6px;display:grid;place-items:center;
       color:var(--ink);background:var(--yellow);border:2px solid var(--ink);
-      box-shadow:2px 2px 0 var(--ink);font-size:13px;font-weight:950;
+      box-shadow:2px 2px 0 var(--ink);font-size:12px;font-weight:900;
     }
 
     /* Tombol Aksi Komik */
     .cta{
-      display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:28px;
-      padding:17px 22px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:26px;
+      padding:16px 22px;border-radius:11px;
       background:var(--red);color:var(--white);
       border:3px solid var(--ink);
-      font-weight:950;font-size:16px;letter-spacing:.6px;text-transform:uppercase;
-      box-shadow:6px 6px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
+      font-weight:900;font-size:15.5px;letter-spacing:.6px;text-transform:uppercase;
+      box-shadow:5px 5px 0 var(--ink);transition:transform .12s ease,box-shadow .12s ease,background .12s ease;
     }
     .cta:hover{
       background:#ef4444;
       transform:translate(-2px,-2px);
-      box-shadow:8px 8px 0 var(--ink);
+      box-shadow:7px 7px 0 var(--ink);
     }
     .cta:active{
       transform:translate(3px,3px);
       box-shadow:2px 2px 0 var(--ink);
     }
-    .note{text-align:center;color:var(--muted);font-size:12px;font-weight:600;line-height:1.65;margin:15px auto 0;max-width:540px}
+    .note{text-align:center;color:var(--muted);font-size:12px;font-weight:600;line-height:1.65;margin:14px auto 0;max-width:520px}
 
     /* 3 Panel Strip Komik */
-    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:44px auto 0;max-width:880px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:34px auto 0;max-width:760px}
     .step{
-      position:relative;padding:20px;
+      display:flex;flex-direction:column;
+      padding:18px;
       border:3px solid var(--ink);border-radius:12px;
       background:var(--white);
-      box-shadow:6px 6px 0 var(--ink);
+      box-shadow:5px 5px 0 var(--ink);
+      transition:transform .15s ease,box-shadow .15s ease;
+    }
+    .step:hover{
+      transform:translate(-2px,-2px);
+      box-shadow:7px 7px 0 var(--ink);
     }
     .step:nth-child(2){
       background:
@@ -221,35 +226,37 @@
         #fffbeb;
     }
     .num{
-      display:inline-block;font-size:11px;font-weight:950;letter-spacing:1px;
+      align-self:flex-start;
+      font-size:11px;font-weight:900;letter-spacing:1px;
       background:var(--ink);color:var(--white);
       padding:4px 9px;border-radius:5px;
     }
     .step:nth-child(2) .num{background:var(--red)}
     .step:nth-child(3) .num{background:var(--yellow);color:var(--ink);border:2px solid var(--ink)}
-    .step h3{font-size:16px;font-weight:900;margin:12px 0 6px;text-transform:uppercase}
+    .step h3{font-size:15px;font-weight:900;margin:12px 0 6px;text-transform:uppercase}
     .step p{font-size:13px;color:var(--muted);font-weight:600;line-height:1.55;margin:0}
 
     footer{
       border-top:3px solid var(--ink);background:var(--white);
-      padding:20px 0;color:var(--ink);font-size:12px;font-weight:800;text-align:center;letter-spacing:.3px;
+      padding:18px 0;color:var(--ink);font-size:12px;font-weight:800;text-align:center;letter-spacing:.3px;
     }
 
-    @media(max-width:620px){
-      header{padding:12px 14px;box-shadow:4px 4px 0 var(--ink)}
-      .brand{font-size:15px}
+    @media(max-width:640px){
+      header{margin-top:12px;padding:11px 13px;box-shadow:4px 4px 0 var(--ink)}
+      .brand{font-size:14.5px;gap:10px}
+      .logo{width:40px;height:40px}
       .top-tag{font-size:10px;padding:6px 9px}
-      main{padding:28px 0 48px}
-      .hero{padding:18px 6px 10px}
-      h1{letter-spacing:-1px}
+      main{padding:24px 0 42px}
+      .hero{padding:14px 4px 4px;margin-bottom:28px}
+      h1{margin:16px 0 26px;letter-spacing:-1px}
       h1 span{padding:3px 13px;box-shadow:4px 4px 0 var(--ink)}
-      .intro{padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
-      .card{box-shadow:6px 6px 0 var(--ink)}
-      .card-inner{padding:22px 18px}
-      .features{grid-template-columns:1fr}
-      .steps{grid-template-columns:1fr;margin-top:30px}
-      .step{box-shadow:5px 5px 0 var(--ink)}
-      .cta{box-shadow:5px 5px 0 var(--ink);font-size:15px}
+      .intro{padding:14px 15px;box-shadow:4px 4px 0 var(--ink)}
+      .card{margin-top:28px;box-shadow:6px 6px 0 var(--ink)}
+      .card-inner{padding:28px 17px 22px}
+      .features{grid-template-columns:1fr;gap:11px}
+      .steps{grid-template-columns:1fr;gap:14px;margin-top:26px}
+      .step{box-shadow:4px 4px 0 var(--ink)}
+      .cta{box-shadow:4px 4px 0 var(--ink);font-size:14.5px;padding:15px 18px}
     }
   </style>
 </head>
@@ -274,8 +281,8 @@
             id="brandLogoImg"
             src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png"
             alt="Logo Jirun Official"
-            width="46"
-            height="46"
+            width="44"
+            height="44"
             loading="eager"
             decoding="sync"
             fetchpriority="high"
