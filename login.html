@@ -444,7 +444,7 @@ h1{
   <div id="pendingView" class="pending-box">
     <div class="spinner"></div>
     <strong>Menunggu Konfirmasi Admin</strong>
-    <p id="pendingDesc">Bukti transfer sedang diperiksa admin. Begitu diterima, otomatis masuk dalam 0 detik.</p>
+    <p id="pendingDesc"></p>
   </div>
 
   <div id="paymentFormWrap">
@@ -842,7 +842,7 @@ h1{
     const safeHrs = Number(hrs) || pricing.hoursPerPack;
     $('pendingDesc').textContent =
       `Bukti transfer Rp${safeAmt.toLocaleString('id-ID')} (${fmtHours(safeHrs)}) sedang diperiksa admin. Begitu diterima, langsung masuk otomatis dalam 0 detik.`;
-    setBanner('Menunggu konfirmasi admin (realtime 0 detik).', 'pending');
+    setBanner('Menunggu konfirmasi Admin', 'pending');
     hideMsg();
   }
 
