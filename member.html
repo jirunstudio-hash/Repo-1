@@ -651,7 +651,7 @@ async function checkSession() {
     const roomId = String(d.roomId || d.username || 'default').trim();
     activeUsername = String(d.username || roomId).trim();
     document.getElementById('who').textContent = activeUsername || 'Member';
-    document.getElementById('roomBadge').textContent = `Room: ${roomId}`;
+    document.getElementById('roomBadge').textContent = `Room : ${roomId}`;
 
     if (roomId !== lastRoomId) {
       lastRoomId = roomId;
