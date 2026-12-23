@@ -841,7 +841,7 @@ h1{
     const safeAmt = Number(amt) || pricing.price;
     const safeHrs = Number(hrs) || pricing.hoursPerPack;
     $('pendingDesc').textContent =
-      `Bukti transfer Rp${safeAmt.toLocaleString('id-ID')} (${fmtHours(safeHrs)}) sedang diperiksa admin. Begitu diterima, langsung masuk otomatis dalam 0 detik.`;
+      `Bukti Transfer Rp${safeAmt.toLocaleString('id-ID')} (${fmtHours(safeHrs)}) Sedang Di periksa Admin.`;
     setBanner('Menunggu konfirmasi Admin', 'pending');
     hideMsg();
   }
