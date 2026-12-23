@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffde59">
 <title>JIRUN KOMAL — Admin Komik Panel</title>
+<link id="dynamicFavicon" rel="icon" type="image/jpeg" href="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg">
+<link rel="apple-touch-icon" href="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -160,16 +162,19 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 }
 .login-brand{display:flex;align-items:center;gap:14px;margin-top:8px;margin-bottom:20px}
 .jk-mark{
-  width:48px;height:48px;flex:0 0 48px;
+  width:50px;height:50px;flex:0 0 50px;
   display:grid;place-items:center;
-  background:var(--red);color:var(--yellow);
+  background:#ffffff;color:var(--yellow);
   border:3px solid var(--ink);
-  border-radius:4px;
-  font-family:var(--font-comic);
-  font-size:26px;letter-spacing:1px;
+  border-radius:50%;
+  overflow:hidden;
+  padding:0;
   box-shadow:4px 4px 0 var(--ink);
-  transform:rotate(-3deg);
-  text-shadow:2px 2px 0 var(--ink);
+}
+.jk-mark img{
+  width:100%;height:100%;
+  object-fit:cover;display:block;
+  border-radius:50%;
 }
 .login-brand-meta strong{
   display:block;
@@ -252,7 +257,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 .nav-left{
   display:flex;align-items:center;gap:12px;min-width:0;
 }
-.nav-left .jk-mark{width:40px;height:40px;flex:0 0 40px;font-size:22px}
+.nav-left .jk-mark{width:42px;height:42px;flex:0 0 42px;border-radius:50%;box-shadow:3px 3px 0 var(--ink)}
 .nav-title{min-width:0}
 .nav-title strong{
   display:block;
@@ -959,7 +964,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 <section class="login-screen" id="login">
   <div class="login-card">
     <div class="login-brand">
-      <div class="jk-mark">JK</div>
+      <div class="jk-mark"><img src="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg" alt="Logo JIRUN KOMAL" referrerpolicy="no-referrer"></div>
       <div class="login-brand-meta">
         <strong>JIRUN KOMAL</strong>
         <span>Admin Console</span>
@@ -978,7 +983,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   <header class="topbar">
     <div class="topbar-inner">
       <div class="nav-left">
-        <div class="jk-mark">JK</div>
+        <div class="jk-mark"><img src="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg" alt="Logo JIRUN KOMAL" referrerpolicy="no-referrer"></div>
         <div class="nav-title">
           <strong>JIRUN KOMAL</strong>
           <span>MEMBER &amp; OVERLAY</span>
@@ -2839,5 +2844,47 @@ initDashboard();
 })();
 </script>
 
+<script>
+(() => {
+  const FAVICON_URL = 'https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg';
+  const setCircleFavicon = () => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const size = 64;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, size, size);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const scale = Math.max(size / iw, size / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+        ctx.restore();
+        const pngUrl = canvas.toDataURL('image/png');
+        let link = document.getElementById('dynamicFavicon') || document.querySelector("link[rel*='icon']");
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'icon';
+          document.head.appendChild(link);
+        }
+        link.type = 'image/png';
+        link.href = pngUrl;
+      } catch (_) {}
+    };
+    img.src = FAVICON_URL;
+  };
+  setCircleFavicon();
+})();
+</script>
 </body>
 </html>
