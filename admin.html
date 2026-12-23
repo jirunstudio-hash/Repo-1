@@ -5,8 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffde59">
 <title>JIRUN KOMAL — Admin Komik Panel</title>
-<link id="dynamicFavicon" rel="icon" type="image/jpeg" href="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg">
+<link rel="dns-prefetch" href="https://wsrv.nl">
+<link rel="preconnect" href="https://wsrv.nl">
+<link rel="dns-prefetch" href="https://cdn.imagetourls.com">
+<link rel="preconnect" href="https://cdn.imagetourls.com">
+<link id="favicon" rel="icon" type="image/png" href="https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png">
+<script>
+  try {
+    var cachedFav = localStorage.getItem('jo_fav_Kq5zCEYZ_circle');
+    if (cachedFav) {
+      var f = document.getElementById('favicon');
+      if (f) { f.type = 'image/png'; f.href = cachedFav; }
+    }
+  } catch (_) {}
+</script>
 <link rel="apple-touch-icon" href="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg">
+<link rel="preload" as="image" href="https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
@@ -964,7 +978,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
 <section class="login-screen" id="login">
   <div class="login-card">
     <div class="login-brand">
-      <div class="jk-mark"><img src="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg" alt="Logo JIRUN KOMAL" referrerpolicy="no-referrer"></div>
+      <div class="jk-mark"><img src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png" alt="Logo JIRUN KOMAL" loading="eager" decoding="sync" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb='1';var d='https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg';this.src=d;var f=document.getElementById('favicon');if(f){f.type='image/jpeg';f.href=d;}}"></div>
       <div class="login-brand-meta">
         <strong>JIRUN KOMAL</strong>
         <span>Admin Console</span>
@@ -983,7 +997,7 @@ button{cursor:pointer;border:0;background:none;color:inherit}
   <header class="topbar">
     <div class="topbar-inner">
       <div class="nav-left">
-        <div class="jk-mark"><img src="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg" alt="Logo JIRUN KOMAL" referrerpolicy="no-referrer"></div>
+        <div class="jk-mark"><img src="https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png" alt="Logo JIRUN KOMAL" loading="eager" decoding="sync" fetchpriority="high" onerror="if(!this.dataset.fb){this.dataset.fb='1';var d='https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg';this.src=d;var f=document.getElementById('favicon');if(f){f.type='image/jpeg';f.href=d;}}"></div>
         <div class="nav-title">
           <strong>JIRUN KOMAL</strong>
           <span>MEMBER &amp; OVERLAY</span>
@@ -2846,57 +2860,26 @@ initDashboard();
 
 <script>
 (() => {
-  const FAVICON_URL = 'https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg';
-  const applyFaviconHref = (href, type) => {
-    document.querySelectorAll("link[rel='icon'], link[rel='shortcut icon']").forEach(el => el.remove());
-    const link = document.createElement('link');
-    link.id = 'dynamicFavicon';
-    link.rel = 'icon';
-    link.type = type || 'image/png';
-    link.href = href;
-    document.head.appendChild(link);
-  };
-
-  const makeCircularDataUrl = (img) => {
-    const size = 128;
-    const canvas = document.createElement('canvas');
-    canvas.width = size;
-    canvas.height = size;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, size, size);
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    const iw = img.naturalWidth || img.width;
-    const ih = img.naturalHeight || img.height;
-    const scale = Math.max(size / iw, size / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
-    ctx.restore();
-    return canvas.toDataURL('image/png');
-  };
-
-  const setCircleFavicon = () => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const pngUrl = makeCircularDataUrl(img);
-        applyFaviconHref(pngUrl, 'image/png');
-      } catch (_) {
-        // CORS blocked canvas export; keep direct URL fallback
-        applyFaviconHref(FAVICON_URL, 'image/jpeg');
-      }
-    };
-    img.onerror = () => {
-      applyFaviconHref(FAVICON_URL, 'image/jpeg');
-    };
-    img.src = FAVICON_URL + (FAVICON_URL.includes('?') ? '&' : '?') + 'v=circle1';
-  };
-  setCircleFavicon();
+  const CIRCLE_URL = 'https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png';
+  try {
+    if (!localStorage.getItem('jo_fav_Kq5zCEYZ_circle')) {
+      var cImg = new Image();
+      cImg.crossOrigin = 'anonymous';
+      cImg.onload = function() {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 64; c.height = 64;
+          var ctx = c.getContext('2d');
+          ctx.drawImage(cImg, 0, 0, 64, 64);
+          var dataUrl = c.toDataURL('image/png');
+          var f = document.getElementById('favicon');
+          if (f) { f.type = 'image/png'; f.href = dataUrl; }
+          localStorage.setItem('jo_fav_Kq5zCEYZ_circle', dataUrl);
+        } catch (_) {}
+      };
+      cImg.src = CIRCLE_URL;
+    }
+  } catch (_) {}
 })();
 </script>
 </body>
