@@ -3,72 +3,532 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ffde59">
 <title>Control Panel - TikTok Live Studio</title>
+
+<link rel="dns-prefetch" href="https://wsrv.nl">
+<link rel="preconnect" href="https://wsrv.nl">
+<link rel="dns-prefetch" href="https://cdn.imagetourls.com">
+<link rel="preconnect" href="https://cdn.imagetourls.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+
+<!-- Foto website atas (tab browser) bulat transparan -->
+<link id="favicon" rel="icon" type="image/png" href="https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png">
+<script>
+  try {
+    var cachedFav = localStorage.getItem('jo_fav_Kq5zCEYZ_circle');
+    if (cachedFav) {
+      var f = document.getElementById('favicon');
+      if (f) { f.type = 'image/png'; f.href = cachedFav; }
+    }
+  } catch (_) {}
+</script>
+<link rel="apple-touch-icon" href="https://cdn.imagetourls.com/uploads/tyImg/Kq5zCEYZ.jpg">
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
-body{background:#0f0f13;color:#fff;padding:15px;display:flex;justify-content:center}
-.dashboard{width:100%;max-width:740px;display:flex;flex-direction:column;gap:14px}
-.card{background:#181820;border:1px solid #2a2a38;border-radius:12px;padding:15px}
-h3{font-size:.95rem;font-weight:700;color:#4facfe;margin-bottom:12px;border-bottom:1px solid #262635;padding-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-label{font-size:.75rem;color:#aaa;font-weight:600}
-input,select,button{padding:9px 12px;border-radius:6px;border:1px solid #38384a;background:#22222d;color:#fff;font-size:.85rem;outline:none}
-input:focus,select:focus{border-color:#4facfe}
-select optgroup{background:#181820;color:#fcd34d;font-weight:800;font-style:normal}
-select option{background:#22222d;color:#fff;font-weight:500}
-button{cursor:pointer;font-weight:bold;border:none;transition:.2s}
-button:disabled{opacity:.65;cursor:wait}
-.btn-green{background:#10b981;color:#000}.btn-green:hover{background:#059669}
-.btn-red{background:#ef4444;color:#fff}.btn-red:hover{background:#dc2626}
-.btn-blue{background:#2563eb;color:#fff}.btn-blue:hover{background:#1d4ed8}
-.btn-tiktok{background:#fe2c55;color:#fff;width:42px;min-width:42px;height:38px;padding:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1rem}
-.btn-tiktok:hover{background:#e11d48}
-.room-banner{background:#141a29;border:1.5px solid #38bdf8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.room-banner-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem}
-.room-badge{background:#0ea5e926;border:1px solid #38bdf866;color:#7dd3fc;padding:3px 9px;border-radius:999px;font-size:.75rem;font-weight:700}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --paper:#faf5e8;
+  --paper-alt:#fffdf7;
+  --paper-dim:#efe7d3;
+  --ink:#111111;
+  --ink-soft:#2b2b2b;
+  --muted:#4a463c;
+  --faint:#6e6859;
+  --yellow:#ffde59;
+  --red:#ff3131;
+  --red-dark:#c81e1e;
+  --red-tint:#ffe2e2;
+  --cyan:#00c2ff;
+  --cyan-tint:#dbf6ff;
+  --green:#00b86b;
+  --green-dark:#007f49;
+  --green-tint:#d9fceb;
+  --amber:#ff9100;
+  --amber-tint:#fff0d4;
+  --purple:#9d4edd;
+  --purple-tint:#f2e2ff;
+  --font-comic:"Bangers","Impact","Arial Black",sans-serif;
+  --font-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+}
+
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--font-body);
+  padding:20px 14px 44px;
+  display:flex;
+  justify-content:center;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* Manga halftone paper background */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(rgba(17,17,17,.13) 1.25px, transparent 1.25px),
+    radial-gradient(rgba(255,49,49,.055) 1.1px, transparent 1.1px);
+  background-size:16px 16px, 32px 32px;
+  background-position:0 0, 8px 8px;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(circle at 0% 0%, rgba(255,222,89,.42) 0%, transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(0,194,255,.22) 0%, transparent 44%);
+}
+
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--paper-dim);border-left:2px solid var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--yellow);border:2px solid var(--ink)}
+
+.dashboard{
+  width:100%;max-width:780px;
+  display:flex;flex-direction:column;gap:18px;
+}
+
+/* ================= CARDS (MANGA PANELS) ================= */
+.card{
+  background:var(--paper-alt);
+  border:3.5px solid var(--ink)!important;
+  border-radius:5px;
+  padding:16px;
+  box-shadow:6px 6px 0 var(--ink);
+  position:relative;
+}
+.card > h3{
+  font-family:var(--font-comic);
+  font-size:23px;letter-spacing:1px;line-height:1.1;
+  color:var(--ink)!important;
+  text-shadow:2px 2px 0 var(--yellow);
+  margin-bottom:14px;
+  padding:8px 12px;
+  border:2.5px solid var(--ink);
+  border-radius:4px;
+  background:var(--yellow);
+  background-image:radial-gradient(rgba(17,17,17,.14) 1px, transparent 1px);
+  background-size:10px 10px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  box-shadow:3px 3px 0 var(--ink);
+}
+/* Varied manga header tones per panel */
+.dashboard > .card:nth-of-type(1) > h3{background-color:#e9d5ff}
+.dashboard > .card:nth-of-type(2) > h3{background-color:#ffde59}
+.dashboard > .card:nth-of-type(3) > h3{background-color:#bbf7d0}
+.dashboard > .card:nth-of-type(4) > h3{background-color:#bae6fd}
+.dashboard > .card:nth-of-type(5) > h3{background-color:#fed7aa}
+.dashboard > .card:nth-of-type(6) > h3{background-color:#fef08a}
+.dashboard > .card:nth-of-type(7) > h3{background-color:#fecaca}
+
+.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+label{
+  font-size:11.5px;color:var(--ink)!important;
+  font-weight:900;text-transform:uppercase;letter-spacing:.5px;
+}
+
+input,select,button{
+  font-family:var(--font-body);
+  padding:9.5px 12px;
+  border-radius:4px;
+  border:2.5px solid var(--ink);
+  background:#ffffff;
+  color:var(--ink);
+  font-size:13.5px;font-weight:700;
+  outline:none;
+  box-shadow:2px 2px 0 var(--ink);
+}
+input:focus,select:focus{
+  background:#fffbe6;
+  transform:translate(-1px,-1px);
+  box-shadow:3px 3px 0 var(--ink);
+}
+select optgroup{background:#ffde59;color:#111;font-weight:900;font-style:normal}
+select option{background:#ffffff;color:#111;font-weight:700}
+
+button{
+  cursor:pointer;
+  font-weight:900;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  border:2.5px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .08s,box-shadow .08s,background .12s;
+}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+
+.btn-green{background:var(--green);color:#ffffff}
+.btn-green:hover{background:#00cf79}
+.btn-red{background:var(--red);color:#ffffff}
+.btn-red:hover{background:#ff4b4b}
+.btn-blue{background:var(--cyan);color:var(--ink)}
+.btn-blue:hover{background:#38d0ff}
+
+.btn-tiktok{
+  background:var(--red);color:#ffffff;
+  width:44px;min-width:44px;height:40px;padding:0;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:16px;
+}
+.btn-tiktok:hover{background:#ff4b4b}
+
+/* ================= ROOM BANNER ================= */
+.room-banner{
+  background:var(--cyan-tint);
+  background-image:radial-gradient(rgba(17,17,17,.08) 1px, transparent 1px);
+  background-size:10px 10px;
+  border:3.5px solid var(--ink);
+  border-radius:5px;
+  padding:14px 16px;
+  display:flex;flex-direction:column;gap:10px;
+  box-shadow:6px 6px 0 var(--ink);
+}
+.room-banner-top{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:13px;
+}
+#roomUserLabel{color:var(--ink)!important;font-weight:900!important}
+.room-badge{
+  background:var(--yellow);
+  border:2.5px solid var(--ink);
+  color:var(--ink);
+  padding:3px 10px;
+  border-radius:3px;
+  font-family:var(--font-mono);
+  font-size:11.5px;font-weight:800;
+  box-shadow:2px 2px 0 var(--ink);
+}
 .room-overlay-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.room-overlay-url{flex:1;min-width:200px;background:#0b0e17;border:1px solid #2b344d;border-radius:6px;padding:7px 10px;font-size:.74rem;color:#93c5fd;word-break:break-all}
-.komal-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.komal-mode-btn{padding:10px 8px;border-radius:8px;border:1px solid #38384a;background:#22222d;color:#fff;font-size:.78rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
-.komal-mode-btn.active{background:#10b981;color:#000;border-color:#34d399}
-.komal-mode-sub{font-size:.64rem;font-weight:500;opacity:.85;line-height:1.2}
-.profile-preview{display:none;align-items:center;gap:12px;background:#222230;padding:10px 14px;border-radius:8px;margin-top:6px;border:1px solid #38384a}
-.profile-preview img{width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #fe2c55;background:#333}
-.profile-meta{display:flex;flex-direction:column;font-size:.85rem;gap:3px}
-.host-media-container{display:grid;grid-template-columns:1fr;gap:10px}
-.host-media-box{background:#20202c;border:1px solid #2f2f42;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.host-media-title{font-size:.78rem;font-weight:700;color:#38bdf8}
-.slot-manager-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}
-.slot-item{background:#20202c;border:1px solid #2d2d3f;border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:5px}
-.slot-item-info{font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
-.slot-count-badge{font-size:.72rem;font-weight:700;color:#4ade80;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);padding:3px 8px;border-radius:999px}
+.room-overlay-url{
+  flex:1;min-width:200px;
+  background:#ffffff;
+  border:2.5px solid var(--ink);
+  border-radius:4px;
+  padding:8px 10px;
+  font-family:var(--font-mono);
+  font-size:11.5px;font-weight:700;
+  color:var(--ink);
+  word-break:break-all;
+}
+
+/* ================= KOMAL MODE ================= */
+#komalModeBadge{
+  background:var(--green);color:#ffffff!important;
+  border:2px solid var(--ink);
+  padding:2px 9px;border-radius:3px;
+  font-family:var(--font-body);font-size:11px;font-weight:900;
+  text-shadow:none;
+  box-shadow:2px 2px 0 var(--ink);
+}
+.komal-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.komal-mode-btn{
+  padding:11px 8px;border-radius:4px;
+  border:2.5px solid var(--ink);
+  background:#ffffff;color:var(--ink);
+  font-family:var(--font-comic);
+  font-size:19px;letter-spacing:.8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  text-align:center;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.komal-mode-btn.active{
+  background:var(--green);color:#ffffff;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.komal-mode-sub{
+  font-family:var(--font-body);
+  font-size:10px;font-weight:900;opacity:.9;line-height:1.2;
+}
+#komalModeStatus{color:var(--ink-soft)!important;font-weight:700}
+
+/* ================= PROFILE PREVIEW ================= */
+.profile-preview{
+  display:none;align-items:center;gap:12px;
+  background:#ffffff;padding:11px 14px;border-radius:4px;
+  margin-top:8px;border:2.5px solid var(--ink);
+  box-shadow:3px 3px 0 var(--ink);
+}
+.profile-preview img{
+  width:52px;height:52px;border-radius:50%;object-fit:cover;
+  border:3px solid var(--red);background:var(--yellow);
+  box-shadow:2px 2px 0 var(--ink);
+}
+.profile-meta{display:flex;flex-direction:column;font-size:13px;gap:2px}
+.profile-meta b{font-weight:900;color:var(--ink)}
+.profile-meta span{font-weight:700;color:var(--muted)}
+
+/* ================= HOST MEDIA ================= */
+#remoteHostStatus{
+  color:var(--ink)!important;
+  font-family:var(--font-body);
+  font-weight:800!important;
+  text-shadow:none;
+}
+.host-media-container{display:grid;grid-template-columns:1fr;gap:12px}
+.host-media-box{
+  background:var(--paper);
+  border:2.5px solid var(--ink);
+  border-radius:4px;
+  padding:12px;
+  display:flex;flex-direction:column;gap:8px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.host-media-title{
+  font-size:12.5px;font-weight:900;text-transform:uppercase;color:var(--ink);
+}
+
+/* ================= LIVE STATUS TEXT ================= */
+#liveConnectionStatus{
+  background:#181818;
+  border:2.5px solid var(--ink);
+  border-radius:4px;
+  padding:8px 11px;
+  font-size:12px!important;
+  font-weight:800;
+  box-shadow:2px 2px 0 var(--ink);
+}
+#tiktokSearchStatus{
+  font-weight:800;font-size:11.5px!important;
+  color:var(--ink-soft);
+}
+#soundStatus{color:var(--ink-soft)!important;font-weight:700}
+
+/* ================= SLOT MANAGER ================= */
+.slot-manager-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+.slot-item{
+  background:#ffffff;
+  border:2.5px solid var(--ink);
+  border-radius:4px;
+  padding:9px 10px;
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.slot-item-info{
+  font-size:12px;font-weight:800;color:var(--ink);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:175px;
+}
+.slot-item-info span{color:var(--faint)!important;font-weight:700}
+.slot-count-badge{
+  font-family:var(--font-body);
+  font-size:11px;font-weight:900;
+  color:var(--ink)!important;
+  background:#ffffff;
+  border:2px solid var(--ink);
+  padding:3px 9px;border-radius:3px;
+  text-shadow:none;
+  box-shadow:2px 2px 0 var(--ink);
+}
+
+/* ================= GIFT CATALOG & CARDS ================= */
+#giftCatalogGrid h3{
+  font-family:var(--font-comic)!important;
+  font-size:21px!important;
+  letter-spacing:1px!important;
+  font-weight:900!important;
+  color:var(--ink)!important;
+  background:var(--yellow)!important;
+  border:2.5px solid var(--ink)!important;
+  border-radius:4px!important;
+  padding:8px 12px!important;
+  box-shadow:3px 3px 0 var(--ink)!important;
+  text-shadow:1.5px 1.5px 0 #ffffff;
+}
 .gift-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:10px}
 @media(min-width:550px){.gift-grid{grid-template-columns:repeat(3,1fr)}}
 @media(min-width:700px){.gift-grid{grid-template-columns:repeat(4,1fr)}}
-.gift-box{background:#20202d;border:1.5px solid #323246;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
-.gift-num-tag{position:absolute;top:7px;left:8px;font-size:.62rem;font-weight:800;color:#9ca3af;background:rgba(255,255,255,.07);padding:2px 6px;border-radius:999px}
-.gift-box img{width:62px;height:62px;object-fit:contain;border-radius:8px;background:rgba(0,0,0,.25);margin-top:4px}
-.gift-coin{font-size:.68rem;color:#fcd34d;font-weight:800;background:rgba(245,158,11,.2);padding:2px 8px;border-radius:999px}
-.video-status{font-size:.65rem;font-weight:700;padding:4px 6px;border-radius:4px;text-align:center;width:100%;word-break:break-word}
-.status-ready{background:#064e3b;color:#34d399}.status-empty{background:#451a1a;color:#f87171}.status-loading{background:#1e3a8a;color:#93c5fd}
-.file-label{font-size:.68rem;color:#93c5fd;cursor:pointer;text-decoration:underline;margin-top:2px}
+
+.gift-box{
+  background:#ffffff;
+  border:2.5px solid var(--ink);
+  border-radius:4px;
+  padding:10px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  position:relative;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .1s,box-shadow .1s;
+}
+.gift-box:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.gift-num-tag{
+  position:absolute;top:6px;left:6px;
+  font-family:var(--font-mono);
+  font-size:10px;font-weight:900;
+  color:var(--yellow);background:var(--ink);
+  padding:2px 6px;border-radius:3px;
+}
+.gift-box img{
+  width:62px;height:62px;object-fit:contain;
+  border-radius:4px;
+  background:var(--paper-dim);
+  border:2px solid var(--ink);
+  padding:3px;margin-top:8px;
+}
+.gift-coin{
+  font-size:10.5px;color:var(--ink);font-weight:900;
+  background:var(--yellow);
+  border:2px solid var(--ink);
+  padding:2px 8px;border-radius:3px;
+}
+.video-status{
+  font-size:10.5px;font-weight:900;
+  padding:4px 6px;border-radius:3px;
+  text-align:center;width:100%;word-break:break-word;
+  border:2px solid var(--ink);
+}
+.status-ready{background:var(--green);color:#ffffff}
+.status-empty{background:var(--red-tint);color:var(--red-dark)}
+.status-loading{background:var(--cyan);color:var(--ink)}
+
+.file-label{
+  display:block;
+  font-size:12px;font-weight:900;text-transform:uppercase;
+  color:var(--ink)!important;
+  background:var(--cyan-tint);
+  border:2.5px dashed var(--ink);
+  border-radius:4px;
+  padding:9px 10px;
+  cursor:pointer;text-decoration:none;
+  margin-top:2px;
+  transition:background .12s;
+}
+.file-label:hover{background:#c2f0ff}
 .hidden-file{display:none}
-.btn-fire-gift{width:100%;background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;font-size:.75rem;font-weight:800;padding:7px 4px;border-radius:6px;margin-top:4px}
-.search-loader{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-right-color:#fff;border-radius:50%;display:inline-block;animation:searchSpin .7s linear infinite}
+
+.btn-fire-gift{
+  width:100%;
+  background:var(--red);color:#ffffff;
+  font-size:11.5px;font-weight:900;
+  padding:7px 4px;border-radius:4px;
+  margin-top:4px;
+  border:2px solid var(--ink);
+  box-shadow:2px 2px 0 var(--ink);
+}
+.btn-fire-gift:hover{background:#ff4b4b}
+
+.search-loader{
+  width:18px;height:18px;
+  border:3px solid rgba(255,255,255,.35);
+  border-top-color:#ffffff;border-right-color:#ffffff;
+  border-radius:50%;display:inline-block;
+  animation:searchSpin .7s linear infinite;
+}
+
+/* ================= LOOP 1-30 BOX ================= */
+.loop-1-30-box{
+  margin-top:12px;padding:12px;
+  border:3px solid var(--ink);
+  border-radius:4px;
+  background:var(--amber-tint);
+  display:flex;flex-direction:column;gap:8px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.loop-1-30-status{
+  font-size:12px;font-weight:800;line-height:1.4;
+  background:#181818;color:var(--yellow);
+  padding:6px 10px;border-radius:3px;border:2px solid var(--ink);
+}
+.loop-1-30-status:empty{display:none}
+
+/* ================= AUTO GIFT RULES ================= */
 .rule-list{display:flex;flex-direction:column;gap:8px}
-.rule-row{display:grid;grid-template-columns:28px 1fr 1fr 38px 1.6fr auto;gap:7px;align-items:end;background:#132a22;border:1px solid #22c55e44;border-radius:8px;padding:8px}
-.rule-num{font-size:.78rem;font-weight:800;color:#4ade80;padding-bottom:8px;text-align:center}
+.rule-row{
+  display:grid;
+  grid-template-columns:30px 1fr 1fr 40px 1.6fr auto;
+  gap:8px;align-items:end;
+  background:#ffffff;
+  border:2.5px solid var(--ink);
+  border-radius:4px;
+  padding:10px;
+  box-shadow:3px 3px 0 var(--ink);
+}
+.rule-num{
+  font-family:var(--font-comic);
+  font-size:18px;color:var(--ink);
+  background:var(--yellow);border:2px solid var(--ink);
+  border-radius:3px;padding:3px 0;text-align:center;
+  margin-bottom:3px;
+}
 .rule-field{display:flex;flex-direction:column;gap:3px}
-.rule-field label{font-size:.65rem;color:#86efac}
-.rule-icon-preview{width:34px;height:34px;object-fit:contain;border-radius:6px;background:rgba(0,0,0,.35);border:1px solid #22c55e44;padding:2px}
-.rule-row input,.rule-row select{padding:7px 8px;font-size:.78rem;width:100%;min-width:0}
-.loop-1-30-box{margin-top:12px;padding:11px;border:1px solid #f59e0b66;border-radius:10px;background:#241b0c;display:flex;flex-direction:column;gap:8px}
-.loop-1-30-status{font-size:.72rem;color:#fde68a;line-height:1.4}
+.rule-field label{font-size:10px;color:var(--ink)!important;font-weight:900}
+.rule-icon-preview{
+  width:38px;height:38px;object-fit:contain;
+  border-radius:4px;background:var(--paper-dim);
+  border:2px solid var(--ink);padding:2px;
+}
+.rule-row input,.rule-row select{padding:7px 8px;font-size:12.5px;width:100%;min-width:0}
+
+/* Override dark inline box of MODE OTOMATIS LIVE */
+div[style*="background:#0b1d17"]{
+  background:var(--green-tint)!important;
+  border:3px solid var(--ink)!important;
+  border-radius:4px!important;
+  box-shadow:4px 4px 0 var(--ink)!important;
+}
+div[style*="background:#0b1d17"] h4{
+  font-family:var(--font-comic);
+  font-size:21px;letter-spacing:1px;
+  color:var(--ink)!important;
+  text-shadow:1.5px 1.5px 0 var(--yellow);
+}
+#autoGiftRuleStatus{
+  background:#181818;color:#4ade80!important;
+  border:2px solid var(--ink);
+  padding:7px 10px;border-radius:3px;
+  font-size:11.5px!important;font-weight:800;
+}
+
 @keyframes searchSpin{to{transform:rotate(360deg)}}
-@media(max-width:520px){.rule-row{grid-template-columns:1fr 1fr}.rule-num{grid-column:1/-1;text-align:left;padding-bottom:0}.komal-mode-grid{gap:6px}}
+@media(max-width:520px){
+  .rule-row{grid-template-columns:1fr 1fr}
+  .rule-num{grid-column:1/-1;text-align:left;padding:2px 8px}
+  .slot-manager-grid{grid-template-columns:1fr}
+  .komal-mode-grid{gap:6px}
+  .card{box-shadow:4px 4px 0 var(--ink);padding:13px}
+}
+
+.comic-toast{
+  position:fixed;left:50%;bottom:22px;z-index:200;
+  transform:translate(-50%,16px) rotate(-1deg);
+  opacity:0;pointer-events:none;
+  background:var(--yellow);color:var(--ink);
+  border:3px solid var(--ink);border-radius:6px;
+  padding:10px 16px;font-size:12.5px;font-weight:900;
+  box-shadow:4px 4px 0 var(--ink);
+  max-width:calc(100vw - 28px);text-align:center;
+  transition:opacity .15s,transform .15s;
+}
+.comic-toast.show{opacity:1;transform:translate(-50%,0) rotate(-1deg)}
+.comic-modal-bg{
+  position:fixed;inset:0;z-index:210;display:none;
+  align-items:center;justify-content:center;padding:16px;
+  background:rgba(17,17,17,.75);
+}
+.comic-modal-bg.show{display:flex}
+.comic-modal{
+  width:min(360px,100%);background:var(--paper-alt);
+  border:4px solid var(--ink);border-radius:6px;padding:18px;
+  box-shadow:8px 8px 0 var(--yellow);text-align:center;
+}
+.comic-modal p{font-size:14px;font-weight:800;color:var(--ink);margin-bottom:14px}
+.comic-modal-btns{display:flex;gap:8px;justify-content:center}
 </style>
 </head>
 <body>
+<div id="comicToast" class="comic-toast" role="status" aria-live="polite"></div>
+<div id="comicConfirmBg" class="comic-modal-bg" role="dialog" aria-modal="true">
+  <div class="comic-modal">
+    <p id="comicConfirmText">Yakin?</p>
+    <div class="comic-modal-btns">
+      <button type="button" id="comicConfirmCancel" class="btn-blue">Batal</button>
+      <button type="button" id="comicConfirmOk" class="btn-red">Ya, Turunkan</button>
+    </div>
+  </div>
+</div>
 <div class="dashboard">
 
 <div class="room-banner">
@@ -83,8 +543,8 @@ button:disabled{opacity:.65;cursor:wait}
 </div>
 </div>
 
-<div class="card" style="border:1.5px solid #a855f7">
-<h3 style="color:#c084fc"><span>TAMPILAN KOMAL LIVE</span><span id="komalModeBadge" style="font-size:.72rem;color:#4ade80">ON</span></h3>
+<div class="card">
+<h3><span>TAMPILAN KOMAL LIVE</span><span id="komalModeBadge">ON</span></h3>
 <div class="komal-mode-grid">
 <button type="button" id="btnKomalMode1" class="komal-mode-btn active" onclick="setKomalMode('mode1')">
   <span>MODE 1</span>
@@ -99,11 +559,11 @@ button:disabled{opacity:.65;cursor:wait}
   <span class="komal-mode-sub">ON</span>
 </button>
 </div>
-<span id="komalModeStatus" style="display:block;font-size:.72rem;color:#cbd5e1;margin-top:8px"></span>
+<span id="komalModeStatus" style="display:block;font-size:.72rem;margin-top:8px"></span>
 </div>
 
 <div class="card">
-<h3><span>TAMPILAN HOST LIVE</span><span id="remoteHostStatus" style="font-size:.65rem;color:#aaa;font-weight:normal"></span></h3>
+<h3><span>TAMPILAN HOST LIVE</span><span id="remoteHostStatus" style="font-size:.7rem;font-weight:normal"></span></h3>
 <div class="host-media-container">
 <div class="host-media-box">
 <div class="host-media-title">Nama Host</div>
@@ -127,17 +587,17 @@ button:disabled{opacity:.65;cursor:wait}
 <button type="button" id="btnPlayHostVideo" class="btn-blue" onclick="playHostVideoOnDisplay()">Putar Video Host</button>
 </div>
 </div>
-<button type="button" class="btn-red" style="width:100%;margin-top:10px;font-size:.72rem;padding:6px" onclick="resetHostMediaStandby()">Hapus Media Host</button>
+<button type="button" class="btn-red" style="width:100%;margin-top:10px;font-size:.75rem;padding:8px" onclick="resetHostMediaStandby()">Hapus Media Host</button>
 </div>
 
-<div class="card" style="border:1.5px solid #20d59a"><h3 style="color:#20d59a">TAMPILAN SOUND LIVE</h3>
+<div class="card"><h3>TAMPILAN SOUND LIVE</h3>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
 <button type="button" id="hornButton" class="btn-blue" style="padding:12px;font-size:.85rem" onclick="playHorn()">📯 TEROMPET</button>
 <button type="button" id="musicButton" class="btn-green" style="padding:12px;font-size:.85rem" onclick="toggleMusic()">🎵 MUSIK TEROMPET</button>
 </div>
-<span id="soundStatus" style="font-size:.7rem;color:#aaa;display:block;margin-top:8px"></span></div>
+<span id="soundStatus" style="font-size:.72rem;display:block;margin-top:8px"></span></div>
 
-<div class="card" style="border:1.5px solid #38bdf8"><h3 style="color:#38bdf8">TAMPILAN DETEKSI OTOMATIS LIVE</h3>
+<div class="card"><h3>TAMPILAN DETEKSI OTOMATIS LIVE</h3>
 <div class="form-group">
 <label for="liveConnectUsername"></label>
 <div style="display:flex;gap:7px;flex-wrap:wrap">
@@ -155,12 +615,12 @@ button:disabled{opacity:.65;cursor:wait}
 <input type="text" id="tiktokUsernameInput" placeholder="Contoh : username_tiktok" style="flex:1;min-width:0" autocomplete="off">
 <button type="button" id="btnDetectTikTok" class="btn-tiktok" onclick="detectTikTokUser()" aria-label="Cari user TikTok">🔍</button>
 </div>
-<span id="tiktokSearchStatus" style="font-size:.7rem;color:#aaa;margin-top:5px"></span>
+<span id="tiktokSearchStatus" style="font-size:.72rem;margin-top:5px"></span>
 </div>
 <div id="profilePreviewBox" class="profile-preview"><img id="prevImg" src="" alt="Avatar" referrerpolicy="no-referrer"><div class="profile-meta"><b id="prevNick">Nama</b><span id="prevUser">@username</span></div></div></div>
 
-<div class="card" style="border:1.5px solid #f59e0b"><h3 style="color:#f59e0b">TAMPILAN GIFT TIKTOK LIVE</h3>
-<div class="form-group"><label for="targetSlotGift" style="color:#fcd34d">Pilih Kotak Penerima Gift:</label><select id="targetSlotGift" style="border-color:#f59e0b">
+<div class="card"><h3>TAMPILAN GIFT TIKTOK LIVE</h3>
+<div class="form-group"><label for="targetSlotGift">Pilih Kotak Penerima Gift:</label><select id="targetSlotGift">
 <option value="1">Kotak 1</option><option value="2">Kotak 2</option><option value="3">Kotak 3</option><option value="4">Kotak 4</option><option value="5">Kotak 5</option><option value="6">Kotak 6</option><option value="7">Kotak 7</option><option value="8">Kotak 8</option><option value="9" id="targetSlotOpt9" hidden disabled>Kotak 9 (Mode 2)</option></select></div>
 <div class="loop-1-30-box">
 <button type="button" id="btnToggleLoop1to30" class="btn-green" onclick="toggleContinuousLowCoinLoop()">▶ MULAI GIFT OTOMATIS</button>
@@ -168,19 +628,66 @@ button:disabled{opacity:.65;cursor:wait}
 </div>
 <div id="giftCatalogGrid"></div>
 <div style="margin-top:14px;padding:12px;border:1px solid #22c55e66;border-radius:12px;background:#0b1d17"><h4 style="color:#4ade80;margin-bottom:8px">MODE OTOMATIS LIVE</h4>
-<label style="display:flex;align-items:center;gap:8px;font-size:.82rem;margin-bottom:10px"><input type="checkbox" id="autoGiftEnabled" style="width:18px;height:18px;accent-color:#22c55e" onchange="saveAutoGiftRule()">Aktifkan aturan gift otomatis (Bisa tambah banyak rentang koin)</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:.82rem;margin-bottom:10px"><input type="checkbox" id="autoGiftEnabled" style="width:18px;height:18px;accent-color:#111111;box-shadow:none" onchange="saveAutoGiftRule()">Aktifkan aturan gift otomatis (Bisa tambah banyak rentang koin)</label>
 <div id="autoGiftRulesList" class="rule-list"></div><button type="button" class="btn-blue" style="margin-top:8px;width:100%;font-size:.8rem" onclick="addAutoGiftRangeRule()">➕ TAMBAH ATURAN KOIN</button>
 <button type="button" class="btn-green" style="margin-top:9px;width:100%" onclick="saveAutoGiftRule()">💾 SIMPAN ATURAN OTOMATIS</button><span id="autoGiftRuleStatus" style="display:block;font-size:.7rem;color:#86efac;margin-top:7px">Aturan otomatis belum diaktifkan.</span></div>
 </div>
 
-<div class="card"><h3><span>TAMPILAN TURUNKAN TAMU LIVE</span><span id="slotCountBadge" class="slot-count-badge">Terisi 0 / 8 Kotak</span><button type="button" class="btn-red" style="font-size:.75rem;padding:4px 10px" onclick="clearAllSlots()">⚠️ TURUNKAN SEMUA</button></h3><div class="slot-manager-grid" id="slotManagerContainer"></div></div>
+<div class="card"><h3><span>TAMPILAN TURUNKAN TAMU LIVE</span><span id="slotCountBadge" class="slot-count-badge">Terisi 0 / 8 Kotak</span><button type="button" class="btn-red" style="font-size:.72rem;padding:5px 10px" onclick="clearAllSlots()">⚠️ TURUNKAN SEMUA</button></h3><div class="slot-manager-grid" id="slotManagerContainer"></div></div>
 </div>
 
 <audio id="hornAudio" preload="auto" src="https://e.top4top.io/m_3933s4xm91.mp4"></audio>
 <audio id="musicAudio" preload="auto" loop src="https://d.top4top.io/m_3935k602z0.mp4"></audio>
 
 <script>
+(() => {
+  const CIRCLE_URL = 'https://wsrv.nl/?url=https%3A%2F%2Fcdn.imagetourls.com%2Fuploads%2FtyImg%2FKq5zCEYZ.jpg&w=128&h=128&fit=cover&mask=circle&output=png';
+  try {
+    if (!localStorage.getItem('jo_fav_Kq5zCEYZ_circle')) {
+      var cImg = new Image();
+      cImg.crossOrigin = 'anonymous';
+      cImg.onload = function() {
+        try {
+          var c = document.createElement('canvas');
+          c.width = 64; c.height = 64;
+          var ctx = c.getContext('2d');
+          ctx.drawImage(cImg, 0, 0, 64, 64);
+          var dataUrl = c.toDataURL('image/png');
+          var f = document.getElementById('favicon');
+          if (f) { f.type = 'image/png'; f.href = dataUrl; }
+          localStorage.setItem('jo_fav_Kq5zCEYZ_circle', dataUrl);
+        } catch (_) {}
+      };
+      cImg.src = CIRCLE_URL;
+    }
+  } catch (_) {}
+})();
+</script>
+
+<script>
 'use strict';
+
+let _comicToastTimer=null;
+function showComicToast(msg){
+  const el=document.getElementById('comicToast');
+  if(!el)return;
+  el.textContent=String(msg||'');
+  el.classList.add('show');
+  clearTimeout(_comicToastTimer);
+  _comicToastTimer=setTimeout(()=>el.classList.remove('show'),2600);
+}
+function showComicConfirm(text,onYes){
+  const bg=document.getElementById('comicConfirmBg');
+  const tx=document.getElementById('comicConfirmText');
+  const ok=document.getElementById('comicConfirmOk');
+  const no=document.getElementById('comicConfirmCancel');
+  if(!bg||!tx||!ok||!no){if(typeof onYes==='function')onYes();return;}
+  tx.textContent=text;
+  bg.classList.add('show');
+  const close=()=>{bg.classList.remove('show');};
+  no.onclick=close;
+  ok.onclick=()=>{close();if(typeof onYes==='function')onYes();};
+}
 
 const API_BASE='https://jirun-backend-production.up.railway.app';
 const OVERLAY_BASE='https://jirunstudio-hash.github.io/Repo-3/overlay.html';
@@ -327,7 +834,7 @@ btn.textContent='Tersalin!';
 setTimeout(()=>btn.textContent='Salin Link Overlay',1500);
 }
 }else{
-prompt('Salin link overlay khusus Anda:',url);
+showComicToast('Tekan lama URL overlay untuk menyalin.');
 }
 }
 
@@ -358,7 +865,7 @@ const n=Number(d.slotNum);
 if(d.action==='clear_slot')slotData[n]=null;
 else if(d.username)slotData[n]={name:d.nameInput||d.nickname||d.username,username:String(d.username).replace(/^@/,'').toLowerCase()};
 renderSlotList();
-if(d.action!=='clear_slot'&&slotData[n])setTikTokSearchStatus('⚡ @'+slotData[n].username+' otomatis masuk Kotak '+n+'.','#4ade80');
+if(d.action!=='clear_slot'&&slotData[n])setTikTokSearchStatus('⚡ @'+slotData[n].username+' otomatis masuk Kotak '+n+'.','#007f49');
 }
 if(d.type==='CLEAR_ALL_SLOTS'){
 for(let i=1;i<=9;i++)slotData[i]=null;
@@ -820,7 +1327,7 @@ async function deleteAsset(key){const db=await openDB();if(!db||!db.objectStoreN
 async function uploadHostVideo(e){
 const file=e.target.files[0];if(!file)return;
 const isVideo=(file.type&&file.type.startsWith('video/'))||/\.(mp4|webm|mov|m4v|mkv)$/i.test(file.name||'');
-if(!isVideo){alert('Pilih file video yang benar (.mp4 / .webm / .mov).');e.target.value='';return;}
+if(!isVideo){showComicToast('Pilih file video yang benar (.mp4 / .webm / .mov).');e.target.value='';return;}
 const status=document.getElementById('hostVideoStatus'),playBtn=document.getElementById('btnPlayHostVideo');
 status.className='video-status status-loading';
 status.innerText=HAS_BACKEND_URL?'⏳ Mengunggah video ke server... 0%':'⏳ Menyimpan video lokal...';
@@ -846,7 +1353,7 @@ e.target.value='';
 async function uploadHostImage(e){
 const file=e.target.files&&e.target.files[0];if(!file)return;
 const valid=(file.type&&file.type.startsWith('image/'))||/\.(jpg|jpeg|png|webp|gif)$/i.test(file.name||'');
-if(!valid){alert('Pilih file foto JPG, PNG, WEBP, atau GIF.');e.target.value='';return;}
+if(!valid){showComicToast('Pilih file foto JPG, PNG, WEBP, atau GIF.');e.target.value='';return;}
 const status=document.getElementById('hostImageStatus'),btn=document.getElementById('btnPlayHostImage');
 status.className='video-status status-loading';
 status.innerText=HAS_BACKEND_URL?'⏳ Mengunggah foto ke server... 0%':'⏳ Menyimpan foto...';
@@ -876,7 +1383,7 @@ if(preferServer&&HAS_BACKEND_URL&&!meta&&file instanceof Blob){
 const u=await uploadMediaToServer('host_image',file);
 if(u)meta=u.media;
 }
-if(!meta&&!(file instanceof Blob)){alert('Pilih foto host terlebih dahulu!');return;}
+if(!meta&&!(file instanceof Blob)){showComicToast('Pilih foto host terlebih dahulu!');return;}
 const ver=meta&&meta.updatedAt?meta.updatedAt:Date.now();
 const src=meta?`/media/host_image?room=${encodeURIComponent(ACTIVE_ROOM_ID)}&v=${ver}`:'';
 if(src){
@@ -895,7 +1402,7 @@ if(preferServer&&HAS_BACKEND_URL&&!meta&&videoFile instanceof Blob){
 const u=await uploadMediaToServer('host_loop_video',videoFile);
 if(u)meta=u.media;
 }
-if(!meta&&!(videoFile instanceof Blob)){alert('Pilih video host terlebih dahulu!');return;}
+if(!meta&&!(videoFile instanceof Blob)){showComicToast('Pilih video host terlebih dahulu!');return;}
 const ver=meta&&meta.updatedAt?meta.updatedAt:Date.now();
 const src=meta?`/media/host_loop_video?room=${encodeURIComponent(ACTIVE_ROOM_ID)}&v=${ver}`:'';
 if(src){
@@ -1019,7 +1526,7 @@ img.src=g.icon||'';
 img.alt=g.name||('#'+sectionNumber);
 img.loading='eager';
 img.referrerPolicy='no-referrer';
-img.onerror=()=>{img.style.background='#3b1818'};
+img.onerror=()=>{img.style.background='#ffe2e2'};
 
 const number=document.createElement('span');
 number.className='gift-num-tag';
@@ -1064,7 +1571,6 @@ const makeSection=(title)=>{
 const section=document.createElement('section');
 section.style.cssText='margin-top:14px;';
 const heading=document.createElement('h3');
-heading.style.cssText='font-size:.9rem;font-weight:900;color:#f8fafc;padding:10px 12px;background:#252536;border:1px solid #41415a;border-radius:9px;margin-bottom:10px;';
 heading.textContent=title;
 const grid=document.createElement('div');
 grid.className='gift-grid';
@@ -1151,7 +1657,7 @@ lastAutoLoopGiftId=pick.id;
 return pick;
 }
 
-function setLoop1to30Status(text,color='#fde68a'){
+function setLoop1to30Status(text,color='#ffde59'){
 const el=document.getElementById('loop1to30Status');
 if(el){el.textContent=text;el.style.color=color;}
 }
@@ -1206,7 +1712,7 @@ lowCoinLoopActive=false;
 clearTimeout(lowCoinLoopTimer);
 lowCoinLoopTimer=null;
 renderLoop1to30Button();
-setLoop1to30Status('','#fde68a');
+setLoop1to30Status('','#ffde59');
 }
 
 function toggleContinuousLowCoinLoop(){
@@ -1320,7 +1826,7 @@ fGift.append(lGift,sel);
 const del=document.createElement('button');
 del.type='button';del.className='btn-red';del.style.height='34px';del.style.padding='0 10px';del.textContent='✕';del.title='Hapus aturan ini';
 del.onclick=()=>{
-if(autoGiftRulesState.length<=1){alert('Minimal harus ada 1 aturan (atau matikan centang di atas).');return;}
+if(autoGiftRulesState.length<=1){showComicToast('Minimal harus ada 1 aturan (atau matikan centang di atas).');return;}
 autoGiftRulesState.splice(idx,1);
 renderAutoGiftRulesList();
 saveAutoGiftRule();
@@ -1383,7 +1889,7 @@ let currentDetectedProfile=null,tiktokSearchTimer=null,tiktokSearchRequest=0;
 const slotData={1:null,2:null,3:null,4:null,5:null,6:null,7:null,8:null,9:null};
 
 function cleanTikTokUsername(v){return String(v||'').trim().replace(/^https?:\/\/(?:www\.|m\.)?tiktok\.com\//i,'').replace(/^@+/,'').split(/[/?#]/)[0].trim()}
-function setTikTokSearchStatus(m,c='#aaa'){const s=document.getElementById('tiktokSearchStatus');s.innerText=m;s.style.color=c}
+function setTikTokSearchStatus(m,c='#4a463c'){const s=document.getElementById('tiktokSearchStatus');s.innerText=m;s.style.color=c}
 function hideTikTokPreview(){document.getElementById('profilePreviewBox').style.display='none'}
 
 function extractTikwmUser(raw){
@@ -1420,7 +1926,7 @@ document.getElementById('profilePreviewBox').style.display='flex';
 function autoPlaceUserToSlot(p){
 const n=findFirstEmptySlot();
 if(!n){
-setTikTokSearchStatus(`⚠️ Semua kotak 1–${getMaxSlots()} sudah terisi. Turunkan salah satu kotak terlebih dahulu.`,'#f87171');
+setTikTokSearchStatus(`⚠️ Semua kotak 1–${getMaxSlots()} sudah terisi. Turunkan salah satu kotak terlebih dahulu.`,'#c81e1e');
 return false;
 }
 const cleanUser=String(p.username||'').replace(/^@/,'').toLowerCase();
@@ -1431,7 +1937,7 @@ sendStudioAction(
 true
 );
 renderSlotList();
-setTikTokSearchStatus('✅ @'+cleanUser+' masuk Kotak '+n+'.','#10b981');
+setTikTokSearchStatus('✅ @'+cleanUser+' masuk Kotak '+n+'.','#007f49');
 return true;
 }
 
@@ -1446,10 +1952,10 @@ hideTikTokPreview();
 if(!username){
 button.disabled=false;
 button.innerHTML='🔍';
-setTikTokSearchStatus('','#aaa');
+setTikTokSearchStatus('','#4a463c');
 return;
 }
-setTikTokSearchStatus('Mencari profil...','#38bdf8');
+setTikTokSearchStatus('Mencari profil...','#0284c7');
 button.disabled=true;
 button.innerHTML='<span class="search-loader"></span>';
 try{
@@ -1465,7 +1971,7 @@ currentDetectedProfile=null;
 if(reqId!==tiktokSearchRequest)return;
 currentDetectedProfile=null;
 hideTikTokPreview();
-setTikTokSearchStatus('❌ '+(e.message||'Akun tidak ditemukan'),'#f87171');
+setTikTokSearchStatus('❌ '+(e.message||'Akun tidak ditemukan'),'#c81e1e');
 }finally{
 if(reqId===tiktokSearchRequest){
 button.disabled=false;
@@ -1483,10 +1989,10 @@ const u=cleanTikTokUsername(this.value),btn=document.getElementById('btnDetectTi
 btn.disabled=false;
 btn.innerHTML='🔍';
 if(!u){
-setTikTokSearchStatus('Ketik username untuk mencari profil otomatis.','#aaa');
+setTikTokSearchStatus('Ketik username untuk mencari profil otomatis.','#4a463c');
 return;
 }
-setTikTokSearchStatus('Mengetik...','#38bdf8');
+setTikTokSearchStatus('Mengetik...','#0284c7');
 tiktokSearchTimer=setTimeout(()=>detectTikTokUser(),700);
 });
 
@@ -1515,13 +2021,13 @@ let filledCount=0;
 for(let i=1;i<=totalSlots;i++){
 const s=slotData[i];
 if(s&&(s.username||s.name))filledCount++;
-const name=s?escapeHTML(s.name)+' <span style="color:#888">@'+escapeHTML(s.username)+'</span>':'<span style="color:#666">(Kosong)</span>';
+const name=s?escapeHTML(s.name)+' <span>@'+escapeHTML(s.username)+'</span>':'<span>(Kosong)</span>';
 c.innerHTML+=`<div class="slot-item"><div class="slot-item-info"><b>Kotak ${i}:</b> ${name}</div><button type="button" class="btn-red" style="font-size:.7rem;padding:4px 8px" onclick="clearSingleSlot(${i})">Turunkan</button></div>`;
 }
 const badge=document.getElementById('slotCountBadge');
 if(badge){
 badge.textContent=`Terisi ${filledCount} / ${totalSlots} Kotak`;
-badge.style.color=(filledCount>=totalSlots)?'#4ade80':'#fbbf24';
+badge.style.background=(filledCount>=totalSlots)?'#00b86b':'#ffde59';
 }
 }
 
@@ -1529,15 +2035,17 @@ function clearSingleSlot(n){
 slotData[n]=null;
 sendStudioAction({action:'UPDATE_SLOT',slotNum:n,slotAction:'clear_slot'},{type:'UPDATE_SLOT',slotNum:n,action:'clear_slot'},true);
 renderSlotList();
-setTikTokSearchStatus('Kotak '+n+' berhasil dikosongkan.','#38bdf8');
+setTikTokSearchStatus('Kotak '+n+' berhasil dikosongkan.','#0284c7');
 }
 
 function clearAllSlots(){
-if(!confirm('Yakin ingin menurunkan semua kotak?'))return;
+showComicConfirm('Yakin ingin menurunkan semua kotak?',()=>{
 for(let i=1;i<=9;i++)slotData[i]=null;
 sendStudioAction({action:'CLEAR_ALL_SLOTS'},{type:'CLEAR_ALL_SLOTS'},true);
 renderSlotList();
-setTikTokSearchStatus('Semua kotak berhasil dikosongkan.','#10b981');
+setTikTokSearchStatus('Semua kotak berhasil dikosongkan.','#007f49');
+showComicToast('Semua kotak dikosongkan!');
+});
 }
 
 async function resolveActiveMemberRoom(){
